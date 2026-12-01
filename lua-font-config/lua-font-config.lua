@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12233 2026-11-27 08:06:33Z cfrees $
+-- $Id: lua-font-config.lua 12236 2026-12-01 07:44:47Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12233 2026-11-27 08:06:33Z cfrees $", 
+    "$Id: lua-font-config.lua 12236 2026-12-01 07:44:47Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -124,10 +124,14 @@ local lfc   = lfc or {}
 -- Used to store cache for access during run.
 local lfc_cache
 
+-- For emulation of babel's onchar = fonts.
+local lfc_locales
+
 -- Booleans
 local lfc_callback_smcp_active  = false
 local lfc_callback_data_active  = false
 local lfc_callback_cache_active = false
+local lfc_callback_babel_active = false
 
 -- Strings
 local function enquote(str) return format("%q", str) end
@@ -183,6 +187,8 @@ local tok_group_end         = create(125, 2)
 local tok_declare_fam       = create("DeclareFontFamily")
 local tok_declare_shape     = create("DeclareFontShape")
 local tok_fontfamily        = create("fontfamily")
+local tok_fontseries        = create("fontseries")
+local tok_fontshape         = create("fontshape")
 local tok_selectfont        = create("selectfont")
 local tok_renewcommand      = create("renewcommand")
 local tok_rmdefault         = create("rmdefault")
@@ -218,6 +224,10 @@ local tok_normalmath_inner  = create("normalmath ")
 local tok_normalmath        = create("normalmath")
 
 local tok_nohyphenchar      = create("__lfc_no_hyphenchar:")
+
+local tok_if_selectfont_outer     = create("iflfc@selectfont@outer")
+local tok_selectfont_outer_false  = create("lfc@selectfont@outerfalse")
+local tok_fi                      = create("fi")
 
 -- Token lists
 local toks_empty_n          = {tok_group_begin, tok_group_end}
@@ -324,6 +334,20 @@ local function msg(text, level)
 end
 -- }}}
 
+---@function lfc_log_inspect(...) {{{
+-- Max Chernoff: https://chat.stackexchange.com/transcript/message/69252312#69252312.
+-- Also from fontloader-l-lua.lua.
+local function lfc_log_inspect(...)
+  for ind=1,select("#", ...) do
+    local thing = select(ind, ...)
+    local kind = type(thing)
+    write_nl("term and log", thing == nil and "nil" 
+    or (kind == "string" and thing 
+    or (kind == "table" and serialize(thing)
+    or tostring(thing))))
+  end
+end
+-- }}}
 ---@function msg_config(log_level, cfg) {{{
 ---@param     log_level   <string>  Logging level from choices.
 ---@param     cfg         <table>   Key-value configuration.
@@ -334,18 +358,7 @@ local function msg_config(log_level, cfg)
 
   if lfc_debug then
 
-    -- Max Chernoff: https://chat.stackexchange.com/transcript/message/69252312#69252312.
-    -- Also from fontloader-l-lua.lua.
-    function inspect(...)
-      for ind=1,select("#", ...) do
-        local thing = select(ind, ...)
-        local kind = type(thing)
-        write_nl("term and log", thing == nil and "nil" 
-          or (kind == "string" and thing 
-          or (kind == "table" and serialize(thing)
-          or tostring(thing))))
-      end
-    end
+    inspect = lfc_log_inspect
   
     function msg_assert(cond, text, level) assert(cond, (type(text) == "string" 
       and text) or concat(text)) end
@@ -763,7 +776,6 @@ ssc Spaced caps and small caps
   -- obliquesmallcaps = "scsl",
   -- swash = "sw",
 } -- }}}
-
 local variants = { -- {{{
 --[[
   sc    Caps and small caps
@@ -1500,11 +1512,12 @@ local function parse_features(t_fea,fea_type)
 end
 -- }}}
 --- }}}
+
 -------------------------------------------------------------------------------
--- Manage font definition files, cache etc.
+-- Manage font definition files, cache, callbacks etc.
 -- write_declare_shape()   write_fake_fd()   add_callback_smcp()
--- add_callback_data()  add_callback_cache()  file_subs_empty()
--- add_fake_fd() use_cached_fd()
+-- add_callback_data()  add_callback_cache()  add_callback_babel()
+-- file_subs_empty() add_fake_fd() use_cached_fd()
 -------------------------------------------------------------------------------
 --- {{{
 
@@ -1620,7 +1633,7 @@ local function add_callback_cache()
 end
 -- }}}
 
----@function add_callback_smcp -- {{{
+---@function add_callback_smcp() -- {{{
 ---@description Adds code into the luaotfload.patch_font callback.
 ---@description This adjusts font definition files as fonts are loaded and data
 ---@description   becomes available to avoid pre-loading unnecessarily.
@@ -1711,7 +1724,7 @@ local function add_callback_smcp()
 end
 --}}}
 
----@function add_callback_data -- {{{
+---@function add_callback_data() {{{
 ---@description Adds code into the luaotfload.patch_font callback.
 ---@description This just gathers data as fonts become available
 ---@description   to avoid pre-loading unnecessarily.
@@ -1766,6 +1779,179 @@ local function add_callback_data()
 
 end
 --}}}
+
+-------------------------------------------------------------------------------
+-- babel
+-- locale_lookup()    add_callback_babel()
+-------------------------------------------------------------------------------
+--- {{{
+
+---@function locale_lookup(id) {{{
+---@param   id    <int>  babel locale id
+local function locale_lookup(id)
+  msg_assert(Babel.locale_props, "Locale switching requires babel's onchar=ids!", "err")
+  -- Lookup id in Babel.locale_props.
+  local locale = Babel.locale_props[id] or nil
+  if locale then
+    -- Get name.
+    local name = locale.name
+    -- Lookup name in lfc_locales.
+    locale = locale.name and lfc_locales[name] or nil
+  end
+  -- Setup for direct access subsequently.
+  -- Add direct reference to lfc_locales.
+  lfc_locales[id] = locale
+  -- Return lfc_locales[name].
+  return locale
+end
+-- }}}
+
+---@function add_callback_babel() {{{
+---@description This enables automatic font switching on locale changes.
+---@description Requires babel's onchar=ids feature to get the locale.
+---@description Actually adds 2 callbacks: one into pre_linebreak_filter
+---@description   and one into luaotfload.patch_font.
+local function lookup_fontid(locale)
+  -- Disjunct shouldn't ever be needed, but just in case.
+  local spec = lfc_locales.curr_nfss or {"rm", "m", "n"}
+  if spec[2] == "mddefault" then
+    spec[2] = (locale[spec[1]] and locale[spec[1]].mdseries) and
+      locale[spec[1]].mdseries or "m"
+  elseif spec[2] == "bfdefault" then
+    spec[2] = (locale[spec[1]] and locale[spec[1]].bfseries) and
+      locale[spec[1]].bfseries or "b"
+  end
+  local nfss_hash = format("%s:%s:%s", spec[1], spec[2], spec[3])
+  if locale.hash_to_fontid and locale.hash_to_fontid[nfss_hash] then
+    return locale.hash_to_fontid[nfss_hash], nfss_hash
+  end
+  local nfss_hash_mod
+  local nfss_hash_mod = nfss_hash
+  if locale.nfss_to_fontid then
+    local id = nil
+    if locale.nfss_to_fontid[spec[1]] then
+      local second = 0
+      :: check_spec ::
+      if locale.nfss_to_fontid[spec[1]][spec[2]] then
+        if locale.nfss_to_fontid[spec[1]][spec[2]][spec[3]] then
+          id = locale.nfss_to_fontid[spec[1]][spec[2]][spec[3]]
+        elseif locale.nfss_to_fontid[spec[1]][spec[2]].n then
+          id = locale.nfss_to_fontid[spec[1]][spec[2]].n
+        end
+      elseif spec[2] == "b" or spec[2] == "bx" and second == 0 then
+        spec[2] = spec[2] == "b" and "bx" or "b"
+        nfss_hash_mod = format("%s:%s:%s", spec[1], spec[2], spec[3])
+        second = 1
+        goto check_spec
+      elseif locale.nfss_to_fontid[spec[1]][locale[spec[1]].mdseries] then
+        if locale.nfss_to_fontid[spec[1]][locale[spec[1]].mdseries][spec[3]] then
+          id = locale.nfss_to_fontid[spec[1]][locale[spec[1]].mdseries][spec[3]]
+        elseif locale.nfss_to_fontid[spec[1]][locale[spec[1]].mdseries].n then
+          id = locale.nfss_to_fontid[spec[1]][locale[spec[1]].mdseries].n
+        end
+      end
+    end
+    locale.hash_to_fontid[nfss_hash] = id or -1, nfss_hash
+    locale.hash_to_fontid[nfss_hash_mod] = id or -1, nfss_hash
+    return id
+  end
+  return -1, nfss_hash
+end
+
+local function add_callback_babel()
+
+  if lfc_callback_babel_active then
+    msg("Babel callback already active.", "debug")
+  end
+
+  local attr_locale = Babel and Babel.attr_locale or nil
+
+  msg_assert(attr_locale, "Auto-switching fonts on locale changes requires \z
+    babel's onchar=ids!", "err")
+
+  msg("Adding babel callbacks.", "info")
+
+  luatexbase.add_to_callback(
+    "pre_linebreak_filter",
+    function(head, groupcode)
+      local id_glyph = node.id("glyph")
+      local id_hlist = node.id("hlist")
+      local curr_locale_id = lfc_locales and lfc_locales.curr or -1
+      local curr_locale = lfc_locales[curr_locale_id] or nil 
+      local curr_fontid --= curr_locale and curr_locale.curr_fontid or nil
+      -- local old_fontid = curr_fontid
+      msg_assert(curr_locale_id ~= -1, "Current locale not set!", "bug")
+      local function do_nodes(node)
+        -- local curr_fontid = curr_locale and curr_locale.curr_fontid or curr_fontid
+        local old_fontid = curr_fontid
+        while node do
+          local old_locale_id = curr_locale_id
+          if node.id == id_glyph then
+            if node.attr then
+              local att = node.attr.next
+              while att do
+                if att.number == attr_locale then
+                  curr_locale_id = att.value
+                  break
+                end
+                att = att.next
+              end
+            end
+            if curr_locale_id ~= old_locale_id then
+              -- Get fontid here.
+              curr_locale = lfc_locales[curr_locale_id]
+              curr_fontid = nil
+              -- curr_fontid = curr_locale and curr_locale.curr_fontid or curr_fontid
+              -- msg({"Using fontid ", curr_fontid, " for locale ", curr_locale_id,
+                -- "."}, "log")
+            end
+            if lfc_locales.curr ~= curr_locale_id and
+              lfc_locales[curr_locale_id] then
+              curr_fontid = curr_fontid or (lookup_fontid(curr_locale))
+              -- Cf. fontids and/or switch if required.
+              node.fontid = curr_fontid ~= -1 and curr_fontid or node.fontid 
+            end
+          elseif node.id == id_hlist then
+            do_nodes(node.list)
+          end
+          node = node.next
+        end
+      end
+      do_nodes(head)
+      return true
+    end,
+    "lfc auto-switch font on locale change"
+  )
+
+  -- luatexbase.add_to_callback(
+  --   "luaotfload.patch_font",
+  --   function(data, spec, id)
+  --     local path = data.filename
+  --
+  --     if lfc_locales then
+  --
+  --       msg("Processing lfc babel patch_font callback ...", "info")
+  --       msg({"Path:\t", path}, "debug")
+  --       msg({"Spec:\t", spec}, "debug")
+  --       msg({"Id:\t", id}, "debug")
+  --
+  --       msg({"Path:\t", path}, "info")
+  --       msg({"Spec:\t", spec}, "info")
+  --       msg({"Id:\t", id}, "info")
+  --
+  --       lfc_log_inspect(locales)
+  --
+  --     end
+  --
+  --   end,
+  --   "lfc record font ids for locale switching"
+  -- )
+
+  lfc_callback_babel_active = true
+end
+-- }}}
+
+-- }}}
 
 -------------------------------------------------------------------------------
 -- Callback functions **must** come before write_fake_fd()!!
@@ -1998,6 +2184,7 @@ end
 -- }}}
 
 --- }}}
+
 -------------------------------------------------------------------------------
 -- Main configuration function & auxiliaries 
 -- font_config_aux_sel()  font_config_aux()  font_config()
@@ -2514,10 +2701,11 @@ end
 -- \__lfc_set_rm:n    \__lfc_set_sf:n   \__lfc_set_tt:n   \__lfc_set_math:n
 -- \__lfc_set_fam_name:n                \__lfc_set_fam_cfg:nn
 -- \__lfc_set_fam_scoped_fea:nn         \__lfc_set_fam_features:nnn
--- \__lfc_set_font_set:n            \__lfc_new_font_set:n
+-- \__lfc_set_font_set:n                \__lfc_new_font_set:n
 -- \__lfc_configure_doc_families:       \__lfc_new_font_set:nn
 -- parse_spec_scanner()                 \__lfc_parse_spec:nn
 -- parse_nfss_scanner()                 \__lfc_parse_nfss:nnn
+-- \__lfc_babel_auto:n
 -- tables: fam_defaults, fam_to_maths
 -- \__lfc_set_log_level:n \__lfc_debug_set_true:  \__lfc_debug_set_false:
 -- \__lfc_debug_set_cats_scanner:n
@@ -2626,23 +2814,22 @@ local function get_fam_default_scanner(fam)
 end
 -- }}}
 
----@function get_fam_name_scanner() {{{
+---@function \__lfc_set_fam_name:n {{{
 ---@description Returns a function which takes a name and stores it.
-local function get_fam_name_scanner()
-  return do_with_one_scanner(
-    function(name)
-      local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
-      local cleanname = cleanfilename(name)
-      nfss_doc_families_cnt = nfss_doc_families_cnt + 1
-      local t_name = concat({cleanname, nfss_doc_families_cnt}, "_")
-      nfss_doc_families[t_name] = {
-        name = tostring(name),
-        cleanname = cleanname,
-      }
-      nfss_doc_families.curr = t_name
-      msg_debug("NFSS doc families: ", "doc", nfss_doc_families)
-    end)
-end
+luafunction_to_cs("__lfc_set_fam_name:n", do_with_one_scanner(
+  function(name)
+    local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+    local cleanname = cleanfilename(name)
+    nfss_doc_families_cnt = nfss_doc_families_cnt + 1
+    local t_name = concat({cleanname, nfss_doc_families_cnt}, "_")
+    nfss_doc_families[t_name] = {
+      name = tostring(name),
+      cleanname = cleanname,
+    }
+    nfss_doc_families.curr = t_name
+    msg_debug("NFSS doc families: ", "doc", nfss_doc_families)
+  end)
+)
 -- }}}
 
 ---@function set_font_set(name) {{{
@@ -2656,148 +2843,142 @@ local function set_font_set(name)
 end
 -- }}}
 
----@function get_font_set_scanner() {{{
+---@function \__lfc_set_font_set:n {{{
 ---@description Returns a function which takes a name and sets the current
 ---@description   font set to that name.
-local function get_font_set_scanner()
-  return do_with_one_scanner(
-    function(name)
-      name = name and tostring(name) or "default"
-      font_sets.__curr = name
-      msg_debug("lfc font sets: ", "doc", font_sets)
-    end)
-end
+luafunction_to_cs("__lfc_set_font_set:n", do_with_one_scanner(
+  function(name)
+    name = name and tostring(name) or "default"
+    font_sets.__curr = name
+    msg_debug("lfc font sets: ", "doc", font_sets)
+  end)
+)
 -- }}}
 
----@function get_new_font_set_scanner() {{{
+---@function \__lfc_new_font_set:n {{{
 ---@description Returns a function which takes a name and creates a
 ---@description   minimal font set of that name, if it
 ---@description   doesn't exist, or returns an error o/w. 
-local function get_new_font_set_scanner()
-  return do_with_one_scanner(
-    function(name)
-      if not name then return nil end
-      new_font_set(tostring(name))
-      msg_debug("lfc font sets: ", "doc", font_sets)
-    end)
-end
+luafunction_to_cs("__lfc_new_font_set:n", do_with_one_scanner(
+  function(name)
+    if not name then return nil end
+    new_font_set(tostring(name))
+    msg_debug("lfc font sets: ", "doc", font_sets)
+  end)
+)
 -- }}}
 
----@function get_copy_font_set_scanner() {{{
+---@function \__lfc_new_font_set:nn {{{
 ---@description Returns a function which takes two names and creates a
 ---@description   copies a font set of the first name to a new
 ---@description   font set of the second name.
-local function get_copy_font_set_scanner()
-  return do_with_two_scanner(
-    function(base, name)
-      if not base or not name then return nil end
-      copy_font_set(tostring(base), tostring(name))
-      msg_debug("lfc font sets: ", "doc", font_sets)
-    end)
-end
+luafunction_to_cs("__lfc_new_font_set:nn", do_with_two_scanner(
+  function(base, name)
+    if not base or not name then return nil end
+    copy_font_set(tostring(base), tostring(name))
+    msg_debug("lfc font sets: ", "doc", font_sets)
+  end)
+)
 -- }}}
 
----@function get_fam_cfg_scanner() {{{
+--- tex \__lfc_set_fam_cfg:nn {{{
 ---@description Returns a function which takes a param/val specification and 
 ---@description stores it.
-local function get_fam_cfg_scanner()
-  return do_with_two_scanner(
-    function(key, value)
-      local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
-      local curr = nfss_doc_families.curr
-      curr = nfss_doc_families[curr]
-      if find(key, "^fake") then
-        curr.cfg_scoped = curr.cfg_scoped or {}
-        curr.cfg_scoped.fake = curr.cfg_scoped.fake or {}
-        curr.cfg_scoped.fake[key] = value
-      elseif key ~= "fea" then
-        curr[key] = lower(tostring(value))
-      else
-        curr.fea = format("%s%s;", curr.fea or "", lower(tostring(value)))
-      end
-      msg_debug("Scanned (std/late) family configuration: ", "doc", curr)
-    end)
-end
+luafunction_to_cs("__lfc_set_fam_cfg:nn", do_with_two_scanner(
+  function(key, value)
+    local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+    local curr = nfss_doc_families.curr
+    curr = nfss_doc_families[curr]
+    if find(key, "^fake") then
+      curr.cfg_scoped = curr.cfg_scoped or {}
+      curr.cfg_scoped.fake = curr.cfg_scoped.fake or {}
+      curr.cfg_scoped.fake[key] = value
+    elseif key ~= "fea" then
+      curr[key] = lower(tostring(value))
+    else
+      curr.fea = format("%s%s;", curr.fea or "", lower(tostring(value)))
+    end
+    msg_debug("Scanned (std/late) family configuration: ", "doc", curr)
+  end)
+)
 -- }}}
 
----@function get_fam_scoped_fea_scanner() {{{
+--- tex \__lfc_set_fam_scoped_fea:nn {{{
 ---@description scope: {<series or *>, <shape or *>}
 ---@description Returns a function which takes a scope/fea specification and 
 ---@description stores it.
-local function get_fam_scoped_fea_scanner()
-  return do_with_two_scanner(
-    function(scope_hash, value)
-      local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
-      local curr = nfss_doc_families.curr
-      curr = nfss_doc_families[curr]
+luafunction_to_cs("__lfc_set_fam_scoped_fea:nn", do_with_two_scanner(
+  function(scope_hash, value)
+    local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+    local curr = nfss_doc_families.curr
+    curr = nfss_doc_families[curr]
 
+    curr.cfg_scoped = curr.cfg_scoped or {}
+    local cfg = curr.cfg_scoped[scope_hash] or nil
+    if not cfg then
+      curr.cfg_scoped[scope_hash] = {}
+      cfg = curr.cfg_scoped[scope_hash]
+    end
+
+    if not cfg.fea then
+      cfg.fea = format("%s;", lower(tostring(value)))
+    else
+      cfg.fea = format("%s%s;", cfg.fea, lower(tostring(value)))
+    end
+
+    msg_debug("Scanned scoped (std/late) font configuration: ", "doc",
+    nfss_doc_families[curr])
+  end)
+)
+-- }}}
+
+---@function \__lfc_set_fam_features:nnn {{{
+---@description Returns a function which takes a key-val specification, 
+---@description   turns it into a fea spec and stores it.
+luafunction_to_cs("__lfc_set_fam_features:nnn", do_with_three_scanner(
+  function(scope_hash, fea_type, list)
+    local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+    local curr = nfss_doc_families.curr
+    curr = nfss_doc_families[curr]
+
+    local cfg
+    if scope_hash == "*:*" then
+      curr.fea = curr.fea or str_fea_default
+      cfg = curr
+    else
       curr.cfg_scoped = curr.cfg_scoped or {}
-      local cfg = curr.cfg_scoped[scope_hash] or nil
+      cfg = curr.cfg_scoped[scope_hash] or nil
       if not cfg then
         curr.cfg_scoped[scope_hash] = {}
         cfg = curr.cfg_scoped[scope_hash]
       end
+    end
 
-      if not cfg.fea then
-        cfg.fea = format("%s;", lower(tostring(value)))
-      else
-        cfg.fea = format("%s%s;", cfg.fea, lower(tostring(value)))
-      end
-
-      msg_debug("Scanned scoped (std/late) font configuration: ", "doc",
-        nfss_doc_families[curr])
-    end)
-end
--- }}}
-
----@function get_fam_features_scanner() {{{
----@description Returns a function which takes a key-val specification, 
----@description   turns it into a fea spec and stores it.
-local function get_fam_features_scanner()
-  return do_with_three_scanner(
-    function(scope_hash, fea_type, list)
-      local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
-      local curr = nfss_doc_families.curr
-      curr = nfss_doc_families[curr]
-
-      local cfg
-      if scope_hash == "*:*" then
-        curr.fea = curr.fea or str_fea_default
-        cfg = curr
-      else
-        curr.cfg_scoped = curr.cfg_scoped or {}
-        cfg = curr.cfg_scoped[scope_hash] or nil
-        if not cfg then
-          curr.cfg_scoped[scope_hash] = {}
-          cfg = curr.cfg_scoped[scope_hash]
+    if fea_type == "" then fea_type = nil end
+    list = checkedsplit(",", lpeg_match(stripper(p_whitespace),
+    lower(tostring(list))))
+    local t = {}
+    for i,j in ipairs(list) do
+      list[i] = lpeg_match(Ct(splitat(p_equal,true)), j)
+      local tag, value = list[i][1] or j, list[i][2] or "true"
+      if tag and tag ~= "" then 
+        if not t[tag] or value == "true" or value == "false" then
+          t[tag] = value 
+        elseif type(t[tag]) == "table" then
+          insert(t[tag], value)
+        else
+          t[tag] = {t[tag], value}
         end
       end
-
-      if fea_type == "" then fea_type = nil end
-      list = checkedsplit(",", lpeg_match(stripper(p_whitespace),
-        lower(tostring(list))))
-      local t = {}
-      for i,j in ipairs(list) do
-        list[i] = lpeg_match(Ct(splitat(p_equal,true)), j)
-        local tag, value = list[i][1] or j, list[i][2] or "true"
-        if tag and tag ~= "" then 
-          if not t[tag] or value == "true" or value == "false" then
-            t[tag] = value 
-          elseif type(t[tag]) == "table" then
-            insert(t[tag], value)
-          else
-            t[tag] = {t[tag], value}
-          end
-        end
-      end
-      local feas = parse_features(t, fea_type)
-      if feas and feas ~= "" then
-        cfg.fea = format("%s%s;", cfg.fea or "", feas)
-      end
-      msg_debug(concat({"Scanned kv features family configuration", scope_hash and " "
-        or "", scope_hash or "", ": "}), "doc", nfss_doc_families[curr], key)
-    end)
-end
+    end
+    local feas = parse_features(t, fea_type)
+    if feas and feas ~= "" then
+      cfg.fea = format("%s%s;", cfg.fea or "", feas)
+    end
+    msg_debug(concat({"Scanned kv features family configuration", scope_hash and " "
+    or "", scope_hash or "", ": "}), "doc", nfss_doc_families[curr], key)
+  end)
+)
 -- }}}
 -- }}}
 
@@ -2831,6 +3012,7 @@ local function configure_doc_families_aux(fontset)
       config.scale = cfg.scale or nil
       config.force = cfg.force or nil
       config.cfg_scoped = cfg.cfg_scoped or nil
+      config.babel_auto = cfg.babel_auto or false
 
       local hyphenchar = cfg.hyphenchar or nil
       if cfg.loadsettings then
@@ -3080,17 +3262,29 @@ end
 ---@description This method delays font_config() in addition to the usual
 ---@description   things.
 ---@description However, I do not really expect that it will work ...
-local function configure_doc_families()
-  return function()
-    local fontset = font_sets.__curr
-    if fontset == "default" then
-      configure_doc_families_aux("default")
-    else
-      local function fn() return configure_doc_families_aux(fontset) end
-      luafunction_to_cs(concat({"__lfc_font_set_", fontset, ":"}), fn, "global", "protected")
-    end
+-- local function configure_doc_families()
+--   return function()
+--     local fontset = font_sets.__curr
+--     if fontset == "default" then
+--       configure_doc_families_aux("default")
+--     else
+--       local function fn() return configure_doc_families_aux(fontset) end
+--       luafunction_to_cs(concat({"__lfc_font_set_", fontset, ":"}), fn, "global", "protected")
+--     end
+--   end
+-- end
+-- }}}
+-- tex \__lfc_configure_doc_families: {{{
+-- A macro to actually configure the font families.
+luafunction_to_cs("__lfc_configure_doc_families:", function()
+  local fontset = font_sets.__curr
+  if fontset == "default" then
+    configure_doc_families_aux("default")
+  else
+    local function fn() return configure_doc_families_aux(fontset) end
+    luafunction_to_cs(concat({"__lfc_font_set_", fontset, ":"}), fn, "global", "protected")
   end
-end
+end)
 -- }}}
 
 -- Generate TeX macros to use Lua functions to set rm, sf and tt.
@@ -3103,24 +3297,15 @@ luafunction_to_cs("__lfc_set_math:n", get_fam_default_scanner("math"))
 
 -- Scanners for additional and family names, a general one for features, and specifics one for scoped features and the features key-value interface.
 -- {{{
-luafunction_to_cs("__lfc_set_fam_name:n", get_fam_name_scanner())
-luafunction_to_cs("__lfc_set_font_set:n", get_font_set_scanner())
-luafunction_to_cs("__lfc_new_font_set:n", get_new_font_set_scanner())
-luafunction_to_cs("__lfc_new_font_set:nn", get_copy_font_set_scanner())
-luafunction_to_cs("__lfc_set_fam_cfg:nn", get_fam_cfg_scanner())
-luafunction_to_cs("__lfc_set_fam_scoped_fea:nn", get_fam_scoped_fea_scanner())
-luafunction_to_cs("__lfc_set_fam_features:nnn", get_fam_features_scanner())
 -- }}}
 
--- A macro to actually configure the font families.
-luafunction_to_cs("__lfc_configure_doc_families:", configure_doc_families())
 
 -- Auxiliary utility functions.
 -- Reuse fn. rather than messing about with complicated sequence lookups in LaTeX.
 -- This simplifies the key-val code, but erroneous input is left there (for now).
----@function parse_spec_scanner() {{{
-local function parse_spec_scanner()
-  return do_with_two_scanner(function(kind,descriptor)
+-- tex \__lfc_parse_spec:nn {{{
+luafunction_to_cs("__lfc_parse_spec:nn", 
+  do_with_two_scanner(function(kind,descriptor)
     local kinds = {
       ["case"]    = variants,
       ["shape"]   = shapes,
@@ -3129,10 +3314,10 @@ local function parse_spec_scanner()
     }
     return sprint(-2, parse_spec(kinds[kind],descriptor))
   end)
-end
+)
 -- }}}
-luafunction_to_cs("__lfc_parse_spec:nn", parse_spec_scanner())
 
+-- tex \__lfc_parse_series:nn {{{
 luafunction_to_cs("__lfc_parse_series:nn",
   do_with_two_scanner(function(series,value)
     local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
@@ -3141,7 +3326,8 @@ luafunction_to_cs("__lfc_parse_series:nn",
     if curr then curr[series] = value end
   end)
 )
-
+-- }}}
+-- tex \__lfc_parse_series:nnn {{{
 luafunction_to_cs("__lfc_parse_series:nnn", 
   do_with_three_scanner(function(series,weight,width)
     weight = lower(weight)
@@ -3153,46 +3339,167 @@ luafunction_to_cs("__lfc_parse_series:nnn",
     if curr then 
       curr[series] = parse_nfss(weights[weight] or "m", widths[width] or "m", "m")
     end
-    -- if curr then curr[series] = rep end
-    -- return sprint(-2, rep)
   end)
 )
+-- }}}
 
----@function get_log_level_scanner() {{{
-local function get_log_level_scanner()
+-- Babel auto-font-switching-on-locale-change (emulation) 
+-- \__lfc_babel_auto:nn \__lfc_nfss_set_curr_spec:nnn \__@@_track_fontid:
+-- {{{
+
+-- tex \__lfc_babel_auto:nn {{{
+-- font.current(), font.max(), font.nextid() -> font ids
+-- font.id(<string> csname) -> font id or -1
+luafunction_to_cs("__lfc_babel_auto:nn",
+  do_with_one_scanner(function(locale,fontset)
+    msg_assert(Babel, "Babel table not found", "bug")
+    fontset = tostring(fontset)
+    -- Should not be needed - nothing should assume this.
+    local fontset_orig = font_sets.__curr
+    font_sets.__curr = fontset
+    local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+    if not lfc_callback_babel_active then
+      msg("Enabling babel locale mapping.", "log")
+      add_callback_babel()
+    end
+    lfc_locales = lfc_locales or {
+      ["curr"] = -1,
+    }
+    for n,curr in ipairs(Babel.locale_props) do
+      if curr.name and curr.name == locale then
+        lfc_locales[n] = {
+          name = locale,
+          localeid = n,
+          babel_locale_props = Babel.locale_props[n],
+          hash_to_fontid = {},
+          nfss_to_fontid = {},
+          -- TeX side needs to make sure this is correct!
+          font_set = font_sets.__curr,
+        }
+        if nfss_default_families.rm then  
+          lfc_locales[n].rm = {
+            ["nfss_fam"] = nfss_default_families.rm.nfss_fam,
+            ["mdseries"] = nfss_default_families.rm.mdseries or "m",
+            ["bfseries"] = nfss_default_families.rm.bfseries or "b"
+          }
+        end
+        if nfss_default_families.sf then  
+          lfc_locales[n].sf = {
+            ["nfss_fam"] = nfss_default_families.sf.nfss_fam,
+            ["mdseries"] = nfss_default_families.sf.mdseries or "m",
+            ["bfseries"] = nfss_default_families.sf.bfseries or "b"
+          }
+        end
+        if nfss_default_families.tt then  
+          lfc_locales[n].tt = {
+            ["nfss_fam"] = nfss_default_families.tt.nfss_fam,
+            ["mdseries"] = nfss_default_families.tt.mdseries or "m",
+            ["bfseries"] = nfss_default_families.tt.bfseries or "b"
+          }
+        end
+        break
+      end
+    end
+    -- Should not be needed.
+    font_sets.__curr = fontset_orig
+  end)
+)
+-- }}}
+
+-- tex \__lfc_nfss_set_hash:n {{{
+luafunction_to_cs("__lfc_nfss_set_curr_spec:nnn",
+  do_with_three_scanner(function(fam, series, shape)
+    msg_assert(lfc_locales, "lfc_locales not configured!", "bug")
+    lfc_locales.curr_nfss = {fam, series, shape}
+  end)
+)
+-- }}}
+
+-- tex \__lfc_track_fontid: {{{
+luafunction_to_cs("__lfc_track_fontid:", function()
+    for n,locale in pairs(lfc_locales) do
+      if isnumber(n) then
+        local id, nfss_hash = lookup_fontid(locale)
+        if id == -1 then
+          local spec = lfc_locales.curr_nfss or {"rm", "mddefault", "n"}
+          local fam = locale[spec[1]] or nil
+          if not fam then return 0 end
+          local series = spec[2] == "mddefault" and locale[spec[1]].mdseries or
+            (spec[2] == "bfdefault" and locale[spec[1]].bfseries or spec[2])
+          local shape = spec[3]
+          sprint(-2, flattened({
+            tok_fontfamily, embrace(fam),
+            tok_fontseries, embrace(series),
+            tok_fontshape,  embrace(shape),
+            tok_selectfont}))
+          locale.hash_to_fontid[nfss_hash] = font.current()
+        end
+      end
+    end
+  end
+)
+-- }}}
+
+-- }}}
+
+-- logging/debugging {{{
+
+---@function \__lfc_set_log_level:n {{{
+luafunction_to_cs("__lfc_set_log_level:n", do_with_one_scanner(
+  function(level)
+    -- Make sure these are set as used all over.
+    lfc_log_level = msg_level[level] and level or lfc_log_level
+    lfc_debug = (lfc_log_level == "debug") and true or false
+    -- Note this will set all cats true if "debug".
+    return msg_config(lfc_log_level, { state = lfc_debug })
+  end)
+)
+-- }}}
+
+-- tex \__lfc_log_nfss_families:n {{{
+luafunction_to_cs("__lfc_log_nfss_families:n", function()
   return do_with_one_scanner(
-    function(level)
-      -- Make sure these are set as used all over.
-      lfc_log_level = msg_level[level] and level or lfc_log_level
-      lfc_debug = (lfc_log_level == "debug") and true or false
-      -- Note this will set all cats true if "debug".
-      return msg_config(lfc_log_level, { state = lfc_debug })
+    function(fontset)
+      local inspect = lfc_log_inspect
+      font_sets.__curr = fontset
+      local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+      write_nl(format("*** %s: nfss_doc_families ***\n", fontset, nfss_doc_families))
+      inspect(nfss_doc_families)
+      write_nl(format("*** %s: nfss_default_families ***\n", fontset, nfss_default_families))
+      inspect(nfss_default_families)
+      wrtie_nl("*** ends ***\n")
     end)
-end
+end, "protected")
+-- }}}
+-- tex \__lfc_log_font_sets: {{{
+luafunction_to_cs("__lfc_log_font_sets:", function()
+  local inspect = lfc_log_inspect
+  write_nl("*** font sets ***\n")
+  inspect(font_sets)
+  write_nl("*** ends ***\n")
+end, "protected")
 -- }}}
 
 -- An expl3 function to set the log level.
-luafunction_to_cs("__lfc_set_log_level:n", get_log_level_scanner())
 
----@function get_cats_scanner() {{{
-local function get_cats_scanner()
-  return do_with_one_scanner(
-    function(cats)
-      local t = lpeg_match(Ct(splitat(p_comma,false)), cats)
-      for n,i in ipairs(t) do 
-        if i == "" then t[n] = nil
-        else
-          t[n] = lpeg_match(stripper(p_space), i) 
-          t[i] = nil
-        end
+---@function \__lfc_debug_set_cats_scanner:n {{{
+luafunction_to_cs("__lfc_debug_set_cats_scanner:n", do_with_one_scanner(
+  function(cats)
+    local t = lpeg_match(Ct(splitat(p_comma,false)), cats)
+    for n,i in ipairs(t) do 
+      if i == "" then t[n] = nil
+      else
+        t[n] = lpeg_match(stripper(p_space), i) 
+        t[i] = nil
       end
-      local h = tohash(t)
-      return msg_config(lfc_log_level, {
-        state = lfc_debug and true or false,
-        categories = h,
-      })
-    end)
-end
+    end
+    local h = tohash(t)
+    return msg_config(lfc_log_level, {
+      state = lfc_debug and true or false,
+      categories = h,
+    })
+  end)
+)
 -- }}}
 
 -- Macros to toggle debugging.
@@ -3204,7 +3511,8 @@ luafunction_to_cs("__lfc_debug_set_false:", function()
   lfc_debug = false 
   lfc_log_level = (lfc_log_level == "debug") and "info" or lfc_log_level
 end)
-luafunction_to_cs("__lfc_debug_set_cats_scanner:n", get_cats_scanner())
+
+--- }}}
 
 --- }}}
 -------------------------------------------------------------------------------
