@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12236 2026-12-01 07:44:47Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -1287,7 +1287,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12236 2026-12-01 07:44:47Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2079,7 +2079,7 @@
     }
     \hook_gput_code:nnn {selectfont} {.} {
       \bool_if:NT \l_@@_selectfont_outer_bool {
-        \str_clear:N \l_@@_tmpa_str
+        \tl_clear:N \l_@@_tmpa_tl
         \clist_map_inline:nn {rm, sf, tt} {
           \_@@_autoconfig_aux:n {##1}
           \tl_if_empty:cF {l_@@_fam_tl} {
@@ -2087,8 +2087,8 @@
             \clist_map_break:
           }
         }
-        \str_if_empty:NF \l_@@_tmpa_str {
-          \exp_last_unbraced:NV \__@@_nfss_set_curr_spec:nnn \l_@@_tmpa_str
+        \tl_if_empty:NF \l_@@_tmpa_tl {
+          \exp_last_unbraced:NV \__@@_nfss_set_curr_spec:nnn \l_@@_tmpa_tl
           \group_begin:
             \bool_set_false:N \l_@@_selectfont_outer_bool
             \__@@_track_fontid:
@@ -2096,17 +2096,19 @@
         }
       }
     }
+    \bool_set_true:N \g_@@_babel_done_bool
   }
+  \__@@_babel_auto:nn {#1} {#2:#1}
 }
 \cs_new_nopar:Npn \_@@_autoconfig_aux:n #1 {
   \tl_if_eq:NcT \f@family {#1default} {
     \tl_if_eq:NcTF \f@series {mdseries@#1} {
-      \str_set:Ne \l_@@_tmpa_str {{#1}{mddefault}{\f@shape}}
+      \tl_set:Ne \l_@@_tmpa_tl {{#1}{mddefault}{\f@shape}}
     } {
       \tl_if_eq:NcTF \f@series {bfseries@#1} {
-        \str_set:Ne \l_@@_tmpa_str {{#1}{bfdefault}{\f@shape}}
+        \tl_set:Ne \l_@@_tmpa_tl {{#1}{bfdefault}{\f@shape}}
       } {
-        \str_set:Ne \l_@@_tmpa_str {{#1}{\f@series}{\f@shape}}
+        \tl_set:Ne \l_@@_tmpa_tl {{#1}{\f@series}{\f@shape}}
       }
     }
   }
@@ -2307,7 +2309,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12236 2026-12-01 07:44:47Z cfrees $
+%% $Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2367,7 +2369,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12236 2026-12-01 07:44:47Z cfrees $
+%% $Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2666,7 +2668,7 @@ Oh, sphinx of black quartz, judge my vow!
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12236 2026-12-01 07:44:47Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -2680,7 +2682,7 @@ Oh, sphinx of black quartz, judge my vow!
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12236 2026-12-01 07:44:47Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
