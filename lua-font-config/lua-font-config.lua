@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12239 2026-12-02 07:43:51Z cfrees $
+-- $Id: lua-font-config.lua 12241 2026-12-02 21:03:03Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12239 2026-12-02 07:43:51Z cfrees $", 
+    "$Id: lua-font-config.lua 12241 2026-12-02 21:03:03Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -97,11 +97,11 @@ local copy, count, fastcopy     = table.copy, table.count, table.fastcopy
 local load, mirrored, sort      = table.load, table.mirrored, table.sort
 local save, setmetatableindex   = table.save, table.setmetatableindex
 local concat, serialize, unique = table.concat, table.serialize, table.unique
-local prepend, sortedpairs      = table.prepend, table.sortedpairs
-local hashed, flattened, merged = table.hashed, table.flattened, table.merged
+local sortedpairs               = table.sortedpairs
+local flattened                 = table.flattened
 -- tex | texio | token
 local sprint, inputlineno       = tex.sprint, tex.inputlineno
-local write, write_nl           = texio.write, texio.write_nl
+local write_nl                  = texio.write_nl
 -- Max Chernoff: ‘The Lua function token.scan_argument accepts a boolean argument (token.scan_argument(true) or token.scan_argument(false)) which determines whether to expand the TeX string argument’ (https://chat.stackexchange.com/transcript/message/69210787#69210787)
 local create, param, set_lua    = token.create, token.scan_argument, token.set_lua
 -- lpeg
@@ -225,10 +225,6 @@ local tok_normalmath        = create("normalmath")
 
 local tok_nohyphenchar      = create("__lfc_no_hyphenchar:")
 
-local tok_if_selectfont_outer     = create("iflfc@selectfont@outer")
-local tok_selectfont_outer_false  = create("lfc@selectfont@outerfalse")
-local tok_fi                      = create("fi")
-
 -- Token lists
 local toks_empty_n          = {tok_group_begin, tok_group_end}
 local function embrace(arg) return {tok_group_begin, arg, tok_group_end} end
@@ -285,7 +281,7 @@ do
     "log",
     "debug",
   }
-  msg_log_levels = hashed(h)
+  msg_log_levels = table.hashed(h)
 end
 
 ---@function msg_format(msg, level) {{{
@@ -1809,8 +1805,6 @@ end
 ---@function add_callback_babel() {{{
 ---@description This enables automatic font switching on locale changes.
 ---@description Requires babel's onchar=ids feature to get the locale.
----@description Actually adds 2 callbacks: one into pre_linebreak_filter
----@description   and one into luaotfload.patch_font.
 local function lookup_fontid(locale, nfss_id)
   local nfss_hash = lfc_locales.nfss_attr_id2hash[nfss_id]
   local hash_to_fontid = locale.hash_to_fontid
@@ -1856,8 +1850,13 @@ local function add_callback_babel()
   msg("Adding babel callbacks.", "info")
 
   luatexbase.add_to_callback(
-    "pre_linebreak_filter",
-    function(head, groupcode)
+    -- Max Chernoff https://chat.stackexchange.com/transcript/message/69340230#69340230
+    --    ‘“if I change the font in the pre_linebreak_filter”
+    --      Don't do that; use pre_shaping_filter instead.
+    --      (Which is almost the same thing, except it covers \hbox in the
+    --      output routine and won't break with complex scripts)’
+    "pre_shaping_filter",
+    function(head, groupcode, direction)
       local id_glyph = node.id("glyph")
       local id_hlist = node.id("hlist")
       local curr_locale_id, curr_nfss_id, curr_locale, nfss_hash
