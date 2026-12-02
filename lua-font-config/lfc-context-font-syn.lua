@@ -47,10 +47,6 @@ local function setmetatableindex(t, k)
 end
 -- }}}
 
--- Define some dummy functions.
--- Todo: replace or exterminate.
-local function datastate()     return {}  end
-
 -------------------------------------------------------------------------------
 
 local next, tonumber = next, tonumber
@@ -1038,7 +1034,7 @@ local function resetdata()
         names          = { },
         indices        = { },
         rejected       = { },
-        datastate      = datastate(),
+        datastate      = { },
     }
 end
 
@@ -1148,7 +1144,7 @@ local function is_reloaded()
     if not reloaded then
         local data = names.data
         if autoreload then
-            local c_status = serialize(datastate())
+            local c_status = serialize({ })
             local f_status = serialize(data.datastate)
             if c_status == f_status then
                 return
