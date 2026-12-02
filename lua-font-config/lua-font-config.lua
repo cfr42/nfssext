@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12238 2026-12-02 06:28:11Z cfrees $
+-- $Id: lua-font-config.lua 12239 2026-12-02 07:43:51Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12238 2026-12-02 06:28:11Z cfrees $", 
+    "$Id: lua-font-config.lua 12239 2026-12-02 07:43:51Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -3288,8 +3288,10 @@ luafunction_to_cs("__lfc_parse_series:nnn",
 )
 -- }}}
 
+-------------------------------------------------------------------------------
 -- Babel auto-font-switching-on-locale-change (emulation) 
 -- \__lfc_babel_auto:nn \__lfc_nfss_set_curr_spec:nnn \__@@_track_fontid:
+-------------------------------------------------------------------------------
 -- {{{
 
 -- tex \__lfc_babel_auto:nn {{{
@@ -3404,6 +3406,7 @@ luafunction_to_cs("__lfc_track_fontid:", function()
 -- }}}
 
 -- }}}
+-------------------------------------------------------------------------------
 
 -- logging/debugging {{{
 
