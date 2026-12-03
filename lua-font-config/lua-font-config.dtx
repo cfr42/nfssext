@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -51,6 +51,7 @@
 \let\OrigMakePrivateLetters\MakePrivateLetters
 \let\MakePrivateLetters\MyMakePrivateLetters
 \partokencontext=0
+% ^^A font configuration <<<
 \usepackage{babel}
 \babelprovide[onchar=ids]{korean}
 \usepackage{lua-font-config}
@@ -72,6 +73,7 @@
   },
 }
 \usepackage{microtype}
+% ^^A font configuration >>>
 \usepackage[a4paper,marginparwidth=45mm,hmarginratio=4:1,vscale=.8,hscale=.7,verbose]{geometry} % use headheight=14pt for 11pt text, 15pt for 12pt text
 %^^A % addaswyd o chronos.tex, prooftrees.dtx
 \newlength\tewadjust
@@ -226,7 +228,11 @@
 \newmintedfile [lfcdocfile]{latex} {
   rangestartstring={\\documentclass},
   rangestopstring={\\end\{document\}},
-  frame = topline,
+  frame=single,rulecolor=darkgray,linenos=true,
+}
+% minted docs p29
+\renewcommand{\theFancyVerbLine}{%
+  \textcolor{gray}{\sffamily\scriptsize\arabic{FancyVerbLine}}%
 }
 \NewDocumentCommand \lfcee { o m} {
   \begin{figure}
@@ -771,7 +777,7 @@
 % Enables or disables hyphenation for the family.
 % Generally, this key should not be required except, possibly, to disable hyphenation for the ‘typewriter’ family, if this is used for code listings.
 %
-% For example, this document is typeset with the following configuration:
+% For example, the font configuration for this document includes
 % \iffalse
 %<*verb>
 % \fi
@@ -1130,6 +1136,39 @@
 % The default is \texttt{default}.
 % \meta{key-value list} specifies the font configuration and accepts the same keys and options as \cs{fontconfig} (\cref{subsec:keys,subsec:keys-cfg}).
 %
+% For example, this document uses the following configuration:
+% \iffalse
+%<*verb>
+% \fi
+\begin{minted}{latex}
+\documentclass[british,...] ...
+\usepackage{babel}
+\babelprovide[onchar=ids]{korean}
+\usepackage{lua-font-config}
+\fontconfig{%
+  rm    = kproman,
+  sf    = kpsans,
+  tt    = {%
+    name  = kpmono,
+    fea   = {mode=node;script=dflt;language=dflt;-tlig},
+    hyphenchar  = false,
+  },
+  math  = kpmath,
+}
+\autofontconfig{korean}{%
+  % We only need Korean for code listings, where the default `tt` family is used.
+  tt = {%
+    name  = Un Batang,
+    fea   = {mode=harf;script=hang;language=kor;-tlig},
+    hyphenchar  = false,
+  },
+}
+\usepackage{microtype}
+\end{minted}
+% \iffalse
+%</verb>
+% \fi
+%
 % See \cref{fig:ee-babel} for a complete example.
 %
 % What the command does:
@@ -1410,7 +1449,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2449,7 +2488,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $
+%% $Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2509,7 +2548,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $
+%% $Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2856,7 +2895,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -2870,7 +2909,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
