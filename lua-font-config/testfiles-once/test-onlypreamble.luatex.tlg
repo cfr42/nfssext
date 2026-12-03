@@ -24,3 +24,15 @@ Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
 or  <return>  to continue without it.
 ============================================================
+============================================================
+TEST 3: onlypreamble \autofontconfig 
+============================================================
+! LaTeX Error: Can be used only in preamble.
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+l. ...}
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+============================================================

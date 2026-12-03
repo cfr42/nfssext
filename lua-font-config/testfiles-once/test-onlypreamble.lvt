@@ -1,4 +1,4 @@
-%% $Id: test-onlypreamble.lvt 12203 2026-11-14 20:04:07Z cfrees $
+%% $Id: test-onlypreamble.lvt 12249 2026-12-03 19:51:09Z cfrees $
 \input lfc-support.tex
 \documentclass{article}
 \parindent=0pt
@@ -10,6 +10,9 @@
 }
 \TEST{onlypreamble \newfontset}{%
   \newfontset{wombles}%
+}
+\TEST{onlypreamble \autofontconfig}{%
+  \autofontconfig{korean}{rm={name=Un Batang,script=hang,language=kor,}}%
 }
 \END
 \end{document}
