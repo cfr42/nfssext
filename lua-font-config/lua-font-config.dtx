@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -241,6 +241,7 @@
   codeberg={\href{https://codeberg.org/cfr/nfssext}{\textsc{codeberg}}},
   github={\href{https://github.com/cfr42/nfssext}{\textsc{github}}},
   ctan={\href{https://ctan.org/}{\textsc{ctan}}},
+  texse={\href{https://tex.stackexchange.com/}{\textsc{\TeX SE}}},
 }
 \setcounter{IndexColumns}{2}
 \makeatletter
@@ -1109,14 +1110,15 @@
 %
 %% ^^A >>>
 %
-%
 % \subsection{Babel Integration}\label{subsec:babel}% ^^A <<<
+%
+% \emph{The main document configuration must be done with \cs{fontconfig} \textbf{before} \texttt{locale}-specific setup is done with \cs{autofontconfig}.}
 %
 % \DescribeMacro{\autofontconfig}\marg{locale}\oarg{base-identifier}{key-value list}\par
 % Configure a special \fontsettarg{} to be used automatically when \meta{locale} is detected.
 %
 % \meta{locale} should be the name of a \pkg{babel} \texttt{locale} such as \texttt{english} or \texttt{korean}.
-% \meta{base-identifier} is optional \fontsettarg{} name in the sense explained in \cref{subsec:font-sets}.
+% \meta{base-identifier} is an optional \fontsettarg{} name in the sense explained in \cref{subsec:font-sets}.
 % The default is \texttt{default}.
 % \meta{key-value list} specifies the font configuration and accepts the same keys and options as \cs{fontconfig} (\cref{subsec:keys,subsec:keys-cfg}).
 %
@@ -1124,8 +1126,8 @@
 %
 % What the command does:
 % \begin{itemize}
-%   \item Executes code equivalent to \cs{newfontset}\marg{\meta{base-identifier}:\meta{locale}} or \marg{default:\meta{locale}}.
-%   \item Executes code equivalent to \cs{fontconfig}\oarg{\meta{base-identifier}:\meta{locale}}{\meta{key-value list}} \emph{except that} font configuration is \emph{not} delayed.
+%   \item Executes code equivalent to \cs{newfontset}\oarg{\meta{base-identifier}}\marg{\meta{base-identifier}:\meta{locale}} or \cs{newfontset}\marg{default:\meta{locale}}.
+%   \item Executes code equivalent to \cs{fontconfig}\oarg{\meta{base-identifier}:\meta{locale}}{\meta{key-value list}} or \cs{fontconfig}\oarg{default:\meta{locale}}{\meta{key-value list}}, \emph{except that} font configuration is \emph{not} delayed.
 %   \item If \pkg{babel} is not loaded, loads it and issues a warning.
 %     This is because more than simply loading the package is required: you must also ensure \texttt{onchar=ids} is set for \meta{locale} and that is not something this package can do, since you will typically want some additional settings etc.
 %   \item Adds code to the \LaTeX{} \texttt{selectfont} hook to ‘shadow’ the effect of \cs{selectfont} for each configured \texttt{locale}.
@@ -1152,6 +1154,7 @@
 %
 %
 % ^^A >>>
+%
 %
 % \subsection{Advanced configuration}\label{subsec:adv}% ^^A <<<
 %
@@ -1399,7 +1402,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2170,9 +2173,10 @@
   \_@@_set_mathtt:
 }
 %    \end{macrocode}
-% \begin{macro}{\autofontconfig}
+% \begin{macro}{\autofontconfig}%% ^^A <<<
 % \changes{v0.0}{2026-11-30}{New command to configure auto-switching fonts on change of \pkg{babel} \texttt{locale}.}
-% \begin{function}{\_@@_autoconfig_aux:n}
+% \begin{function}{\_@@_autoconfig_init:,\_@@_autoconfig_init_aux:n}%% ^^A <<<
+% \changes{v0.0}{2026-12-03}{New functions to initialise configuration of auto-switching fonts on change of \pkg{babel} \texttt{locale}.}
 %   Ideally, the user has already loaded \pkg{babel} with whatever load options are required.
 %   If not, we load it and warn.
 %
@@ -2195,36 +2199,39 @@
 %    \begin{macrocode}
 \NewDocumentCommand \autofontconfig { m O {default} m } {
   \newfontset[#2]{#2:#1}
-  \fontconfig[#2:#1]{#3}
+  \_@@_font_config:nn {#2:#1} {#3}
   \bool_if:NF \g_@@_babel_done_bool {
-    \IfPackageLoadedF {babel} {
-      \msg_warning:nn {lfc} {loading-babel}
-      \RequirePackage{babel}
-    }
-    \hook_gput_code:nnn {selectfont} {.} {
-      \bool_if:NT \l_@@_selectfont_outer_bool {
-        \tl_clear:N \l_@@_tmpa_tl
-        \clist_map_inline:nn {rm, sf, tt} {
-          \_@@_autoconfig_aux:n {##1}
-          \tl_if_empty:cF {l_@@_fam_tl} {
-            \bool_set_true:N \l_@@_tmpa_bool
-            \clist_map_break:
-          }
-        }
-        \tl_if_empty:NF \l_@@_tmpa_tl {
-          \exp_last_unbraced:NV \__@@_nfss_set_curr_spec:nnn \l_@@_tmpa_tl
-          \group_begin:
-            \bool_set_false:N \l_@@_selectfont_outer_bool
-            \__@@_track_fontid:
-          \group_end:
-        }
-      }
-    }
-    \bool_set_true:N \g_@@_babel_done_bool
+    \_@@_autoconfig_init:
   }
   \__@@_babel_auto:nn {#1} {#2:#1}
 }
-\cs_new_nopar:Npn \_@@_autoconfig_aux:n #1 {
+\cs_new_nopar:Npn \_@@_autoconfig_init: {
+  \IfPackageLoadedF {babel} {
+    \msg_warning:nn {lfc} {loading-babel}
+    \RequirePackage{babel}
+  }
+  \hook_gput_code:nnn {selectfont} {.} {
+    \bool_if:NT \l_@@_selectfont_outer_bool {
+      \tl_clear:N \l_@@_tmpa_tl
+      \clist_map_inline:nn {rm, sf, tt} {
+        \_@@_autoconfig_init_aux:n {##1}
+        \tl_if_empty:cF {l_@@_fam_tl} {
+          \bool_set_true:N \l_@@_tmpa_bool
+          \clist_map_break:
+        }
+      }
+      \tl_if_empty:NF \l_@@_tmpa_tl {
+        \exp_last_unbraced:NV \__@@_nfss_set_curr_spec:nnn \l_@@_tmpa_tl
+        \group_begin:
+          \bool_set_false:N \l_@@_selectfont_outer_bool
+          \__@@_track_fontid:
+        \group_end:
+      }
+    }
+  }
+  \bool_set_true:N \g_@@_babel_done_bool
+}
+\cs_new_nopar:Npn \_@@_autoconfig_init_aux:n #1 {
   \tl_if_eq:NcT \f@family {#1default} {
     \tl_if_eq:NcTF \f@series {mdseries@#1} {
       \tl_set:Ne \l_@@_tmpa_tl {{#1}{mddefault}{\f@shape}}
@@ -2238,8 +2245,8 @@
   }
 }
 %    \end{macrocode}
-% \end{function}
-% \end{macro}
+% \end{function}%% ^^A >>>
+% \end{macro}%% ^^A >>>
 %   \changes{v0.3}{2026-11-04}{\cs{__@@_set_fam_features:nnn} replaces \cs{__@@_set_fam_features:nn}. Added \cs{__@@_set_fam_fea_scoped:nn}, \cs{__@@_parse_spec:nn}, \cs{__@@_parse_series:nn}, \cs{__@@_parse_series:nnn}.}
 %   \changes{v0.3}{2026-11-13}{Add \cs{__@@_set_font_set:n}.}
 %   \changes{v0.0}{2026-11-30}{Add \cs{__@@_nfss_set_curr_spec:nnn}, \cs{__@@_babel_auto:nn}.}
@@ -2362,6 +2369,8 @@
 %
 %% ^^A >>>
 %
+% \twreg
+%
 %% ^^A eeiau <<<
 % \iffalse
 %
@@ -2433,7 +2442,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $
+%% $Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2493,7 +2502,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $
+%% $Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2840,7 +2849,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -2854,7 +2863,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
