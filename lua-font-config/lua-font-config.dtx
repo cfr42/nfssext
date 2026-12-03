@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -333,15 +333,20 @@
 %
 % Unicode maths and \fontsettarg*\ are supported \emph{via} \pkg{lua-unicode-math}.
 % These features will \textbf{not} work with \pkg{unicode-math}.
+%
+% The package can be used to automatically switch fonts when a change of script is detected.
+% This feature requires \pkg{babel} and use of \texttt{onchar=ids} for applicable \texttt{locale}s.
+% This provides an alternative to \pkg{babel}'s \texttt{onchar=fonts}, which requires \pkg{fontspec}.
 % 
 %% ^^A >>>
 %
 % \section{Introduction}\label{sec:intro}% ^^A <<<
 %
-% {\em The key-value user interface and support for font sets are currently highly experimental\footnote{%
+% {\em The key-value user interface, support for font sets and \texttt{locale}-based switching are currently highly experimental\footnote{%
 %     \begin{tabular}{ll}
 %       v0.1: & ‘The user interface is currently \textbf{extremely} basic.’\\
 %       v0.2: & ‘The user interface is currently currently somewhat basic.’\\
+%       v0.3: & ‘The key-value user interface and support for font sets are currently highly experimental.’\\
 %     \end{tabular}\par
 %     The lower-level interface is more stable, though still experimental, but this remains \emph{extremely} basic by design.%
 %   }%
@@ -354,6 +359,12 @@
 %
 % In addition, specialist text families may be configured and accessed \emph{via} customisable command switches (e.g.~\cs{MyFancyTitleFont} or whatever).
 % These may be accessed independently of the current font set.
+%
+% Font-switches in multilingual documents may be automatised, provided each language requires a different \texttt{script}.
+% As currently implemented, this has additional overhead: the required font families must be defined upfront, even if they are never used, all \texttt{node}s carry an extra \texttt{attribute} and undergo additional processing, and every font change is ‘shadowed’ for each configured \texttt{locale}.
+% One must decide, on a case-by-case basic, whether the enhanced readability of the source and sheer convenience justify the additional processing burden.
+% Support for \texttt{locale}-based switches is \emph{triply experimental}.
+% 
 %
 % By default, the package tries to provide font families which are as rich and flexible as possible.
 % For example, many families will include a variety of widths and weights, both italic and oblique upright and small-caps etc.\ out-of-the-box\footnote{%
@@ -443,21 +454,56 @@
 % Similarly, \cs{normalmath} switches to the ‘normal’ version of the current font set\footnote{%
 %   Again, \verb|\mathversion{normal}| will switch to the \texttt{normal} version of the default set, which is probably not what you want if a different font set is enabled.%
 % }.
+%
+% Or to automatically switch to \TeX-Gyre Termes for English in a Korean document where the default font is Un Batang,
+% \iffalse
+%<*verb>
+% \fi
+\begin{minted}{latex}
+\usepackage{lua-font-config}
+\usepackage[english, provide*=*, korean]{babel}
+\babelprovide[onchar=ids]{english}
+\fontconfig{%
+  rm = {%
+    name = Un Batang,
+    features = {%
+      script = hang,
+      language = kor,
+    },
+  },
+}
+\autofontconfig{english}{%
+  rm = {%
+    name = tex gyre termes,
+    features = {%
+      script = latn,
+      language = latn,
+    },
+  },
+}
+\end{minted}
+% \iffalse
+%</verb>
+% \fi
 % ^^A >>>
 %
 % \twmarg
 %
 % \section{Usage}\label{sec:pkg}% ^^A <<<
 %
-% There are currently three configuration commands: \cs{fontconfig} is the main command and the only one required in most documents.
+% There are currently four configuration commands: \cs{fontconfig} is the main command and the only one required in most documents.
 % Documents which need to switch font configurations in the body of the document also require \cs{newfontset} and \cs{usefontset}.
 % These commands are explained in \cref{subsec:font-sets}.
+% For documents involving multiple languages requiring distinct \texttt{script}s, \cs{autofontconfig} may be used instead, if automatic switching (similar to \pkg{babel}'s \texttt{onchar=fonts} is preferred.
+% \cs{autofontconfig} is explained in \cref{subsec:babel}.
 % 
 % \DescribeMacro{\fontconfig}\oarg{font set}\marg{key-val list}\par
 % Specify font configuration.
 % 
 % \meta{font set} is relevant only if multiple sets of fonts are required (see \cref{subsec:font-sets}).
 % The default is to specify the document's default font configuration i.e.~the one active at \verb|\begin{document}|.
+%
+% \Cref{sec:eeiau} includes examples of complete documents illustrating many package features.
 % 
 % \subsection{Keys}\label{subsec:keys}% ^^A <<<
 % Top-level keys are described here.
@@ -490,6 +536,7 @@
 % }.
 %
 % Available keys are listed below.
+% \Cref{fig:ee-add} provides a complete example.
 %
 % \DescribeKey{math}\val{family name}\par
 % \DescribeKey{math}\val{key-val list}\par
@@ -498,6 +545,7 @@
 % It does not change the fonts used to typeset operators, since these are taken from text fonts and configured separately.
 %
 % Available keys are listed below.
+% \Cref{fig:ee-ncm-math} provides a complete example.
 %
 % This option uses \pkg{lua-unicode-math}.
 % \pkg{unicode-math} is \textbf{not} supported.
@@ -915,6 +963,8 @@
 % \iffalse
 %</verb>
 % \fi
+%
+% See \cref{fig:ee-add} for a complete example.
 %% ^^A >>>
 %
 % \subsection{Font sets}\label{subsec:font-sets}% ^^A <<<
@@ -1020,6 +1070,8 @@
 % \fi
 % to restore the \texttt{default} set.
 %
+% See \cref{fig:ee-fontsets} for a complete example.
+%
 % \subsubsection{Commands}\label{subsubsec:font-set-macros}
 %
 % Use \cs{newfontset} to initialise font sets, \cs{fontconfig} to configure them and \cs{usefontset} to activate them in your document.
@@ -1056,6 +1108,50 @@
 %
 %
 %% ^^A >>>
+%
+%
+% \subsection{Babel Integration}\label{subsec:babel}% ^^A <<<
+%
+% \DescribeMacro{\autofontconfig}\marg{locale}\oarg{base-identifier}{key-value list}\par
+% Configure a special \fontsettarg{} to be used automatically when \meta{locale} is detected.
+%
+% \meta{locale} should be the name of a \pkg{babel} \texttt{locale} such as \texttt{english} or \texttt{korean}.
+% \meta{base-identifier} is optional \fontsettarg{} name in the sense explained in \cref{subsec:font-sets}.
+% The default is \texttt{default}.
+% \meta{key-value list} specifies the font configuration and accepts the same keys and options as \cs{fontconfig} (\cref{subsec:keys,subsec:keys-cfg}).
+%
+% See \cref{fig:ee-babel} for a complete example.
+%
+% What the command does:
+% \begin{itemize}
+%   \item Executes code equivalent to \cs{newfontset}\marg{\meta{base-identifier}:\meta{locale}} or \marg{default:\meta{locale}}.
+%   \item Executes code equivalent to \cs{fontconfig}\oarg{\meta{base-identifier}:\meta{locale}}{\meta{key-value list}} \emph{except that} font configuration is \emph{not} delayed.
+%   \item If \pkg{babel} is not loaded, loads it and issues a warning.
+%     This is because more than simply loading the package is required: you must also ensure \texttt{onchar=ids} is set for \meta{locale} and that is not something this package can do, since you will typically want some additional settings etc.
+%   \item Adds code to the \LaTeX{} \texttt{selectfont} hook to ‘shadow’ the effect of \cs{selectfont} for each configured \texttt{locale}.
+%   \item Adds code into the \pkg{luaotfload} callback \verb|pre_shaping_filter| to check whether one of th configured \texttt{locale}s has changed and, if so, to switch to the appropriate ‘shadow’ font.
+% \end{itemize}
+%
+%% ^^A The \fontsettarg{} may also be used directly \emph{via} \cs{usefontset}\marg{\meta{base-identifier}:\meta{locale}}, but this is not recommended in general as the automatised code will still run on top, which might have unlooked for side-effects.
+%
+% Nothing is for free and the price of auto-switching is currently somewhat high: each and every \cs{selectfont} triggers $n$ additional uses of \cs{selectfont}, where $n$ is the number of \texttt{locale}s configured with \cs{autofontconfig}; each and every \texttt{node} in the document is examined to see if it matches any of these \texttt{locale}s; $n$ additional \fontsettarg*{} are pre-defined, even if they are never used in the document.
+% (The fonts are not loaded at this point, but the family configuration and font definitions ar done.)
+% For each font actually loaded for the main document language, $n±$ fonts are loaded, even if they are never used.
+%
+% Hence, the advantage of this method vis-à-vis \pkg{babel}'s approach is increased accuracy: the resulting font should™ be the font which would be used if the same sequence of font selection commands was used with the relevant \texttt{locale} as the document default\footnote{%
+%   This is not strictly true because the last font selected is not reset.
+%   This could be done, if it turns out to be required, but I see no point in adding further complexity unless it is needed in actual documents.
+%   If you get inaccurate results, please file a bug report.%
+% }.
+% This means it should™ not matter if the main font configuration lacks some shape present in the \texttt{locale}'s or if the \texttt{locale} misses some weight or shape present in the main configuration.
+%
+% The disadvantage lies in the additional processing involved in ‘shadowing’ font selections\footnote{%
+%   This is slightly mitigated by the fact that such processing is ‘in house’ as it were i.e.~we are anyway in charge of the fonts, whereas \pkg{babel} relies on \pkg{fontspec} and cannot take shortcuts which rely on implementation details.%
+% }.
+%
+%
+%
+% ^^A >>>
 %
 % \subsection{Advanced configuration}\label{subsec:adv}% ^^A <<<
 %
@@ -1148,6 +1244,11 @@
 %
 % \section{Compatibility}\label{sec:compat}% ^^A <<<
 % 
+% \subsection{\pkg{babel}}\label{subsec:babel}
+%
+% The package is compatible, and seeks to cooperate, with \pkg{babel}.
+% Please see \cref{subsec:babel}.
+% 
 % \subsection{\pkg{fontspec}}\label{subsec:compat-fontspec}
 %
 % The package should be compatible with \pkg{fontspec}, provided particular fonts are configured with commands from one or neither package.
@@ -1164,6 +1265,7 @@
 %   If this turns out to be something people want to do, I can adjust things to avoid configuring fonts twice.
 %   For now, this is just a good way for me to test the code and avoid the pain of watching \pkg{fontspec} load New Computer Modern.%
 % }.
+% See \cref{fig:ee-talk} for a complete example.
 %
 % \subsection{\pkg{lua-unicode-math}}\label{subsec:compat-lum}
 %
@@ -1202,6 +1304,8 @@
 % \Cref{fig:ee-features,fig:ee-fea,fig:ee-add} demonstrate slightly more complex setups.
 %
 % \Cref{fig:ee-fontsets} demonstrates how to configure alternative sets of fonts and how to switch sets in the document.
+% 
+% \Cref{fig:ee-babel} demonstrates how to switch fonts automatically when the \pkg{babel} \texttt{locale} changes.
 % 
 % \Cref{fig:ee-scoped} demonstrates use of a lower-level interface to enable features for a customisable subset of fonts in a family.
 % 
@@ -1248,6 +1352,11 @@
 % \lfcdocfile [label=example-fontsets -- \cref{fig:ee-fontsets}] {example-fontsets}
 % \lfcee{fontsets}
 %
+% \Cref{fig:ee-babel} demonstrates how to configure automatic font switching when a change of language requires a different \texttt{script} (\cref{subsec:babel}).
+%
+% \lfcdocfile [label=example-babel -- \cref{fig:ee-babel}] {example-babel}
+% \lfcee{babel}
+%
 % \Cref{fig:ee-scoped} demonstrates usage of the low-level \texttt{scoped} key to enable features selectively.
 %
 % \lfcdocfile [label=example-scoped -- \cref{fig:ee-scoped}] {example-scoped}
@@ -1262,6 +1371,9 @@
 %   Two new public commands: \cs{newfontset} and \cs{usefontset} allow users to manage these and \cs{fontconfig} gets a new optional argument to accommodate them.}
 % \changes{v0.3}{2026-11-24}{Separate user documentation.}
 % \changes{v0.3.1}{2026-11-27}{Bug fix (\issue{30}). Introduces versioned database.}
+% \changes{v0.0}{2026-12-02}{Support for auto-switching fonts when the \pkg{babel} \texttt{locale} changes.
+%   User interface provided by an additional command \cs{autofontconfig}.%
+% }
 %
 % \MaybeStop{%
 %   \def\glossaryname{Change History}%
@@ -1287,7 +1399,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2059,6 +2171,7 @@
 }
 %    \end{macrocode}
 % \begin{macro}{\autofontconfig}
+% \changes{v0.0}{2026-11-30}{New command to configure auto-switching fonts on change of \pkg{babel} \texttt{locale}.}
 % \begin{function}{\_@@_autoconfig_aux:n}
 %   Ideally, the user has already loaded \pkg{babel} with whatever load options are required.
 %   If not, we load it and warn.
@@ -2066,8 +2179,19 @@
 %   The emulation of \texttt{onchar=fonts} requires \texttt{onchar=ids}.
 %   So, if \pkg{babel} sets the appropriate attribute on the nodes, we can detect a changed locale and adjust the font, if necessary.
 %   For this we set up special font sets with the suffix \texttt{:}\meta{locale}, where \meta{locale} is passed by the user.
-%   In this case, we need an all-in-one function, so th creation of the new font set is ‘hidden’ from the user.
+%   In this case, we need an all-in-one function, so the creation of the new font set is ‘hidden’ from the user.
 %   I do expect this code to be painfully slow \dots.
+%
+%   Currently changes of typesetting direction are probably not handled.
+%
+%   The emulation works by shadowing every change of font for every \texttt{locale} for which the feature is enabled.
+%   This adds significant operations to the processing of \emph{all} \texttt{node}s in the document and every \cs{selectfont} for the entire document.
+%
+%   This is not great.
+%   Should there be some way to switch it on-and-off so that it can be configured for selected parts of the document?
+%   I have no idea what might be useful here as I'm just not familiar with the use-cases.
+%
+%   On the positive side, it does not require adding fake fonts to the main document font, if it lacks some shapes supported by other locales, as \pkg{babel}'s feature does (see \texttt{test-babel-auto.lvt} for example and \texse{} reference).
 %    \begin{macrocode}
 \NewDocumentCommand \autofontconfig { m O {default} m } {
   \newfontset[#2]{#2:#1}
@@ -2309,7 +2433,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $
+%% $Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2369,7 +2493,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $
+%% $Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2658,6 +2782,54 @@ Oh, sphinx of black quartz, judge my vow!
 %</ee-fontsets>
 %% ^^A >>>
 %
+%
+%% ^^A  ee-babel <<<
+%<*ee-babel>
+%%% Adapted from glenncounty's question: https://tex.stackexchange.com/q/768069/
+\documentclass{article}
+\usepackage{lua-font-config}
+\usepackage[english, provide*=*, korean]{babel}
+\babelprovide[onchar=ids]{english}
+\fontconfig{%
+  rm = {%
+    name = Un Batang,
+    features = {%
+      script = hang,
+      language = kor,
+    },
+  },
+}
+\autofontconfig{english}{%
+  rm = {%
+    name = tex gyre termes,
+    features = {%
+      script = latn,
+      language = latn,
+    },
+  },
+}
+\pagestyle{empty}
+\begin{document}
+
+Main language: \languagename
+
+0. 한글 normal text, before any italic.
+
+1. 한글 this should be normal. \textit{This is in italic.} this should be normal.
+
+2. 한글 this should be normal in a new paragraph.
+
+3. 한글 finally normal with a new font shape selection: \textnormal{normal}.
+
+4. 한글 this should be normal. \textsc{This is in small caps.} This should be normal.
+
+5. 한글 this should be normal in a new paragraph.
+
+6. 한글 finally normal with a new font shape selection: \textnormal{normal}
+\end{document}
+
+%</ee-babel>
+%% ^^A >>>
 % \fi
 %% ^^A >>>
 % 
@@ -2668,7 +2840,7 @@ Oh, sphinx of black quartz, judge my vow!
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -2682,7 +2854,7 @@ Oh, sphinx of black quartz, judge my vow!
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12237 2026-12-02 01:32:57Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12243 2026-12-03 03:22:54Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
