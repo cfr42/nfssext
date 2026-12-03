@@ -196,6 +196,8 @@ minted
 kpfonts-otf
 standalone
 imfellenglish
+# for Korean in docs
+unfonts-core
 # for texgyrepagellax to synchronise logs
 newpx
 scholax
