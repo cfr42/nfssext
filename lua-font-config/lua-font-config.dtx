@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -52,6 +52,7 @@
 \let\MakePrivateLetters\MyMakePrivateLetters
 \partokencontext=0
 \usepackage{babel}
+\babelprovide[onchar=ids]{korean}
 \usepackage{lua-font-config}
 \fontconfig{%
   rm    = kproman,
@@ -62,6 +63,13 @@
     hyphenchar  = false,
   },
   math  = kpmath,
+}
+\autofontconfig{korean}{%
+  tt = {%
+    name  = Un Batang,
+    fea   = {mode=harf;script=hang;language=kor;-tlig},
+    hyphenchar  = false,
+  },
 }
 \usepackage{microtype}
 \usepackage[a4paper,marginparwidth=45mm,hmarginratio=4:1,vscale=.8,hscale=.7,verbose]{geometry} % use headheight=14pt for 11pt text, 15pt for 12pt text
@@ -1402,7 +1410,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2175,7 +2183,7 @@
 %    \end{macrocode}
 % \begin{macro}{\autofontconfig}%% ^^A <<<
 % \changes{v0.0}{2026-11-30}{New command to configure auto-switching fonts on change of \pkg{babel} \texttt{locale}.}
-% \begin{function}{\_@@_autoconfig_init:,\_@@_autoconfig_init_aux:n}%% ^^A <<<
+% \begin{function}{\_@@_autoconfig_init:,\_@@_autoconfig_selectfont:n}%% ^^A <<<
 % \changes{v0.0}{2026-12-03}{New functions to initialise configuration of auto-switching fonts on change of \pkg{babel} \texttt{locale}.}
 %   Ideally, the user has already loaded \pkg{babel} with whatever load options are required.
 %   If not, we load it and warn.
@@ -2214,9 +2222,8 @@
     \bool_if:NT \l_@@_selectfont_outer_bool {
       \tl_clear:N \l_@@_tmpa_tl
       \clist_map_inline:nn {rm, sf, tt} {
-        \_@@_autoconfig_init_aux:n {##1}
-        \tl_if_empty:cF {l_@@_fam_tl} {
-          \bool_set_true:N \l_@@_tmpa_bool
+        \_@@_autoconfig_selectfont:n {##1}
+        \tl_if_empty:cF {l_@@_tmpa_tl} {
           \clist_map_break:
         }
       }
@@ -2231,7 +2238,7 @@
   }
   \bool_set_true:N \g_@@_babel_done_bool
 }
-\cs_new_nopar:Npn \_@@_autoconfig_init_aux:n #1 {
+\cs_new_nopar:Npn \_@@_autoconfig_selectfont:n #1 {
   \tl_if_eq:NcT \f@family {#1default} {
     \tl_if_eq:NcTF \f@series {mdseries@#1} {
       \tl_set:Ne \l_@@_tmpa_tl {{#1}{mddefault}{\f@shape}}
@@ -2442,7 +2449,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $
+%% $Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2502,7 +2509,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $
+%% $Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2849,7 +2856,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -2863,7 +2870,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12246 2026-12-03 14:12:53Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12247 2026-12-03 17:26:40Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
