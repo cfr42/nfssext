@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12251 2026-12-06 06:40:40Z cfrees $
+-- $Id: lua-font-config.lua 12252 2026-12-06 23:53:18Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12251 2026-12-06 06:40:40Z cfrees $", 
+    "$Id: lua-font-config.lua 12252 2026-12-06 23:53:18Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -173,8 +173,8 @@ end
 
 local str_onesize           = "<->"
 local str_fea_default       = "mode=node;language=dflt;script=dflt;+tlig;"
-local str_fea_basic         = "mode=basic;"
-local str_fea_math_default  = "mode=basic;language=dflt;script=math;"
+local str_fea_base          = "mode=base;"
+local str_fea_math_default  = "mode=base;language=dflt;script=math;"
 local str_fea_math_sf       = "ssty=1"
 local str_fea_math_ssf      = "ssty=2"
 
@@ -2524,7 +2524,7 @@ local function font_config(targ, config, immediate)
         if math_alpha then
           local fake_fd_base_cfg = fastcopy(fake_fd_cfg)
           -- TODO Should this use specified features?
-          fake_fd_base_cfg.fea = str_fea_basic
+          fake_fd_base_cfg.fea = str_fea_base
           fake_fd_base_cfg.suffix = "-base"
           add_fake_fd(fam, fake_fd, fake_fd_base_cfg)
         end
@@ -2568,7 +2568,7 @@ local function font_config(targ, config, immediate)
           if math_alpha then
             local fake_fd_base_cfg = fastcopy(fake_fd_cfg)
             -- TODO Should this use specified features?
-            fake_fd_base_cfg.fea = str_fea_basic
+            fake_fd_base_cfg.fea = str_fea_base
             fake_fd_base_cfg.suffix = "-base"
             use_cached_fd(fam, fake_fd_base_cfg, false)
           end

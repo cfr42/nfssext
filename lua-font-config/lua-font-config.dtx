@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -1449,7 +1449,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2083,6 +2083,9 @@
 %    \begin{macrocode}
 \cs_new_protected_nopar:Npn \_@@_set_mathrm:nnnnnn #1#2#3#4#5#6 {
   \tl_if_blank:nTF {#1} {
+    \msg_info:nnnn {lfc} {info} {Setting~mathrm~for~font~set~`default`:~
+      font~#2~normal~series~#3,~bold~series~#4,~upright~#5,~italic~#6
+    }{}
     \SetMathAlphabet \mathrm {normal} {TU} {#2} {#3} {#5}
     \SetMathAlphabet \mathit {normal} {TU} {#2} {#3} {#6}
     \SetMathAlphabet \mathbf {normal} {TU} {#2} {#4} {#5}
@@ -2093,6 +2096,9 @@
     \SetSymbolFont{operators}{bold}   {TU} {#2} {#4} {#5}
     \cs_gset_protected_nopar:Npn \_@@_set_mathrm: {}
   } {
+    \msg_info:nnnn {lfc} {info} {Setting~mathrm~for~font~set~`#1`:~
+      font~#2~normal~series~#3,~bold~series~#4,~upright~#5,~italic~#6
+    }{}
     \SetMathAlphabet \mathrm {normal@#1} {TU} {#2} {#3} {#5}
     \SetMathAlphabet \mathit {normal@#1} {TU} {#2} {#3} {#6}
     \SetMathAlphabet \mathbf {normal@#1} {TU} {#2} {#4} {#5}
@@ -2105,20 +2111,32 @@
 }
 \cs_new_protected_nopar:Npn \_@@_set_mathsf:nnnnn #1#2#3#4#5 {
   \tl_if_blank:nTF {#1} {
+    \msg_info:nnnn {lfc} {info} {Setting~mathsf~for~font~set~`default`:~
+      font~#2~normal~series~#3,~bold~series~#4,~upright~#5
+    }{}
     \SetMathAlphabet \mathsf {normal} {TU} {#2} {#3} {#5}
     \SetMathAlphabet \mathsf {bold}   {TU} {#2} {#4} {#5}
     \cs_gset_protected_nopar:Npn \_@@_set_mathsf: {}
   } {
+    \msg_info:nnnn {lfc} {info} {Setting~mathsf~for~font~set~`#1`:~
+      font~#2~normal~series~#3,~bold~series~#4,~upright~#5
+    }{}
     \SetMathAlphabet \mathsf {normal@#1} {TU} {#2} {#3} {#5}
     \SetMathAlphabet \mathsf {bold@#1}   {TU} {#2} {#4} {#5}
   }
 }
 \cs_new_protected_nopar:Npn \_@@_set_mathtt:nnnnn #1#2#3#4#5 {
   \tl_if_blank:nTF {#1} {
+    \msg_info:nnnn {lfc} {info} {Setting~mathtt~for~font~set~`#1`:~
+      font~#2~normal~series~#3,~bold~series~#4,~upright~#5
+    }{}
     \SetMathAlphabet \mathtt {normal} {TU} {#2} {#3} {#5}
     \SetMathAlphabet \mathtt {bold}   {TU} {#2} {#4} {#5}
     \cs_gset_protected_nopar:Npn \_@@_set_mathtt: {}
   } {
+    \msg_info:nnnn {lfc} {info} {Setting~mathtt~for~font~set~`default`:~
+      font~#2~normal~series~#3,~bold~series~#4,~upright~#5
+    }{}
     \SetMathAlphabet \mathtt {normal@#1} {TU} {#2} {#3} {#5}
     \SetMathAlphabet \mathtt {bold@#1}   {TU} {#2} {#4} {#5}
   }
@@ -2127,16 +2145,20 @@
 \cs_generate_variant:Nn \_@@_set_mathsf:nnnnn {nnVVV}
 \cs_generate_variant:Nn \_@@_set_mathtt:nnnnn {nnVVV}
 \cs_new_protected_nopar:Npn \_@@_set_mathrm:n #1 {
+  \msg_info:nnnn {lfc} {info} {Setting~mathrm~for~`#1`}{}
   \_@@_set_mathrm:nnVVVV  {} {#1} \mdseries@rm \bfseries@rm \shapedefault
     \itdefault
 }
 \cs_new_protected_nopar:Npn \_@@_set_mathsf:n #1 {
+  \msg_info:nnnn {lfc} {info} {Setting~mathsf~for~`#1`}{}
   \_@@_set_mathsf:nnVVV  {} {#1} \mdseries@sf \bfseries@sf \shapedefault
 }
 \cs_new_protected_nopar:Npn \_@@_set_mathtt:n #1 {
+  \msg_info:nnnn {lfc} {info} {Setting~mathtt~for~`#1`}{}
   \_@@_set_mathtt:nnVVV  {} {#1} \mdseries@tt \bfseries@tt \shapedefault
 }
 \cs_new_protected_nopar:Npn \_@@_set_mathrm: {
+  \msg_info:nnnn {lfc} {info} {Setting~mathrm~to~lmr-base}{}
   \SetMathAlphabet      \mathrm {normal} {TU} {lmr-base}  {m}   {n}
   \SetMathAlphabet      \mathit {normal} {TU} {lmr-base}  {m}   {it}
   \SetMathAlphabet      \mathbf {normal} {TU} {lmr-base}  {bx}  {n}
@@ -2147,10 +2169,12 @@
   \SetSymbolFont    {operators} {bold}   {TU} {lmr-base}  {bx}  {n}
 }
 \cs_new_protected_nopar:Npn \_@@_set_mathsf: {
+  \msg_info:nnnn {lfc} {info} {Setting~mathsf~to~lmss-base}{}
   \SetMathAlphabet      \mathsf {normal} {TU} {lmss-base} {m}   {n}
   \SetMathAlphabet      \mathsf {bold}   {TU} {lmss-base} {bx}  {n}
 }
 \cs_new_protected_nopar:Npn \_@@_set_mathtt: {
+  \msg_info:nnnn {lfc} {info} {Setting~mathtt~to~lmtt-base}{}
   \SetMathAlphabet      \mathtt {normal} {TU} {lmtt-base} {m}   {n}
   \SetMathAlphabet      \mathtt {bold}   {TU} {lmtt-base} {bx}  {n}
 }
@@ -2488,7 +2512,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $
+%% $Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2548,7 +2572,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $
+%% $Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2895,7 +2919,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -2909,7 +2933,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
