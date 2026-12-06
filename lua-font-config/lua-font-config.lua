@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12250 2026-12-06 06:37:07Z cfrees $
+-- $Id: lua-font-config.lua 12251 2026-12-06 06:40:40Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12250 2026-12-06 06:37:07Z cfrees $", 
+    "$Id: lua-font-config.lua 12251 2026-12-06 06:40:40Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -3466,7 +3466,8 @@ luafunction_to_cs("__lfc_track_fontid:", function()
           end
           local fam = locale[spec[1]] and locale[spec[1]].nfss_fam or nil
           if not fam then return 0 end
-          local series = spec[2]
+          local series = spec[2] == "mddefault" and locale[spec[1]].mdseries or
+            (spec[2] == "bfdefault" and locale[spec[1]].bfseries or spec[2])
           local shape = spec[3]
           local size = spec[4]
           local name = concat({"TU", fam, series, shape, size}, "/")
