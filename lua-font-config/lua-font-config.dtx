@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -1449,7 +1449,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2243,6 +2243,7 @@
 %   I have no idea what might be useful here as I'm just not familiar with the use-cases.
 %
 %   On the positive side, it does not require adding fake fonts to the main document font, if it lacks some shapes supported by other locales, as \pkg{babel}'s feature does (see \texttt{test-babel-auto.lvt} for example and \texse{} reference).
+%   (But I'd bet on \pkg{babel} producing \emph{something} before \pkg{lua-font-config}.)
 %    \begin{macrocode}
 \NewDocumentCommand \autofontconfig { m O {default} m } {
   \newfontset[#2]{#2:#1}
@@ -2260,14 +2261,12 @@
   \hook_gput_code:nnn {selectfont} {.} {
     \bool_if:NT \l_@@_selectfont_outer_bool {
       \tl_clear:N \l_@@_tmpa_tl
-      \clist_map_inline:nn {rm, sf, tt} {
-        \_@@_autoconfig_selectfont:n {##1}
-        \tl_if_empty:cF {l_@@_tmpa_tl} {
-          \clist_map_break:
-        }
+      \tl_if_eq:NnF \@currentmetafamily {??} {
+        \tl_set_eq:NN \l_@@_tmpa_tl \@currentmetafamily
       }
       \tl_if_empty:NF \l_@@_tmpa_tl {
-        \exp_last_unbraced:NV \__@@_nfss_set_curr_spec:nnn \l_@@_tmpa_tl
+        \_@@_autoconfig_selectfont:V \l_@@_tmpa_tl
+        \exp_last_unbraced:NV \__@@_nfss_set_curr_spec:nnnV \l_@@_tmpa_tl \f@size
         \group_begin:
           \bool_set_false:N \l_@@_selectfont_outer_bool
           \__@@_track_fontid:
@@ -2278,24 +2277,23 @@
   \bool_set_true:N \g_@@_babel_done_bool
 }
 \cs_new_nopar:Npn \_@@_autoconfig_selectfont:n #1 {
-  \tl_if_eq:NcT \f@family {#1default} {
-    \tl_if_eq:NcTF \f@series {mdseries@#1} {
-      \tl_set:Ne \l_@@_tmpa_tl {{#1}{mddefault}{\f@shape}}
+  \tl_if_eq:NcTF \f@series {mdseries@#1} {
+    \tl_set:Ne \l_@@_tmpa_tl {{#1}{mddefault}{\f@shape}}
+  } {
+    \tl_if_eq:NcTF \f@series {bfseries@#1} {
+      \tl_set:Ne \l_@@_tmpa_tl {{#1}{bfdefault}{\f@shape}}
     } {
-      \tl_if_eq:NcTF \f@series {bfseries@#1} {
-        \tl_set:Ne \l_@@_tmpa_tl {{#1}{bfdefault}{\f@shape}}
-      } {
-        \tl_set:Ne \l_@@_tmpa_tl {{#1}{\f@series}{\f@shape}}
-      }
+      \tl_set:Ne \l_@@_tmpa_tl {{#1}{\f@series}{\f@shape}}
     }
   }
 }
+\cs_generate_variant:Nn \_@@_autoconfig_selectfont:n {V}
 %    \end{macrocode}
 % \end{function}%% ^^A >>>
 % \end{macro}%% ^^A >>>
 %   \changes{v0.3}{2026-11-04}{\cs{__@@_set_fam_features:nnn} replaces \cs{__@@_set_fam_features:nn}. Added \cs{__@@_set_fam_fea_scoped:nn}, \cs{__@@_parse_spec:nn}, \cs{__@@_parse_series:nn}, \cs{__@@_parse_series:nnn}.}
 %   \changes{v0.3}{2026-11-13}{Add \cs{__@@_set_font_set:n}.}
-%   \changes{v0.0}{2026-11-30}{Add \cs{__@@_nfss_set_curr_spec:nnn}, \cs{__@@_babel_auto:nn}.}
+%   \changes{v0.0}{2026-11-30}{Add \cs{__@@_nfss_set_curr_spec:nnnn}, \cs{__@@_babel_auto:nn}.}
 %   \changes{v0.0}{2026-12-01}{Add \cs{__@@_track_fontid:}.}
 % \begin{function}{%
 %   \__@@_set_fam_cfg:nn,
@@ -2318,7 +2316,8 @@
 %   \__@@_debug_set_cats_scanner:n,
 %   \__@@_debug_set_false:,
 %   \__@@_debug_set_true:,
-%   \__@@_nfss_set_curr_spec:nnn,
+%   \__@@_nfss_set_curr_spec:nnnn,
+%   \__@@_nfss_set_curr_spec:nnnV,
 %   \__@@_babel_auto:nn,
 %   \__@@_track_fontid:%
 % }%% ^^A <<<
@@ -2328,6 +2327,7 @@
 \cs_generate_variant:Nn \__@@_set_fam_scoped_fea:nn {Ve}
 \cs_generate_variant:Nn \__@@_parse_spec:nn {nV}
 \cs_generate_variant:Nn \__@@_parse_series:nnn {nVV}
+\cs_generate_variant:Nn \__@@_nfss_set_curr_spec:nnnn {nnnV}
 %    \end{macrocode}
 % \end{function}%% ^^A >>>
 % \usesafecs
@@ -2488,7 +2488,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $
+%% $Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2548,7 +2548,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $
+%% $Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2895,7 +2895,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -2909,7 +2909,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12248 2026-12-03 18:23:57Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12250 2026-12-06 06:37:07Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}

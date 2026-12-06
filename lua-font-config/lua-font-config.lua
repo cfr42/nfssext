@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12247 2026-12-03 17:26:40Z cfrees $
+-- $Id: lua-font-config.lua 12250 2026-12-06 06:37:07Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12247 2026-12-03 17:26:40Z cfrees $", 
+    "$Id: lua-font-config.lua 12250 2026-12-06 06:37:07Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -186,6 +186,7 @@ local tok_group_begin       = create(123, 1)
 local tok_group_end         = create(125, 2)
 local tok_declare_fam       = create("DeclareFontFamily")
 local tok_declare_shape     = create("DeclareFontShape")
+local tok_fontencoding      = create("fontencoding")
 local tok_fontfamily        = create("fontfamily")
 local tok_fontseries        = create("fontseries")
 local tok_fontshape         = create("fontshape")
@@ -1511,9 +1512,8 @@ end
 
 -------------------------------------------------------------------------------
 -- Manage font definition files, cache, callbacks etc.
--- write_declare_shape()   write_fake_fd()   add_callback_smcp()
--- add_callback_data()  add_callback_cache()  add_callback_babel()
--- file_subs_empty() add_fake_fd() use_cached_fd()
+-- write_declare_shape()  add_callback_smcp()
+-- add_callback_data()  add_callback_cache()
 -------------------------------------------------------------------------------
 --- {{{
 
@@ -1776,6 +1776,8 @@ local function add_callback_data()
 end
 --}}}
 
+-- }}}
+
 -------------------------------------------------------------------------------
 -- babel
 -- locale_lookup()    add_callback_babel()
@@ -1808,7 +1810,9 @@ end
 local function lookup_fontid(locale, nfss_id)
   local nfss_hash = lfc_locales.nfss_attr_id2hash[nfss_id]
   local hash_to_fontid = locale.hash_to_fontid
-  if not hash_to_fontid then return -1, nfss_hash end
+  if not hash_to_fontid then
+    return -1, nfss_hash
+  end
   local fontid = hash_to_fontid[nfss_hash]
   if fontid then
     return fontid, nfss_hash
@@ -1816,7 +1820,7 @@ local function lookup_fontid(locale, nfss_id)
   -- Second arg to splitat means keep splitting.
   local spec = nfss_hash and lpeg_match(Ct(splitat(p_colon,false)), nfss_hash)
     -- Disjunct shouldn't ever be needed, but just in case.
-    or {"rm", "m", "n"}
+    or {"rm", "m", "n", "10"}
   if spec[2] == "mddefault" then
     spec[2] = (locale[spec[1]] and locale[spec[1]].mdseries) and
       locale[spec[1]].mdseries or "m"
@@ -1828,6 +1832,7 @@ local function lookup_fontid(locale, nfss_id)
   fontid = hash_to_fontid[nfss_hash_adj]
   if fontid then
     hash_to_fontid[nfss_hash] = fontid
+    return fontid, nfss_hash_adj
   end
   return fontid or -1, nfss_hash
 end
@@ -1861,6 +1866,7 @@ local function add_callback_babel()
       local id_hlist = node.id("hlist")
       local curr_locale_id, curr_nfss_id, curr_locale, nfss_hash
       local old_locale_id, old_nfss_id, curr_fontid = -1, -1, -1
+      local name2fontid = lfc_locales.font_name2id
       local function do_nodes(node)
         while node do
           if node.id == id_glyph then
@@ -1882,8 +1888,8 @@ local function add_callback_babel()
               end
             end
 
-            if curr_locale_id ~= old_locale_id or
-              curr_nfss_id ~= old_nfss_id then
+            if curr_locale_id ~= old_locale_id or curr_nfss_id ~= old_nfss_id
+              then
               -- Get fontid here.
               local curr_locale = lfc_locales[curr_locale_id]
               curr_fontid = -1
@@ -1891,12 +1897,31 @@ local function add_callback_babel()
                 nfss_hash = lfc_locales.nfss_attr_id2hash[curr_nfss_id]
                 msg_assert(nfss_hash, {"No nfss_hash found for nfss_id ",
                   curr_nfss_id, "!"}, "warn")
-                curr_fontid = nfss_hash and curr_locale.hash_to_fontid[nfss_hash] or -1
+                curr_fontid = nfss_hash and
+                  curr_locale.hash_to_fontid[nfss_hash] or nil
+                if not curr_fontid then
+                  local spec = lfc_locales.curr_nfss or
+                    {"rm", "mddefault", "m", "n"}
+                  local fam = curr_locale[spec[1]] and
+                    curr_locale[spec[1]].nfss_fam or nil
+                  if fam then
+                    local series = spec[2] == "mddefault" and
+                      curr_locale[spec[1]].mdseries or (spec[2] == "bfdefault"
+                      and curr_locale[spec[1]].bfseries or spec[2])
+                    local shape, size = spec[3], spec[4]
+                    local name = concat({"TU", fam, series, shape, size}, "/")
+                    curr_fontid = name2fontid[name]
+                    msg(concat({"callback pre_shaping_filter for babel auto-switch: \z
+                      name: ", name, " fontid: ", curr_fontid}), "debug")
+                  end
+                end
               end
             end
 
             -- Cf. fontids and/or switch if required.
             if curr_fontid ~= -1 then 
+              msg(concat({"callback pre_shaping_filter for babel auto-switch: \z
+                setting current node to fontid ", curr_fontid}), "debug")
               node.font = curr_fontid
             end
           elseif node.id == id_hlist then
@@ -1913,6 +1938,16 @@ local function add_callback_babel()
     "lfc auto-switch font on locale change"
   )
 
+  -- msg("Adding babel font callback.", "info")
+  -- luatexbase.add_to_callback(
+  --   "luaotfload.patch_font",
+  --   function(data, spec, id)
+  --     msg("Processing babel font callback ...", "info")
+  --     lfc_locales.font_name2id[spec] = id
+  --   end,
+  --   "lfc babel font callback"
+  -- )
+
   lfc_callback_babel_active = true
 end
 -- }}}
@@ -1928,7 +1963,9 @@ end
 -- This function is nonetheless called too often.
 -- E.g. it defines *all* family matches for lookups, even though only some
 --    are likely required.
+-- write_fake_fd()  file_subs_empty() add_fake_fd() use_cached_fd()
 -------------------------------------------------------------------------------
+--- {{{
 
 ---@function write_fake_fd(fam, fake_fd, fake_fd_cfg) {{{
 ---@param fam:            <string>  NFSS family
@@ -2463,6 +2500,7 @@ local function font_config(targ, config, immediate)
           font_config_aux(fam, config, typeset_mode)
 
         if immediate then
+
           write_fake_fd(fam, fake_fd, fake_fd_cfg) 
 
           if fake_fd_sf then 
@@ -2523,6 +2561,7 @@ local function font_config(targ, config, immediate)
 
 
         if typeset_mode ~= 1 then
+
           use_cached_fd(fam, fake_fd_cfg, immediate) 
 
           -- If needed -base for non-math fonts is never immediate.
@@ -2672,7 +2711,7 @@ end
 -- \__lfc_debug_set_cats_scanner:n
 -------------------------------------------------------------------------------
 --- {{{
--- Scanners for 1, 2 or 3 arguments.
+-- Scanners for 1, 2, 3 or n arguments.
 -- {{{
 ---@function do_with_one_scanner(fn) {{{
 ---@param fn    <function>  Function to execute on argument.
@@ -2713,6 +2752,23 @@ local function do_with_three_scanner(fn)
     local three = param(false)
     msg({"Scanned three: ", one, " | ", two, " | ", three}, "debug")
     return fn(one, two, three)
+  end
+end
+-- }}}
+
+---@function do_with_n_scanner(fn) {{{
+---@param fn    <function>  Function to execute on arguments.
+---@param n     <int>       No. of arguments.
+---@description Returns a function which picks up and does something with
+---@description   n TeX arguments.
+local function do_with_n_scanner(fn, n)
+  return function()
+    local p = {}
+    for i = 1, n do
+      p[i]    = param(false)
+    end
+    msg({"Scanned three: ", concat(p, " | ")}, "debug")
+    return fn(table.unpack(p))
   end
 end
 -- }}}
@@ -3309,7 +3365,25 @@ luafunction_to_cs("__lfc_babel_auto:nn",
       nfss_attr_hash2id = {},   -- hash -> id
       nfss_attr_id2hash = {},   -- id   -> hash
       attr_nfss         = luatexbase.new_attribute("nfss_hash_id"),
+      font_name2id      = {},
     }
+    do
+      local fontidentifier  = tex.fontidentifier
+      local mt  = {
+        __index = function(name2id, key)
+          local cnext, fmax   = (rawget(name2id, __last) or 0) + 1, font.max()
+          if cnext <= fmax then
+            for i = cnext, fmax do
+              name2id[(gsub(fontidentifier(i), "^\\", ""))] = i
+            end
+            name2id.__last = fmax
+          end
+          return rawget(name2id, key) or -1
+        end,
+        __last   = 0,
+      }
+      setmetatable(lfc_locales.font_name2id, mt)
+    end
     if not lfc_callback_babel_active then
       msg("Enabling babel locale mapping.", "log")
       add_callback_babel()
@@ -3355,11 +3429,11 @@ luafunction_to_cs("__lfc_babel_auto:nn",
 -- }}}
 
 -- tex \__lfc_nfss_set_hash:n {{{
-luafunction_to_cs("__lfc_nfss_set_curr_spec:nnn",
-  do_with_three_scanner(function(fam, series, shape)
+luafunction_to_cs("__lfc_nfss_set_curr_spec:nnnn",
+  do_with_n_scanner(function(fam, series, shape, size)
     msg_assert(lfc_locales, "lfc_locales not configured!", "bug")
-    lfc_locales.curr_nfss = {fam, series, shape}
-    local nfss_hash = concat({fam, series, shape}, ":")
+    lfc_locales.curr_nfss = {fam, series, shape, size}
+    local nfss_hash = concat({fam, series, shape, size}, ":")
     lfc_locales.nfss_hash = nfss_hash
     local id = lfc_locales.nfss_attr_hash2id[nfss_hash]
     if not id then
@@ -3368,7 +3442,7 @@ luafunction_to_cs("__lfc_nfss_set_curr_spec:nnn",
       lfc_locales.nfss_attr_hash2id[nfss_hash] = id
     end
     tex.attribute[lfc_locales.attr_nfss] = id
-  end)
+  end, 4)
 )
 -- }}}
 
@@ -3376,27 +3450,43 @@ luafunction_to_cs("__lfc_nfss_set_curr_spec:nnn",
 luafunction_to_cs("__lfc_track_fontid:", function()
     local nfss_hash, curr_nfss = lfc_locales.nfss_hash, lfc_locales.curr_nfss
     local nfss_id = tex.attribute[lfc_locales.attr_nfss]
+    local name2id = lfc_locales.font_name2id
     for n,locale in pairs(lfc_locales) do
       if type(n) == "number" then
-        local id, _ = lookup_fontid(locale, nfss_id)
+        local id, nfss_hash_adj = lookup_fontid(locale, nfss_id)
         if id == -1 then
-          local spec = curr_nfss or {"rm", "mddefault", "n"}
+          local spec
+          nfss_hash_adj = nfss_hash_adj or nfss_hash
+          if nfss_hash == nfss_hash_adj and curr_nfss then
+            spec = curr_nfss
+          elseif nfss_hash_adj then
+            spec = lpeg_match(Ct(splitat(p_colon,false)), nfss_hash_adj)
+          else
+            spec = {"rm", "mddefault", "m", "n", "10"}
+          end
           local fam = locale[spec[1]] and locale[spec[1]].nfss_fam or nil
           if not fam then return 0 end
-          local series = spec[2] == "mddefault" and locale[spec[1]].mdseries or
-            (spec[2] == "bfdefault" and locale[spec[1]].bfseries or spec[2])
+          local series = spec[2]
           local shape = spec[3]
+          local size = spec[4]
+          local name = concat({"TU", fam, series, shape, size}, "/")
           msg(concat({"Configuring \\/TU/", fam, "/", series, "/", shape,
-            " for locale ", n, "..."}), "log")
-          sprint(-2, flattened({
-            tok_fontfamily, embrace(fam),
-            tok_fontseries, embrace(series),
-            tok_fontshape,  embrace(shape),
-            tok_selectfont}))
-          -- Why do I need font.nextid() and not font.current()???
-          locale.hash_to_fontid[nfss_hash] = font.nextid()
+            " in size ", size, "pt for locale ", n, "..."}), "log")
+          id = name2id[name]
+          if id == -1 then
+            sprint(-2, flattened({
+              tok_fontencoding, toks_enc_tu, tok_fontfamily, embrace(fam),
+              tok_fontseries, embrace(series), tok_fontshape,  embrace(shape),
+              tok_selectfont}))
+            id = name2id[name]
+          end
+          if id > 0 then 
+            locale.hash_to_fontid[nfss_hash] = id
+            locale.hash_to_fontid[nfss_hash_adj] = id
+          end
           msg(concat({"... nfss_hash: ", nfss_hash, "\n... fontid: ",
-            locale.hash_to_fontid[nfss_hash]}), "log")
+            type(locale.hash_to_fontid[nfss_hash]) == "number" and
+            locale.hash_to_fontid[nfss_hash] or "postponed"}), "log")
         end
       end
     end
