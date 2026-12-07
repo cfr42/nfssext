@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12254 2026-12-07 05:10:52Z cfrees $
+-- $Id: lua-font-config.lua 12256 2026-12-07 17:55:13Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12254 2026-12-07 05:10:52Z cfrees $", 
+    "$Id: lua-font-config.lua 12256 2026-12-07 17:55:13Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -2741,21 +2741,6 @@ local function do_with_two_scanner(fn)
 end
 -- }}}
 
----@function do_with_three_scanner(fn) {{{
----@param fn    <function>  Function to execute on arguments.
----@description Returns a function which picks up and does something with
----@description   three TeX arguments.
-local function do_with_three_scanner(fn)
-  return function()
-    local one = param(false)
-    local two = param(false)
-    local three = param(false)
-    msg({"Scanned three: ", one, " | ", two, " | ", three}, "debug")
-    return fn(one, two, three)
-  end
-end
--- }}}
-
 ---@function do_with_n_scanner(fn) {{{
 ---@param fn    <function>  Function to execute on arguments.
 ---@param n     <int>       No. of arguments.
@@ -2953,7 +2938,7 @@ luafunction_to_cs("__lfc_set_fam_scoped_fea:nn", do_with_two_scanner(
 -- tex \__lfc_set_fam_features:nnn {{{
 ---@description Returns a function which takes a key-val specification, 
 ---@description   turns it into a fea spec and stores it.
-luafunction_to_cs("__lfc_set_fam_features:nnn", do_with_three_scanner(
+luafunction_to_cs("__lfc_set_fam_features:nnn", do_with_n_scanner(
   function(scope_hash, fea_type, list)
     local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
     local curr = nfss_doc_families.curr
@@ -2995,7 +2980,7 @@ luafunction_to_cs("__lfc_set_fam_features:nnn", do_with_three_scanner(
     end
     msg_debug(concat({"Scanned kv features family configuration", scope_hash and " "
     or "", scope_hash or "", ": "}), "doc", nfss_doc_families[curr], key)
-  end)
+  end, 3)
 )
 -- }}}
 -- }}}
@@ -3336,7 +3321,7 @@ luafunction_to_cs("__lfc_parse_series:nn",
 -- }}}
 -- tex \__lfc_parse_series:nnn {{{
 luafunction_to_cs("__lfc_parse_series:nnn", 
-  do_with_three_scanner(function(series,weight,width)
+  do_with_n_scanner(function(series,weight,width)
     weight = lower(weight)
     width = lower(width)
     series = lower(series)
@@ -3346,7 +3331,7 @@ luafunction_to_cs("__lfc_parse_series:nnn",
     if curr then 
       curr[series] = parse_nfss(weights[weight] or "m", widths[width] or "m", "m")
     end
-  end)
+  end, 3)
 )
 -- }}}
 
