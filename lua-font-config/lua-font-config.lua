@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12252 2026-12-06 23:53:18Z cfrees $
+-- $Id: lua-font-config.lua 12254 2026-12-07 05:10:52Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12252 2026-12-06 23:53:18Z cfrees $", 
+    "$Id: lua-font-config.lua 12254 2026-12-07 05:10:52Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -214,7 +214,7 @@ local tok_mathsf_ver        = create("__lfc_set_mathsf:nnnnn")
 local tok_mathtt_ver        = create("__lfc_set_mathtt:nnnnn")
 
 local tok_declare_m_scr_map = create("DeclareMathScriptfontMapping")
-local tok_declare_lum_fnts  = create("__lfc_declare_lum_symbol_fonts:nn")
+local tok_declare_lum_fnts  = create("__lfc_declare_lum_symbol_fonts:nnnn")
 local tok_set_lum_fnts      = create("__lfc_set_lum_symbol_fonts:nnnn")
 local tok_declaremathversion= create("DeclareMathVersion")
 local tok_mathversion       = create("mathversion")
@@ -3049,7 +3049,8 @@ local function configure_doc_families_aux(fontset)
       config.typeset_mode = cfg.typeset_mode or 0
 
       config.default = cfg.default or nil
-      config.maths = cfg.maths or do_math
+      -- Can't say a = a or defaut if a might be false.
+      config.maths = cfg.maths ~= nil and cfg.maths or do_math
       -- Needed below.
       cfg.maths = config.maths
 
@@ -3160,12 +3161,15 @@ local function configure_doc_families_aux(fontset)
         msg(concat({"Setting maths fonts for meta family \'", fontset,
           "\' to ", fam_name, "."}), "log")
 
+        local bold    = cfg.bold or "b"
+        local normal  = cfg.normal or "m"
+
         if dflt then
-          sprint(-2, flattened({tok_declare_lum_fnts, embrace(fam_name), 
-            embrace(fam_name)}))
+          sprint(-2, flattened({tok_declare_lum_fnts, embrace(fam_name),
+            embrace(fam_name), embrace(normal), embrace(bold)}))
         else
           -- Can't set this yet as we need to declare new maths versions first.
-          out_math.math = fam_name
+          out_math.math = {fam_name, normal, bold}
         end
 
       end
@@ -3204,6 +3208,9 @@ local function configure_doc_families_aux(fontset)
   --    restoration fn for the default set.
   -- So for the dflt case, we always restore the normal/bold math versions when
   --    resetting.
+  -- ^^ I don't understand this.
+  --    We don't **need* to restore the lum set ... oh, wait, we do for 
+  --    \mathnormal etc. to work as expected ... pah.
 
   local vnormal = dflt and "normal" or "normal@" .. fontset
   local vbold = dflt and "bold" or "bold@" .. fontset
@@ -3217,16 +3224,16 @@ local function configure_doc_families_aux(fontset)
       --    created if the font set is actually used in the document.
       -- Font sets beyond the default require lua-unicode-math, so this is the
       --    default.
-      local vmath = out_math.math or "lmm"
+      local vmath   = out_math.math or {"lmm", "m", "b"}
       local vrm = out_math.rm or {"lmr-base", embrace("m"), embrace("bx")}
       local vsf = out_math.sf or {"lmss-base", embrace("m"), embrace("bx")}
       local vtt = out_math.tt or {"lmtt-base", embrace("m"), embrace("bx")}
       sprint(-2, flattened({
         tok_declaremathversion, embrace(vnormal), tok_declaremathversion,
           embrace(vbold),
-      -- TODO SERIES ???
-        tok_set_lum_fnts, embrace(fontset), embrace(vmath), embrace("m"),
-          embrace("b"), -- for now
+      -- Series
+        tok_set_lum_fnts, embrace(fontset), embrace(vmath[1]),
+          embrace(vmath[2]), embrace(vmath[3]),
       -- TODO SERIES SHAPE
         tok_mathrm_ver, embrace(fontset), embrace(vrm[1]), vrm[2], vrm[3],
           embrace("n"), embrace("it"),

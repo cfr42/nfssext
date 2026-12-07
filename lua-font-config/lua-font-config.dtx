@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12254 2026-12-07 05:10:52Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -1424,6 +1424,7 @@
 % \changes{v0.0}{2026-12-02}{Support for auto-switching fonts when the \pkg{babel} \texttt{locale} changes.
 %   User interface provided by an additional command \cs{autofontconfig}.%
 % }
+% \changes{v0.0}{2026-12-06}{Fix a typo which caused misalignments in \texttt{math} mode (reported by Apoorv Potnis).}
 %
 % \MaybeStop{%
 %   \def\glossaryname{Change History}%
@@ -1449,7 +1450,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12254 2026-12-07 05:10:52Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -1822,6 +1823,28 @@
 %    \begin{macrocode}
 \IfPackageLoadedF {unicode-math} {
   \keys_define:nn {lfc/math} {
+    boldversion .code:n   = {
+      \__@@_parse_series:nn {bold} {#1}
+    },
+    bold        .code:n   = {
+      \str_set_eq:NN \l_@@_weight_str \c_empty_str
+      \str_set_eq:NN \l_@@_width_str \c_empty_str
+      \keys_set:nn {lfc/math/series} {#1}
+      \__@@_parse_series:nVV {bold} \l_@@_weight_str \l_@@_width_str
+    },
+    normalversion .code:n = {
+      \__@@_parse_series:nn {normal} {#1}
+    },
+    normal      .code:n   = {
+      \str_set_eq:NN \l_@@_weight_str \c_empty_str
+      \str_set_eq:NN \l_@@_width_str \c_empty_str
+      \keys_set:nn {lfc/math/series} {#1}
+      \__@@_parse_series:nVV {normal} \l_@@_weight_str \l_@@_width_str
+    },
+    series / weight .str_set:N = \l_@@_weight_str,
+    series / width  .str_set:N = \l_@@_width_str,
+
+
     name      .code:n = { \use:c {__@@_set_math:n} {#1} },
     force     .code:n = { \keys_set:nn {lfc/fam} {force    = {#1}} },
     scale     .code:n = { \keys_set:nn {lfc/fam} {scale    = {#1}} },
@@ -2180,13 +2203,14 @@
 }
 %    \end{macrocode}
 % \end{function}%% ^^A >>>
-%   \changes{v0.3}{2026-22-20}{Accommodate multiple font sets.}
-% \begin{function}{\_@@_declare_lum_symbol_fonts:nn,\_@@_set_lum_symbol_fonts:nnn}%% ^^A <<<
+%   \changes{v0.3}{2026-11-20}{Accommodate multiple font sets.}
+%   \changes{v0.0}{2026-12-07}{Allow setting different series for maths normal/bold.}
+% \begin{function}{\_@@_declare_lum_symbol_fonts:nnnn,\_@@_set_lum_symbol_fonts:nnn}%% ^^A <<<
 %   Maths setup functions.
 %    \begin{macrocode}
-\cs_new_protected_nopar:Npn \_@@_declare_lum_symbol_fonts:nn #1#2 {
-  \DeclareSymbolFont{lummain}{TU}{#1}{m}{n}
-  \SetSymbolFont{lummain}{bold}{TU}{#2}{b}{n}
+\cs_new_protected_nopar:Npn \_@@_declare_lum_symbol_fonts:nnnn #1#2#3#4 {
+  \DeclareSymbolFont{lummain}       {TU}{#1}{#3}{n}
+  \SetSymbolFont    {lummain}{bold} {TU}{#2}{#4}{n}
 }
 \cs_new_protected_nopar:Npn \_@@_set_lum_symbol_fonts:nnnn #1#2#3#4 {
   \tl_if_blank:nTF {#1} {
@@ -2512,7 +2536,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $
+%% $Id: lua-font-config.dtx 12254 2026-12-07 05:10:52Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2572,7 +2596,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $
+%% $Id: lua-font-config.dtx 12254 2026-12-07 05:10:52Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2919,7 +2943,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12254 2026-12-07 05:10:52Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -2933,7 +2957,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12252 2026-12-06 23:53:18Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12254 2026-12-07 05:10:52Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
