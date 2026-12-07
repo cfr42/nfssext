@@ -1,4 +1,4 @@
-%% $Id: test-babel-auto.lvt 12241 2026-12-02 21:03:03Z cfrees $
+%% $Id: test-babel-auto1.lvt 12253 2026-12-07 02:07:31Z cfrees $
 % \input lfc-support.tex
 \input regression-test.tex
 \documentclass{article}
