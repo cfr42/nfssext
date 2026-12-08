@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12256 2026-12-07 17:55:13Z cfrees $
+-- $Id: lua-font-config.lua 12258 2026-12-08 01:36:24Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12256 2026-12-07 17:55:13Z cfrees $", 
+    "$Id: lua-font-config.lua 12258 2026-12-08 01:36:24Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -3034,8 +3034,9 @@ local function configure_doc_families_aux(fontset)
       config.typeset_mode = cfg.typeset_mode or 0
 
       config.default = cfg.default or nil
-      -- Can't say a = a or defaut if a might be false.
-      config.maths = cfg.maths ~= nil and cfg.maths or do_math
+      -- Can't say a = a or default if a might be false.
+      config.maths = cfg.maths ~= nil and (cfg.maths == "true" and true or
+        (cfg.maths == "false" and false or cfg.maths)) or do_math
       -- Needed below.
       cfg.maths = config.maths
 
