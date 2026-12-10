@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12260 2026-12-10 09:17:15Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -119,7 +119,7 @@
   \ifvmode \prevdepth\dimen@ \fi% was \z@ not \dimen@
 }
 \renewlist{tablenotes}{enumerate}{1}
-\setlist[tablenotes]{label=\tnote{\sffamily\alph*},ref=\alph*,itemsep=\z@,topsep=\z@skip,partopsep=\z@skip,parsep=\z@,itemindent=\z@,labelindent=\tabcolsep,labelsep=.2em,leftmargin=*,align=left,before={\unskip\medskip\rmfamily\lstyle\footnotesize}}
+\setlist[tablenotes]{label=\tnote{\sffamily\alph*},ref=\alph*,itemsep=\z@,topsep=\z@skip,partopsep=\z@skip,parsep=\z@,itemindent=\z@,labelindent=\tabcolsep,labelsep=.2em,leftmargin=*,align=left,before={\unskip\medskip\rmfamily\footnotesize}}
 \makeatother
 \usepackage{xurl}
 % sicrhau hyperindex=false: llwytho CYN bookmark
@@ -311,14 +311,20 @@
   }%
 }
 \ExplSyntaxOn
+\clist_new:N \l__lfcdoc_tmpa_clist
 \NewDocumentCommand \support {m} {
   \hfill
   \group_begin:
     \footnotesize
     \sffamily
     \tl_analysis_map_inline:nn {#1} {
-      ##1##2
+      \int_compare:nNnTF {##2} > {91} {
+        \clist_put_right:Nn \l__lfcdoc_tmpa_clist { \text_uppercase:n {##1} }
+      } {
+        \clist_put_right:Nn \l__lfcdoc_tmpa_clist {\textbf{##1}}
+      }
     }
+    \clist_use:Nn \l__lfcdoc_tmpa_clist {\,}
   \group_end:
 }
 \ExplSyntaxOff
@@ -762,20 +768,23 @@
 %
 % \DescribeKey{alternates}\mval{key/key-value list}\support{FmT}\par
 % \meta{key/key-value list} should be a comma-separated list of one or more of the following valueless keys\par
-% \begin{threeparttablex}
-%   \begin{tabular}{>{\ttfamily}ll}
-%     \toprule
-%     \textsf{Valueless key}            & \textsf{Controls}  \\\midrule
-%     contextual\tnotex{tn:nomath}\textbar
-%       nocontextual\tnotex{tn:nomath}  & standard contextual alternates \\
-%     contextualswash\tnotex{tn:nomath} & contextual ‘swash’ \\
-%     linefinal\tnotex{tn:nomath}       & end-of-line forms \\
-%     wordfinal\tnotex{tn:nomath}       & end-of-word forms \\
-%     justification\tnotex{tn:nomath}   & forms designed to help justify text \\
-%     swash\tnotex{tn:nomath}           & ‘swash’ \\
-%     \bottomrule
-%   \end{tabular}\par
-%   and/or one or more of the following key-value pairs\par
+% \begin{threeparttable}
+%   \begin{tabularx}\linewidth{@{}lX@{}}
+%     \begin{tabular}{>{\ttfamily}ll}
+%       \toprule
+%       \textsf{Valueless key}            & \textsf{Controls}  \\\midrule
+%       contextual\tnotex{tn:nomath}\,\textbar
+%         nocontextual\tnotex{tn:nomath}  & standard contextual alternates \\
+%       contextualswash\tnotex{tn:nomath} & contextual ‘swash’ \\
+%       linefinal\tnotex{tn:nomath}       & end-of-line forms \\
+%       wordfinal\tnotex{tn:nomath}       & end-of-word forms \\
+%       justification\tnotex{tn:nomath}   & forms designed to help justify text \\
+%       swash\tnotex{tn:nomath}           & ‘swash’ \\
+%       \bottomrule
+%     \end{tabular}
+%     & \begin{tabular}{@{}l@{}}\kern0pt\\\end{tabular}
+%   \end{tabularx}\smallskip\par
+%   and/or one or more of the following key-value pairs\smallskip\par
 %   \begin{tabularx}\linewidth{>{\ttfamily}l@{\,\texttt{=}\,}lX}
 %     \toprule
 %     \textsf{key} & \textsf{Value} & \textsf{Activates}  \\\midrule
@@ -789,7 +798,7 @@
 %     \item\label{tn:math}Supported by the top-level \texttt{math}, \texttt{rm}, \texttt{sf}, \texttt{tt} and \texttt{fam} keys.
 %     \item\label{tn:nomath}Supported only by the top-level keys \texttt{rm}, \texttt{sf}, \texttt{tt} and \texttt{fam}.
 %   \end{tablenotes}
-% \end{threeparttablex}
+% \end{threeparttable}
 %
 % \DescribeKey{embolden}\val{factor}\support{FMT}\par
 % Add ‘fake bold’ to make the family heavier.
@@ -1506,7 +1515,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12260 2026-12-10 09:17:15Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2649,7 +2658,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $
+%% $Id: lua-font-config.dtx 12260 2026-12-10 09:17:15Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2709,7 +2718,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $
+%% $Id: lua-font-config.dtx 12260 2026-12-10 09:17:15Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -3056,7 +3065,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12260 2026-12-10 09:17:15Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -3070,7 +3079,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12260 2026-12-10 09:17:15Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
