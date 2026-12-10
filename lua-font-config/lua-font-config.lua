@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12259 2026-12-10 07:58:54Z cfrees $
+-- $Id: lua-font-config.lua 12260 2026-12-10 09:17:15Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12259 2026-12-10 07:58:54Z cfrees $", 
+    "$Id: lua-font-config.lua 12260 2026-12-10 09:17:15Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -1326,7 +1326,12 @@ local function parse_fea(fea, mode)
     if key == "" then
       t_fea[key] = nil
     elseif fea_ignore[key] and (fea_ignore[key] == val
-      or fea_ignore[key] == "*") then t_fea[key] = nil
+      or fea_ignore[key] == "*") then 
+      t_fea[key] = nil
+      -- Need so that fonts like Alegreya work with e.g. +lnum, since it isn't
+      --  default. 
+      -- TODO Fix maths alphabets!!
+      insert(t_feat, format("%s=%s;", key, val))
     elseif fea_known[key] then
       insert(t_feat, format("%s=%s;", key, val))
     elseif find(key, "^+cv%d%d$") or find(key, "^[+-]nalt$") or 
