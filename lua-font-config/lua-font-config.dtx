@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12258 2026-12-08 01:36:24Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -101,6 +101,26 @@
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{booktabs}
+\usepackage[inline]{enumitem}
+\usepackage[referable]{threeparttablex}
+\makeatletter
+\def\TPT@measurement{% ateb David Carlisle: https://tex.stackexchange.com/a/370691/
+  \ifdim\wd\@tempboxb<\TPTminimum
+    \hsize \TPTminimum
+  \else
+    \hsize\wd\@tempboxb
+  \fi
+  \xdef\TPT@hsize{\hsize\the\hsize \noexpand\@parboxrestore}\TPT@hsize
+  \ifx\TPT@docapt\@undefined\else
+    \TPT@docapt \vskip.2\baselineskip
+  \fi \par
+  \dimen@\dp\@tempboxb % new
+  \box\@tempboxb
+  \ifvmode \prevdepth\dimen@ \fi% was \z@ not \dimen@
+}
+\renewlist{tablenotes}{enumerate}{1}
+\setlist[tablenotes]{label=\tnote{\sffamily\alph*},ref=\alph*,itemsep=\z@,topsep=\z@skip,partopsep=\z@skip,parsep=\z@,itemindent=\z@,labelindent=\tabcolsep,labelsep=.2em,leftmargin=*,align=left,before={\unskip\medskip\rmfamily\lstyle\footnotesize}}
+\makeatother
 \usepackage{xurl}
 % sicrhau hyperindex=false: llwytho CYN bookmark
 \usepackage{hypdoc}% ateb Ulrike Fischer: https://tex.stackexchange.com/a/695555/
@@ -290,6 +310,18 @@
     \hyperlink{subsec:font-sets-t}{Font set}%
   }%
 }
+\ExplSyntaxOn
+\NewDocumentCommand \support {m} {
+  \hfill
+  \group_begin:
+    \footnotesize
+    \sffamily
+    \tl_analysis_map_inline:nn {#1} {
+      ##1##2
+    }
+  \group_end:
+}
+\ExplSyntaxOff
 \makeatother
 %% ^^A document <<<
 \begin{document}
@@ -616,12 +648,20 @@
 %
 % This section describes these ‘inner’ keys.
 %
+% In the descriptions of keys below, the following symbols are used to indicate which top-level keys are supported: 
+% \begin{description}
+%   \item[\footnotesize\sffamily\bfseries F] \texttt{fam}.
+%   \item[\footnotesize\sffamily\bfseries M] \texttt{math}.
+%   \item[\footnotesize\sffamily M] \texttt{math} support for some, but not all, sub-keys.
+%   \item[\footnotesize\sffamily\bfseries T] \texttt{rm}, \texttt{sf} and \texttt{tt}.
+% \end{description}
+%
 % \subsubsection{Common keys}\label{subsubsec:common}
 %
 % These keys are accepted by all of \texttt{rm}, \texttt{sf}, \texttt{tt},
 % \texttt{family} and \texttt{math}.
 %
-% \DescribeKey{name}\val{lookup name}\par
+% \DescribeKey{name}\val{lookup name}\support{FMT}\par
 % The ‘name’ to lookup.
 % This may, but need not be, the name of a font family.
 % Shorter, less specific names will configure more families; longer, more specific names will configure fewer.
@@ -641,25 +681,29 @@
 % }.
 %
 %
-% \DescribeKey{force}\vals{true,false}\par
+% \DescribeKey{force}\vals{true,false}\support{FMT}\par
 % Boolean which determines whether cached data is to be regenerated on the basis of a new search of the font-loader's database.
 %
 % Note that this doesn't regenerate the loader's database itself. 
 % It simply zaps data stored by this module for one or more font families.
 %
-% \DescribeKey{scale}\val{factor}\par
+% \DescribeKey{scale}\val{factor}\support{FMT}\par
 % Optional factor by which the font should be scaled e.g.~\texttt{20} or \texttt{0.8}.
 % Ignored if a family includes distinct optical sizes.
 %
-% \subsubsection{Text-mode keys}\label{subsubsec:keys-text}
-% These keys are accepted in all key-value specifications except for the top-level \texttt{math} key used to configure Unicode maths.
-% They are used to configure font ‘features’ of various sorts.
+% \paragraph{Font features}\label{subsubsec:keys-fea}
+% These keys are accepted in all key-value specifications, but except where support does not make sense for the top-level \texttt{math} key used to configure Unicode maths.
+% These exceptions are noted in the descriptions.
+%
+%% ^^A \subsubsection{Text-mode keys}\label{subsubsec:keys-text}
+%% ^^A These keys are accepted in all key-value specifications except for the top-level \texttt{math} key used to configure Unicode maths.
+% These keys are used to configure font ‘features’ of various sorts.
 % These include opentype features provided by the fonts, but also some additions provided by the font-loader or in other ways.
 %
 % There are currently three keys in this category.
 % One provides a general way to configure font features; two provide methods of last resort for faking bold and oblique fonts, when these are not available.
 %
-% \DescribeKey{features}\mval{key-value list}\par
+% \DescribeKey{features}\mval{key-value list}\support{FMT}\par
 % Optional list of font features \textbf{for text fonts only}. 
 %
 % {\bfseries Note that this interface is \emph{highly} experimental: it may, and very likely will, change\footnote{%
@@ -681,7 +725,7 @@
 % 
 % Features apply to \emph{all} fonts in the family specified by \texttt{name}, so you should not specify features you do not wish applied to all of them.
 % 
-% Currently, nine keys are supported.
+% Currently, nine keys are supported for \texttt{text} families.
 % Where multiple values are listed, any combination of values is permitted in any order, but \textbf{inconsistent values should be avoided}.
 %
 % A \meta{key list} requires a comma-separated list of keys \emph{without values}:
@@ -715,35 +759,43 @@
 % \fi
 % Generally, it is not necessary to use the positive form of keys in these cases, as the \texttt{no}\meta{key} is provided precisely so that users can override features enabled by default (typically by the font loader or \LaTeX).
 %
-% \DescribeKey{alternates}\mval{key/key-value list}\par
-% \meta{key/key-value list} should be a comma-separated list of one or more of the following valueless keys\par
-% \begin{tabular}{>{\ttfamily}ll}
-%   \toprule
-%   \textsf{Valueless key}          & \textsf{Controls}  \\\midrule
-%   contextual\textbar nocontextual & standard contextual alternates \\
-%   contextualswash                 & contextual ‘swash’ \\
-%   linefinal                       & end-of-line forms \\
-%   wordfinal                       & end-of-word forms \\
-%   justification                   & forms designed to help justify text \\
-%   swash                           & ‘swash’ \\
-%   \bottomrule
-% \end{tabular}\par
-% and/or one or more of the following key-value pairs\par
-% \begin{tabularx}\linewidth{>{\ttfamily}l@{\,\texttt{=}\,}lX}
-%   \toprule
-%   \textsf{key} & \textsf{Value} & \textsf{Activates}  \\\midrule
-%   annotation & \meta{integer} & ‘annotation’ form \meta{integer} \\
-%   charactervariant & \meta{integer i}:\meta{integer j} & the \emph{i}th character mapping, selecting the \emph{j}th variant \\
-%   stylistic & \meta{integer} & ‘stylistic’ form \meta{integer} \\
-%   sset & \meta{integer} & the set of ‘stylistic’ forms \meta{integer} \\
-%   \bottomrule
-% \end{tabularx}
 %
-% \DescribeKey{embolden}\val{factor}\par
+% \DescribeKey{alternates}\mval{key/key-value list}\support{FmT}\par
+% \meta{key/key-value list} should be a comma-separated list of one or more of the following valueless keys\par
+% \begin{threeparttablex}
+%   \begin{tabular}{>{\ttfamily}ll}
+%     \toprule
+%     \textsf{Valueless key}            & \textsf{Controls}  \\\midrule
+%     contextual\tnotex{tn:nomath}\textbar
+%       nocontextual\tnotex{tn:nomath}  & standard contextual alternates \\
+%     contextualswash\tnotex{tn:nomath} & contextual ‘swash’ \\
+%     linefinal\tnotex{tn:nomath}       & end-of-line forms \\
+%     wordfinal\tnotex{tn:nomath}       & end-of-word forms \\
+%     justification\tnotex{tn:nomath}   & forms designed to help justify text \\
+%     swash\tnotex{tn:nomath}           & ‘swash’ \\
+%     \bottomrule
+%   \end{tabular}\par
+%   and/or one or more of the following key-value pairs\par
+%   \begin{tabularx}\linewidth{>{\ttfamily}l@{\,\texttt{=}\,}lX}
+%     \toprule
+%     \textsf{key} & \textsf{Value} & \textsf{Activates}  \\\midrule
+%     annotation\tnotex{tn:nomath} & \meta{integer} & ‘annotation’ form \meta{integer} \\
+%     charactervariant\tnotex{tn:math} & \meta{integer i}:\meta{integer j} & the \emph{i}th character mapping, selecting the \emph{j}th variant \\
+%     stylistic\tnotex{tn:math} & \meta{integer} & ‘stylistic’ form \meta{integer} \\
+%     sset\tnotex{tn:math} & \meta{integer} & the set of ‘stylistic’ forms \meta{integer} \\
+%     \bottomrule
+%   \end{tabularx}
+%   \begin{tablenotes}
+%     \item\label{tn:math}Supported by the top-level \texttt{math}, \texttt{rm}, \texttt{sf}, \texttt{tt} and \texttt{fam} keys.
+%     \item\label{tn:nomath}Supported only by the top-level keys \texttt{rm}, \texttt{sf}, \texttt{tt} and \texttt{fam}.
+%   \end{tablenotes}
+% \end{threeparttablex}
+%
+% \DescribeKey{embolden}\val{factor}\support{FMT}\par
 % Add ‘fake bold’ to make the family heavier.
 % Note that this applies to all fonts in the family; it is not intended to add fake bold to a family which lacks one.
 %
-% \DescribeKey{figures}\mval{key list}\par
+% \DescribeKey{figures}\mval{key list}\support{FT}\par
 % \meta{key list} should be a comma-separated list of one or more of the following valueless keys\par
 % \begin{tabular}{>{\ttfamily}ll}
 %   \toprule
@@ -756,7 +808,7 @@
 %   \bottomrule
 % \end{tabular}
 %
-% \DescribeKey{forms}\mval{key list}\par
+% \DescribeKey{forms}\mval{key list}\support{FT}\par
 % \meta{key list} should be a comma-separated list of one or more of the following valueless keys\par
 % \begin{tabular}{>{\ttfamily}ll}
 %   \toprule
@@ -773,7 +825,7 @@
 %   \bottomrule
 % \end{tabular}
 %
-% \DescribeKey{hyphenchar}\vals{true,false}\par
+% \DescribeKey{hyphenchar}\vals{true,false}\support{FT}\par
 % Enables or disables hyphenation for the family.
 % Generally, this key should not be required except, possibly, to disable hyphenation for the ‘typewriter’ family, if this is used for code listings.
 %
@@ -801,11 +853,11 @@
 %</verb>
 % \fi
 %
-% \DescribeKey{language}\val{language id}\par
+% \DescribeKey{language}\val{language id}\support{FT}\par
 % \meta{language id} must currently be a valid identifier, as recognised by \pkg{luaotfload}.
 % \texttt{otfinfo -l }\meta{path to font file} may be used to determine identifiers supported by the font.
 %
-% \DescribeKey{ligatures}\mval{key list}\par
+% \DescribeKey{ligatures}\mval{key list}\support{FT}\par
 % \meta{key list} should be a comma-separated list of one or more of the following valueless keys\par
 % \begin{tabular}{>{\ttfamily}ll}
 %   \toprule
@@ -819,14 +871,14 @@
 %   \bottomrule
 % \end{tabular}
 %
-% \DescribeKey{mode}\vals{base,node,harf,harfbuzz}\par
+% \DescribeKey{mode}\vals{base,node,harf,harfbuzz}\support{FT}\par
 % Set the rendering mode.
 %
-% \DescribeKey{script}\val{script id}\par
+% \DescribeKey{script}\val{script id}\support{FT}\par
 % \meta{script id} must currently be a valid identifier, as recognised by \pkg{luaotfload}.
 % \texttt{otfinfo -s }\meta{path to font file} may be used to determine identifiers supported by the font.
 %
-% \DescribeKey{scope}\mval{key-value list}\par
+% \DescribeKey{scope}\mval{key-value list}\support{FT}\par
 % Limit effect of current list of features to fonts satisfying the conditions specified by the \meta{key-value} list.
 %
 % This key is special: it does not itself provide access to font features; instead, it limits the application of features specified using the other keys.
@@ -835,10 +887,10 @@
 % It should be used only where an option only makes sense for certain fonts e.g.~special spacing for small-caps.
 % It is not designed to support hodgepodge families of random sets of features applied to different members.
 % 
-% \DescribeKey{weight}\val{weight selector}\par
-% \DescribeKey{width}\val{width selector}\par
-% \DescribeKey{case}\val{case selector}\par
-% \DescribeKey{style}\val{style selector}\par
+% \DescribeKey{weight}\val{weight selector}\support{FT}\par
+% \DescribeKey{width}\val{width selector}\support{FT}\par
+% \DescribeKey{case}\val{case selector}\support{FT}\par
+% \DescribeKey{style}\val{style selector}\support{FT}\par
 % \meta{key-value list} should be a comma-separated list of one or more of these keys with the desired selector(s).
 % Supported selectors:\par
 % \begin{tabular}{*{4}{>{\ttfamily}l}>{\sffamily\footnotesize}l}
@@ -861,7 +913,7 @@
 % Note that \texttt{medium} is \emph{not} a synonym for \texttt{regular}.
 % If you aren't sure which you need, try \texttt{regular}.
 %
-% \DescribeKey{spacing}\mval{key list}\par
+% \DescribeKey{spacing}\mval{key list}\support{FT}\par
 % \meta{key list} should be a comma-separated list of one or more of the following valueless keys\par
 % \begin{tabular}{>{\ttfamily}ll}
 %   \toprule
@@ -872,8 +924,8 @@
 % \end{tabular}
 %
 %
-% \DescribeKey{fakebold}\val{factor}\par
-% \DescribeKey{fakeoblique}\val{factor}\par
+% \DescribeKey{fakebold}\val{factor}\support{FMT}\par
+% \DescribeKey{fakeoblique}\val{factor}\support{FT}par
 % Add fake bold and/or oblique to families which lack them.
 %
 % \meta{factor} is optional in both cases. 
@@ -887,12 +939,12 @@
 %
 % Consider these features ones provided for outrageous typographic expressions, typesetting shock tactics, font-based rebellions and the like.
 %
-% \subsubsection{Default text family keys}\label{subsubsec:keys-text-def}
-% These keys are accepted by \texttt{rm}, \texttt{sf} and \texttt{tt} i.e.~when specifying the default text families.
+% \subsubsection{Default family keys}\label{subsubsec:keys-def}
+% These keys are accepted by \texttt{rm}, \texttt{sf}, \texttt{tt} and/or \texttt{math} i.e.~when specifying the default families.
 %
 % These first four keys all do the same thing, so you may use your preferred syntactic sweetener. 
 %
-% \DescribeKey{math}\vals{true,false}
+% \DescribeKey{math}\vals{true,false}\support{T}
 % \DescribeKey{maths}\par
 % Should the current specification also be used for the corresponding text family in maths?
 %
@@ -903,14 +955,14 @@
 %   \emph{It is strongly recommended to give the desired value of this option explicitly for non-default font sets, regardless of whether that value happens to coincide with the current default, which may change without notice.}%
 % }.
 %
-% \DescribeKey{nomath}
-% \DescribeKey{nomaths}
+% \DescribeKey{nomath}\support{T}
+% \DescribeKey{nomaths}\par
 % Equivalent to \texttt{math = false}.
 % \par\mbox{ }\par
 %
-% \DescribeKey{bold}\mval{key-value list}\par
-% \DescribeKey{normal}\mval{key-value list}\par
-% Respectively set the default used for bold (\cs{bfseries}) and regular/normal (\cs{mdseries}).
+% \DescribeKey{bold}\mval{key-value list}\support{MT}\par
+% \DescribeKey{normal}\mval{key-value list}\support{MT}\par
+% Respectively set the default used for bold (\cs{bfseries}/\cs{boldmath}) and regular/normal (\cs{mdseries}/\cs{normalmath}).
 %
 % Each \meta{key-value list} may take one or both of the following keys:
 %
@@ -937,8 +989,10 @@
 %
 % Advanced users may alternatively set the \textsc{nfss} series directly:
 %
-% \DescribeKey{bfseries}\val{series specifier}\par
-% \DescribeKey{mdseries}\val{series specifier}\par
+% \DescribeKey{bfseries}\val{series specifier}\support{T}\par
+% \DescribeKey{mdseries}\val{series specifier}\support{T}\par
+% \DescribeKey{boldversion}\val{series specifier}\support{M}\par
+% \DescribeKey{normalversion}\val{series specifier}\support{M}\par
 % Series are those \emph{and only those} documented as supported by \LaTeX's \textsc{nfss}\footnote{%
 %   If you wish to specify ‘book’ or ‘medium’ for a font which also has a regular (and/or book) weight, please use the \texttt{normal} and/or \texttt{bold} keys.
 %   These weights do not have a standard representation distinct from \texttt{m}.
@@ -953,7 +1007,7 @@
 % \subsubsection{Additional text family keys}\label{subsubsec:keys-text-add}
 % These keys are accepted by \texttt{family} i.e.~when specifying additional non-default text families.
 %
-% \DescribeKey{command}|=\command|\par
+% \DescribeKey{command}|=\command|\support{F}\par
 % Use \cs{command} to switch to the font family, rather than creating a command from the family name.
 % \textbf{Highly recommended.}
 % 
@@ -1217,7 +1271,7 @@
 % If so, consistent options are combined; in case of conflicts, \texttt{features} takes precedence over \texttt{fea}.
 % This means you can use the more-user friendly interface for most things and still add any unsupported specialist setup, if necessary. 
 %
-% \DescribeKey{fea}\mval{opentype feature spec.}\par
+% \DescribeKey{fea}\mval{opentype feature spec.}\support{FMT}\par
 % Optional list of font features \textbf{for text fonts only}. 
 % 
 % Note that the specification is passed to the font loader with minimal processing, so you must use ‘raw’ feature specifications.
@@ -1260,7 +1314,7 @@
 %</verb>
 % \fi
 %
-% \DescribeKey{scoped}\mval{scope spec.}\marg{opentype feature spec.}\par
+% \DescribeKey{scoped}\mval{scope spec.}\marg{opentype feature spec.}\support{FT}\par
 % Optional list of font features \textbf{for a subset of text fonts only}. 
 %
 % \meta{scope spec.} is a colon-separated expression consisting of a series specifier followed by a shape specifier i.e.~\meta{series}\texttt{:}\meta{shape}.
@@ -1425,6 +1479,8 @@
 %   User interface provided by an additional command \cs{autofontconfig}.%
 % }
 % \changes{v0.0}{2026-12-06}{Fix a typo which caused misalignments in \texttt{math} mode (reported by Apoorv Potnis).}
+% \changes{v0.0}{2026-12-08}{Fix \texttt{nomath} (\issue{31}).}
+% \changes{v0.0}{2026-12-10}{Support additional configuration of Unicode \textsc{math} families. Specifically support selection of weight/width for \texttt{normal} and \texttt{bold}, creation of ‘fake’ bold (or the kind \pkg{lua-unicode-math} enables by default when no true bold is available) and features. Key-value configuration using \texttt{features} is provided where this makes sense.}
 %
 % \MaybeStop{%
 %   \def\glossaryname{Change History}%
@@ -1450,7 +1506,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12258 2026-12-08 01:36:24Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -1507,11 +1563,11 @@
 % \let\MakePrivateLetters\OrigMakePrivateLetters
 %    \begin{macrocode}
 \msg_new:nnnn {lfc} {math-needs-lum} {
-  #1~requires~lua-unicode-math,~but~
-  you've~loaded~unicode-math.~This~cannot~work~\msg_line_context:.
-} { To~configure~Unicode~maths~fonts~with~this~package,~we~need~to~load~
-  lua-unicode-math,~but~unicode-math,~which~is~incompatible~has~already~
-  been~loaded,~so~I'm~going~to~ignore~this~part~of~your~settings.~
+  #1~requires~lua-unicode-math,~but~you've~loaded~unicode-math.\iow_newline:
+  This~cannot~work~\msg_line_context:.
+} { To~configure~Unicode~maths~fonts~with~this~package,~we~need~to~load\iow_newline:
+  lua-unicode-math,~but~unicode-math,~which~is~incompatible~has~already\iow_newline:
+  been~loaded,~so~I'm~going~to~ignore~this~part~of~your~settings.\iow_newline:
   \msg_see_documentation_text:n {lfc}
 }
 \msg_new:nnnn {lfc} {loading} {
@@ -1520,50 +1576,62 @@
 \msg_new:nnnn {lfc} {meta-fam-missing} {
   Font~set~#1~not~defined.~Reported~\msg_line_context:.
 } {
-  A~set~of~fonts~(meta-family)~must~be~defined~in~the~preamble~before~it~can~
+  A~set~of~fonts~(meta-family)~must~be~defined~in~the~preamble~before~it~can\iow_newline: 
   be~used~in~your~document.~\msg_see_documentation_text:n {lfc}
 }
 \msg_new:nnnn {lfc} {meta-fam-exists} {
   Font~set~#1~already~defined.~Reported~\msg_line_context:.
 } { 
-  You~tried~to~define~a~new~font~set~(meta-family)~with~the~same~name~as~an~
-  existing~set.~\msg_see_documentation_text:n {lfc}
+  You~tried~to~define~a~new~font~set~with~the~same~name~as~an~existing~set.\iow_newline:
+  \msg_see_documentation_text:n {lfc}
 }
 \msg_new:nnnn {lfc} {meta-fam-default-name} {
-  Font~set~'default'~does~not~need~to~be~created.~
+  Font~set~'default'~does~not~need~to~be~created.\iow_newline:
   Ignoring~request~\msg_line_context:.
 } { 
-  You~tried~to~define~a~new~font~set~named~'default'~but~this~is~unneeded.~
-  Instead,~use~\token_to_str:N \fontconfig ~to~configure~the~set.~
+  You~tried~to~define~a~new~font~set~named~'default'~but~this~is~unneeded.\iow_newline:
+  Instead,~use~\token_to_str:N \fontconfig ~to~configure~the~set.\iow_newline:
   \msg_see_documentation_text:n {lfc}
 }
 \msg_new:nnnn {lfc} {meta-fam-no-default} {
   The~'default'~font~set~is~not~configured.~Reported~\msg_line_context:.
 } { 
-  You~tried~to~define~a~new~font~set~before~configuring~a~default~set.~
+  You~tried~to~define~a~new~font~set~before~configuring~a~default~set.\iow_newline:
   This~is~not~possible.~You~need~first~to~use~\token_to_str:N \fontconfig ~
-  to~configure~the~default~set.~\msg_see_documentation_text:n {lfc}
+  to~configure~the~default~set.\iow_newline:
+  \msg_see_documentation_text:n {lfc}
 }
 \msg_new:nnnn {lfc} {base-set-not-configured} {
   The~'#1'~font~set~is~not~configured.~Reported~\msg_line_context:.
 } { 
-  You~tried~to~define~a~new~font~set~‘#2’~based~on~existing~font~set~‘#1’,~
-  before~configuring~‘#1’.~This~is~not~possible.~You~need~first~to~use~
-  \token_to_str:N \fontconfig [#1]~to~configure~the~base~set.~
+  You~tried~to~define~a~new~font~set~‘#2’~based~on~existing~font~set~‘#1’,\iow_newline:
+  before~configuring~‘#1’.~This~is~not~possible.~You~need~first~to~use\iow_newline:
+  \token_to_str:N \fontconfig [#1]~to~configure~the~base~set.\iow_newline:
   \msg_see_documentation_text:n {lfc}
 }
 \msg_new:nnn {lfc} {loading-babel} {
-  'babel'~is~required~for~automatic~locale~detection,~but~is~not~loaded,~
+  'babel'~is~required~for~automatic~locale~detection,~but~is~not~loaded,\iow_newline:
   so~I~will~load~it~now.~
-  Reported~\msg_line_context:.~
-  This~is~not~an~error~and~may~be~perfectly~fine,~but~usually~people~want~
-  to~load~the~package~with~options.~To~do~that,~you~should~load~'babel'~before~
+  Reported~\msg_line_context:.\iow_newline:
+  This~is~not~an~error~and~may~be~perfectly~fine,~but~usually~people~want\iow_newline:
+  to~load~the~package~with~options.~To~do~that,~you~should~load~'babel'~before\iow_newline:
   this~package.~
   \msg_see_documentation_text:n {lfc}
 }
+\msg_new:nnnn {lfc} {keys-unknown} {
+  Unknown~keys~in~'#1'
+  \tl_if_blank:nF {#2}{\iow_newline: or~keys~unsupported~for~#2}.\iow_newline:
+  Reported~\msg_line_context:.
+} { 
+  You~tried~to~set~the~list~of~key-values~‘#1’\iow_newline:
+  which~I~don't~recognise.~Either~these~keys~are~unknown~or~you~tried~to~use\iow_newline:
+  them~incorrectly.~For~example,~some~keys~only~make~sense~for~text~families,\iow_newline:
+  so~you~would~get~this~error~if~you~tried~to~set~such~a~key~for~a~math~family.\iow_newline:
+  \msg_see_documentation_text:n {lfc}
+}
 \msg_new:nnn {lfc} {info} {
-  #1.~
-  Reported~\msg_line_context:.~
+  #1.\iow_newline:
+  Reported~\msg_line_context:.\iow_newline:
   #2.
 }
 %    \end{macrocode}
@@ -1714,8 +1782,11 @@
       }
     }
     \tl_clear:N \l_@@_tmpa_tl
-    \keys_set_exclude_groups:nnnN {lfc/math} {config} {#1} \l_@@_tmpa_tl
-    \keys_set:nV {lfc/math} \l_@@_tmpa_tl
+    \tl_clear:N \l_@@_tmpb_tl
+    \keys_set_exclude_groups:nnnN
+                          {lfc/math} {config,lateconfig} {#1} \l_@@_tmpa_tl
+    \keys_set_groups:nnVN {lfc/math} {config} \l_@@_tmpa_tl \l_@@_tmpb_tl
+    \keys_set_groups:nnV  {lfc/math} {lateconfig}  \l_@@_tmpb_tl
     \bool_set_true:N \l_@@_do_bool
   },
   math    .value_required:n = true,
@@ -1819,57 +1890,93 @@
 % \end{keyname}%% ^^A >>>
 % \end{keyname}%% ^^A >>>
 % \begin{keyname}{math/name,math/force,math/scale}%% ^^A <<<
+% \begin{keyname}{math/bold,math/boldversion,math/fakebold,math/fea,math/features,math/normal,math/normalversion}
+% \changes{v0.0}{2026-12-10}{Keys added to support configuration of \textsc{math} families.}
 %   Configure keys for Unicode maths.
 %    \begin{macrocode}
 \IfPackageLoadedF {unicode-math} {
   \keys_define:nn {lfc/math} {
-    boldversion .code:n   = {
-      \__@@_parse_series:nn {bold} {#1}
-    },
     bold        .code:n   = {
       \str_set_eq:NN \l_@@_weight_str \c_empty_str
       \str_set_eq:NN \l_@@_width_str \c_empty_str
       \keys_set:nn {lfc/math/series} {#1}
       \__@@_parse_series:nVV {bold} \l_@@_weight_str \l_@@_width_str
     },
-    normalversion .code:n = {
-      \__@@_parse_series:nn {normal} {#1}
+    boldversion .code:n   = {
+      \__@@_parse_series:nn {bold} {#1}
     },
-    normal      .code:n   = {
+    fakebold    .code:n = { \keys_set:nn {lfc/fam} {fakebold = {#1}} },
+    fea         .code:n = { \__@@_set_fam_cfg:nn {fea} {#1} },
+    features    .code:n = { 
+      \seq_clear:N \l_@@_features_seq
+      \str_set:Ne \l_@@_scope_str {*\c_colon_str*}
+      \keys_set_groups:nnnN {lfc/features} {math} {#1} \l_@@_tmpc_tl
+      \seq_if_empty:NF \l_@@_features_seq {
+        \exp_args:Nne \__@@_set_fam_cfg:nn {fea} {
+          \seq_use:Nn \l_@@_features_seq {;}
+        }
+      }
+      \tl_if_empty:NF \l_@@_tmpc_tl {
+        \msg_error:nnVn {lfc} {keys-unknown} \l_@@_tmpc_tl
+          {a~Unicode~math~family}
+      }
+      \str_clear:N \l_@@_scope_str
+    },
+    force     .code:n = { \keys_set:nn {lfc/fam} {force    = {#1}} },
+    name      .code:n = { \use:c {__@@_set_math:n} {#1} },
+    normal    .code:n   = {
       \str_set_eq:NN \l_@@_weight_str \c_empty_str
       \str_set_eq:NN \l_@@_width_str \c_empty_str
       \keys_set:nn {lfc/math/series} {#1}
       \__@@_parse_series:nVV {normal} \l_@@_weight_str \l_@@_width_str
     },
+    normalversion .code:n = {
+      \__@@_parse_series:nn {normal} {#1}
+    },
+    scale     .code:n = { \keys_set:nn {lfc/fam} {scale    = {#1}} },
     series / weight .str_set:N = \l_@@_weight_str,
     series / width  .str_set:N = \l_@@_width_str,
-
-
-    name      .code:n = { \use:c {__@@_set_math:n} {#1} },
-    force     .code:n = { \keys_set:nn {lfc/fam} {force    = {#1}} },
-    scale     .code:n = { \keys_set:nn {lfc/fam} {scale    = {#1}} },
     unknown   .code:n = {
       \exp_args:NnV \use:c {__@@_set_math:n} \l_keys_key_str
     },
-    name      .value_required:n   = true,
-    force     .default:n          = true,
-    scale     .value_required:n   = true,
-    unknown   .value_forbidden:n  = true,
-    name      .usage:n            = preamble,
-    force     .usage:n            = preamble,
-    scale     .usage:n            = preamble,
-    unknown   .usage:n            = preamble,
-    force     .groups:n           = config,
-    scale     .groups:n           = config,
+    name            .value_required:n   = true,
+    bold            .value_required:n   = true,
+    boldversion     .value_required:n   = true,
+    fakebold        .default:n          = 1.5,
+    force           .default:n          = true,
+    normal          .value_required:n   = true,
+    normalversion   .value_required:n   = true,
+    scale           .value_required:n   = true,
+    unknown         .value_forbidden:n  = true,
+    name            .usage:n            = preamble,
+    bold            .usage:n            = preamble,
+    boldversion     .usage:n            = preamble,
+    fakebold        .usage:n            = preamble,
+    force           .usage:n            = preamble,
+    normal          .usage:n            = preamble,
+    normalversion   .usage:n            = preamble,
+    scale           .usage:n            = preamble,
+    unknown         .usage:n            = preamble,
+    bold            .groups:n           = config,
+    boldversion     .groups:n           = config,
+    fakebold        .groups:n           = config,
+    fea             .groups:n           = config,
+    features        .groups:n           = lateconfig,
+    force           .groups:n           = config,
+    normal          .groups:n           = config,
+    normalversion   .groups:n           = config,
+    scale           .groups:n           = config,
   }
 }
 %    \end{macrocode}
+% \end{keyname}
 % \end{keyname}%% ^^A >>>
 % \begin{keyname}{features}%% ^^A <<<
 % \changes{v0.2}{2026-10-29}{Initial \texttt{features} keys: \texttt{alternates}, \texttt{embolden}, \texttt{figures}, \texttt{forms}, \texttt{language}, \texttt{ligatures}, \texttt{node}, \texttt{script}, \texttt{spacing}.}
 % \changes{v0.3}{2026-11-05}{Add \texttt{scope} key.
 %   This provides a more user-friendly wrapper around the \texttt{scoped} key.}
 % \changes{v0.3}{2026-11-21}{Renamed \texttt{standard}, \texttt{nostandard} \texttt{ligatures} keys \texttt{common}, \texttt{nocommon} as this seems more \dots, er, standard.}
+% \changes{v0.0}{2026-12-10}{Adapt \texttt{features} keys to support \textsc{math} families, specifically \emph{via} a new \texttt{math} group.}
 % \begin{keyname}{features/alternates,
 %   features/embolden,
 %   features/figures,
@@ -1993,6 +2100,8 @@
   script      .value_required:n = true,
   spacing     .value_required:n = true,
   scope       .groups:n         = scope,
+  alternates  .groups:n         = math,
+  embolden    .groups:n         = math,
 }
 %    \end{macrocode}
 %% ^^A ital?
@@ -2347,7 +2456,8 @@
 %   \__@@_set_fam_cfg:nn,
 %   \__@@_set_fam_fea_scoped:nn,
 %   \__@@_set_fam_fea_scoped:Ve,
-%   \__@@_set_fam_features:nnn,
+%   \__@@_set_fam_features:nnnn,
+%   \_@@_set_fam_features:nnn,
 %   \__@@_set_fam_name:n,
 %   \__@@_set_font_set:n,
 %   \__@@_new_font_set:n,
@@ -2376,6 +2486,9 @@
 \cs_generate_variant:Nn \__@@_parse_spec:nn {nV}
 \cs_generate_variant:Nn \__@@_parse_series:nnn {nVV}
 \cs_generate_variant:Nn \__@@_nfss_set_curr_spec:nnnn {nnnV}
+\cs_new_protected_nopar:Npn \_@@_set_fam_features:nnn #1#2#3 {
+  \__@@_set_fam_features:nnnn {#1} {#2} {#3} {0}
+}
 %    \end{macrocode}
 % \end{function}%% ^^A >>>
 % \usesafecs
@@ -2536,7 +2649,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12258 2026-12-08 01:36:24Z cfrees $
+%% $Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2596,7 +2709,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12258 2026-12-08 01:36:24Z cfrees $
+%% $Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2943,7 +3056,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12258 2026-12-08 01:36:24Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -2957,7 +3070,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12258 2026-12-08 01:36:24Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12259 2026-12-10 07:58:54Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}

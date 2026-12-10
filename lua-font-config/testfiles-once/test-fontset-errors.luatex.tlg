@@ -3,7 +3,8 @@ Don't change this file in any respect.
 ============================================================
 TEST 1: \newfontset error: default name forbidden
 ============================================================
-Package lua-font-config Warning: Font set 'default' does not need to be created. Ignoring request on line ....
+Package lua-font-config Warning: Font set 'default' does not need to be created.
+(lua-font-config)                Ignoring request on line ....
 ============================================================
 ============================================================
 TEST 2: \newfontset error: no default
@@ -12,7 +13,9 @@ TEST 2: \newfontset error: no default
 For immediate help type H <return>.
  ...                                              
 l. ...\newfontset{wombles}
-You tried to define a new font set before configuring a default set. This is not possible. You need first to use \fontconfigto configure the default set. See the lua-font-config documentation for further information.
+You tried to define a new font set before configuring a default set.
+This is not possible. You need first to use \fontconfigto configure the default set.
+See the lua-font-config documentation for further information.
 Package lua-font-config Info: Loading lua-unicode-math for maths support on line ....
 (../lua-unicode-math.sty
 Package: lua-unicode-math ....-..-.. v... Opentype Math support for LuaLaTeX
@@ -41,7 +44,9 @@ Lua function __l_uni_math_variation_selector:w = ...
 LaTeX template Info: Declaring template type 'lua-unicode-math-style' taking 0 argument(s) on line ....
 LaTeX template Info: Declaring template type 'lua-unicode-math-style-cmd' taking 1 argument(s) on line ....
 )
-Package lua-font-config Info: Setting mathrm to lmr-base. Reported on line .... .
+Package lua-font-config Info: Setting mathrm to lmr-base.
+(lua-font-config)             Reported on line ....
+(lua-font-config)             .
 LaTeX Font Info:    Overwriting math alphabet `\mathrm' in version `normal'
 (Font)                  TU/lmr-base/m/n --> TU/lmr-base/m/n on input line ....
 LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
@@ -61,12 +66,16 @@ LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
 (Font)                  TU/lmr-base/bx/n --> TU/lmr-base/m/n on input line ....
 LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
 (Font)                  TU/lmr-base/m/n --> TU/lmr-base/bx/n on input line ....
-Package lua-font-config Info: Setting mathsf to lmss-base. Reported on line .... .
+Package lua-font-config Info: Setting mathsf to lmss-base.
+(lua-font-config)             Reported on line ....
+(lua-font-config)             .
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `normal'
 (Font)                  TU/lmss-base/m/n --> TU/lmss-base/m/n on input line ....
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
 (Font)                  TU/lmss-base/bx/n --> TU/lmss-base/bx/n on input line ....
-Package lua-font-config Info: Setting mathtt to lmtt-base. Reported on line .... .
+Package lua-font-config Info: Setting mathtt to lmtt-base.
+(lua-font-config)             Reported on line ....
+(lua-font-config)             .
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal'
 (Font)                  TU/lmtt-base/m/n --> TU/lmtt-base/m/n on input line ....
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
@@ -79,7 +88,8 @@ TEST 3: \newfontset error: already exists
 For immediate help type H <return>.
  ...                                              
 l. ...\newfontset{fraggles}
-You tried to define a new font set (meta-family) with the same name as an existing set. See the lua-font-config documentation for further information.
+You tried to define a new font set with the same name as an existing set.
+See the lua-font-config documentation for further information.
 ============================================================
 ============================================================
 TEST 4: \newfontset error: forbidden names
@@ -151,7 +161,8 @@ TEST 6: \usefontset error: unknown font set (undeclared)
 For immediate help type H <return>.
  ...                                              
 l. ...}
-A set of fonts (meta-family) must be defined in the preamble before it can be used in your document. See the lua-font-config documentation for further information.
+A set of fonts (meta-family) must be defined in the preamble before it can
+be used in your document. See the lua-font-config documentation for further information.
 ============================================================
 ============================================================
 TEST 7: \usefontset error: unknown font set (not configured)
@@ -160,5 +171,6 @@ TEST 7: \usefontset error: unknown font set (not configured)
 For immediate help type H <return>.
  ...                                              
 l. ...}
-A set of fonts (meta-family) must be defined in the preamble before it can be used in your document. See the lua-font-config documentation for further information.
+A set of fonts (meta-family) must be defined in the preamble before it can
+be used in your document. See the lua-font-config documentation for further information.
 ============================================================

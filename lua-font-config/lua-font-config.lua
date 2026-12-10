@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12258 2026-12-08 01:36:24Z cfrees $
+-- $Id: lua-font-config.lua 12259 2026-12-10 07:58:54Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12258 2026-12-08 01:36:24Z cfrees $", 
+    "$Id: lua-font-config.lua 12259 2026-12-10 07:58:54Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -1221,90 +1221,112 @@ local function prepare_fake_fd(fam, fam_data, typeset_mode, force)
 end
 -- }}}
 
----@table fea_lookup, fea_ignore {{{
-local fea_lookup = {
-  figures       = {
-    "lnum",
-    "onum",
-    "pnum",
-    "subs",
-    "sups",
-    "tnum",
+---@table fea_text, fea_math {{{
+local fea_text = {
+  fea_lookup = {
+    figures       = {
+      "lnum",
+      "onum",
+      "pnum",
+      "subs",
+      "sups",
+      "tnum",
+    },
+    -- script    = {default = "dflt", latin = "ltn"},
+    -- language    = {
+    -- },
+    mode       = {
+      harfbuzz      = "harf",
+      node          = nil,
+    },
+    -- script      = {
+    -- },
   },
-  -- script    = {default = "dflt", latin = "ltn"},
-  -- language    = {
-  -- },
-  mode       = {
-    harfbuzz      = "harf",
-    node          = nil,
+  fea_ignore = {
+    calt          = "true",
+    kern          = "true",
+    language      = "dflt",
+    liga          = "true",
+    lnum          = "true",
+    mode          = "node",
+    rlig          = "true",
+    script        = "dflt",
+    tlig          = "true",
+    tnum          = "true",
   },
-  -- script      = {
-  -- },
+  fea_known = {
+    c2pc          = true, 
+    c2sc          = true, 
+    calt          = true, 
+    case          = true, 
+    clig          = true, 
+    cpsp          = true, 
+    cswh          = true, 
+    dlig          = true, 
+    falt          = true, 
+    fina          = true, 
+    frac          = true,
+    hist          = true, 
+    hlig          = true, 
+    jalt          = true, 
+    kern          = true, 
+    liga          = true, 
+    lnum          = true,
+    onum          = true,
+    pcap          = true,
+    pnum          = true,
+    rand          = true,
+    rlig          = true, 
+    sinf          = true,
+    subs          = true,
+    sups          = true,
+    swsh          = true,
+    titl          = true,
+    tlig          = true,
+    tnum          = true,
+    unic          = true,
+    zero          = true,
+  },
 }
-local fea_ignore = {
-  calt          = "true",
-  kern          = "true",
-  language      = "dflt",
-  liga          = "true",
-  lnum          = "true",
-  mode          = "node",
-  rlig          = "true",
-  script        = "dflt",
-  tlig          = "true",
-  tnum          = "true",
-}
-local fea_known = {
-  c2pc          = true, 
-  c2sc          = true, 
-  calt          = true, 
-  case          = true, 
-  clig          = true, 
-  cpsp          = true, 
-  cswh          = true, 
-  dlig          = true, 
-  falt          = true, 
-  fina          = true, 
-  frac          = true,
-  hist          = true, 
-  hlig          = true, 
-  jalt          = true, 
-  kern          = true, 
-  liga          = true, 
-  lnum          = true,
-  onum          = true,
-  pcap          = true,
-  pnum          = true,
-  rand          = true,
-  rlig          = true, 
-  sinf          = true,
-  subs          = true,
-  sups          = true,
-  swsh          = true,
-  titl          = true,
-  tlig          = true,
-  tnum          = true,
-  unic          = true,
-  zero          = true,
+local fea_math = {
+  fea_known  = {},
+  fea_lookup = {},
+  fea_ignore = {
+    figures       = "*",
+    language      = "*",
+    mode          = "*",
+    script        = "*",
+  },
 }
 -- }}}
 ---@function parse_fea(fea) {{{
----@param       <string>
+---@param       <string>    fea
+---@param       <int>       typeset mode
 ---@return      (string) <feature spec.>, (string) <suffix> or nil
----@description Assumes typeset mode is 0. Normalises feature spec. for loader,
----@description constructs suffix for family name.
-local function parse_fea(fea)
-  if not fea then return str_fea_default, nil end
+---@description Normalises feature spec. for loader.
+---@description Constructs suffix for family name.
+local function parse_fea(fea, mode)
+  local mode = mode or 0
+  local fea_default, fea_lookup, fea_ignore, fea_known
+  if mode == 0 then
+    fea_default, fea_lookup, fea_ignore, fea_known = str_fea_default,
+      fea_text.fea_lookup, fea_text.fea_ignore, fea_text.fea_known
+  else
+    fea_default, fea_lookup, fea_ignore, fea_known = str_fea_math_default,
+      fea_math.fea_lookup, fea_math.fea_ignore, fea_math.fea_known
+  end
+  if not fea then return fea_default, nil end
   local t_fea = fea_split(lower(tostring(fea)))
   local suffix = {}
   local cat_suffix
   -- Paid â cheisio leihau nifer o dablau yma!!!
-  local t_feat = {str_fea_default}
+  local t_feat = {fea_default}
   -- sortedpairs for regression testing ...
   for key,val in sortedpairs(t_fea) do
     if key == "" then
       t_fea[key] = nil
-    elseif fea_ignore[key] and fea_ignore[key] == val then
-      t_fea[key] = nil
+    elseif fea_ignore[key] and (fea_ignore[key] == val
+      or fea_ignore[key] == "*") then t_fea[key] = nil
     elseif fea_known[key] then
       insert(t_feat, format("%s=%s;", key, val))
     elseif find(key, "^+cv%d%d$") or find(key, "^[+-]nalt$") or 
@@ -1353,20 +1375,22 @@ local function parse_fea(fea)
   --      -sups   aka 1
   -- And we hereby decree, with no authority whatsoever that -prop
   -- precede -osf, following Berry, if both apply.
-  if t_fea.sups then cat_suffix = "-sups" 
-  elseif t_fea.subs then cat_suffix = "-subs"
-  else
-    -- prop before osf b/c 2j
-    if t_fea.pnum then cat_suffix = "-prop" end
-    if t_fea.onum then 
-      cat_suffix = cat_suffix and format("%s-osf", cat_suffix) or "-osf"
+  if mode == 0 then
+    if t_fea.sups then cat_suffix = "-sups" 
+    elseif t_fea.subs then cat_suffix = "-subs"
+    else
+      -- prop before osf b/c 2j
+      if t_fea.pnum then cat_suffix = "-prop" end
+      if t_fea.onum then 
+        cat_suffix = cat_suffix and format("%s-osf", cat_suffix) or "-osf"
+      end
     end
+    for _,i in ipairs(fea_lookup.figures) do t_fea[i] = nil end
+    if t_fea.tlig  == "false" then insert(suffix, "-notlig") end
+    if t_fea.liga  == "false" then insert(suffix, "-noliga") end
+    t_fea.tlig = nil
+    t_fea.liga = nil
   end
-  for _,i in ipairs(fea_lookup.figures) do t_fea[i] = nil end
-  if t_fea.tlig  == "false" then insert(suffix, "-notlig") end
-  if t_fea.liga  == "false" then insert(suffix, "-noliga") end
-  t_fea.tlig = nil
-  t_fea.liga = nil
   for key,val in sortedpairs(t_fea) do
     if val == "true" or val == "false" then
       insert(suffix, format("-%s%s", val == "true" and "" or "no", key))
@@ -1381,8 +1405,8 @@ local function parse_fea(fea)
   return fea, cat_suffix
 end
 -- }}}
----@table features_lookup {{{
-local features_lookup = {
+---@table features_text_lookup {{{
+local features_text_lookup = {
   -- script    = {default = "dflt", latin = "ltn"},
   -- language  = {},
   alternates = {
@@ -1471,13 +1495,39 @@ local features_lookup = {
   },
 }
 -- }}}
----@function parse_features(t_fea,fea_type) {{{
+---@table features_math_lookup {{{
+local features_math_lookup = {
+  alternates = {
+    ["charactervariant"]  = features_text_lookup.charactervariant,
+    ["stylistic"]         = features_text_lookup.stylistic,
+    ["sset"]              = features_text_lookup.sset,
+  },
+  language    = {
+    dflt          = "dflt",
+  },
+  mode       = {
+    ["base"]          = "base",
+  },
+  script      = {
+    dflt          = "math",
+  },
+}
+-- }}}
+---@function parse_features(t_fea,mode,fea_type) {{{
 ---@param       t_fea     <table>
+---@param       mode      <int>
 ---@param       fea_type  <string>  (optional)
 ---@return      (string) <feature spec.>
 ---@description Turns a features kv list into a fea spec,
-local function parse_features(t_fea,fea_type)
+local function parse_features(t_fea,mode,fea_type)
   if not t_fea then return nil end
+  if mode and (not fea_type) and type(mode) == "number" then
+    fea_type = mode
+    mode = nil
+  end
+  mode = mode or 0
+  local features_lookup = mode == 0 and features_text_lookup or
+    features_math_lookup
   -- Paid â cheisio leihau nifer o dablau yma!!!
   local t_feat = {}
   local lookup = (fea_type and features_lookup[fea_type]) and 
@@ -2220,10 +2270,10 @@ local function font_config_aux(fam, config, typeset_mode)
   local fea = font_config_aux_sel(fam, config, "fea", nil)
 
   local suffix
-  if typeset_mode == 0 and fea then 
-    fea, suffix = parse_fea(fea) 
+  if fea then 
+    fea, suffix = parse_fea(fea, typeset_mode) 
   else 
-    fea = typeset_mode ~= 1 and str_fea_default or str_fea_math_default
+    fea = typeset_mode == 0 and str_fea_default or str_fea_math_default
   end
   msg_assert(fea ~= nil, "fea should never be nil!")
 
@@ -2231,7 +2281,7 @@ local function font_config_aux(fam, config, typeset_mode)
   if cfg_scoped then
     for this,cfg_scope in ipairs(cfg_scoped) do
       if cfg_scope.fea then
-        cfg_scope.fea, discard = parse_fea(cfg_scope.fea)
+        cfg_scope.fea, discard = parse_fea(cfg_scope.fea, typeset_mode)
       else
         -- Discard do-nothing entries.
         cfg_scoped[this] = nil
@@ -2543,6 +2593,8 @@ local function font_config(targ, config, immediate)
 
   else
 
+    -- TODO this prepares **way** too many families!!
+
     local by_meta_fam = lfc_cache.meta_families.by_meta_fam[fam_meta]
     local all_math = false
     if not by_meta_fam then
@@ -2555,12 +2607,10 @@ local function font_config(targ, config, immediate)
 
         local typeset_mode = lfc_cache[fam].typeset_mode
 
-
         local fake_fd_cfg, math_alpha = 
           font_config_aux(fam, config, typeset_mode)
 
-
-        if typeset_mode ~= 1 then
+        if typeset_mode == 0 then
 
           use_cached_fd(fam, fake_fd_cfg, immediate) 
 
@@ -2588,13 +2638,17 @@ local function font_config(targ, config, immediate)
           meta_suffix = fake_fd_cfg.suffix
         end
       end
-    else
-      for _,fam in ipairs(by_meta_fam) do
-        -- Not sure if scale is really appropriate here.
-        local scale = font_config_aux_sel(fam, config, "scale", nil)
 
-        use_cached_fd(fam,
-          {fea = str_fea_math_default, scale = scale}, immediate)
+    else
+      for _,mfam in ipairs(by_meta_fam) do
+
+        local fake_fd_cfg = font_config_aux(mfam, config, 1)
+        use_cached_fd(mfam, fake_fd_cfg, immediate)
+
+        if fake_fd_cfg.suffix and fam_meta == mfam then
+          meta_suffix = fake_fd_cfg.suffix
+        end
+
       end
     end
 
@@ -2935,18 +2989,20 @@ luafunction_to_cs("__lfc_set_fam_scoped_fea:nn", do_with_two_scanner(
 )
 -- }}}
 
--- tex \__lfc_set_fam_features:nnn {{{
+-- tex \__lfc_set_fam_features:nnnn {{{
 ---@description Returns a function which takes a key-val specification, 
 ---@description   turns it into a fea spec and stores it.
-luafunction_to_cs("__lfc_set_fam_features:nnn", do_with_n_scanner(
-  function(scope_hash, fea_type, list)
+luafunction_to_cs("__lfc_set_fam_features:nnnn", do_with_n_scanner(
+  function(scope_hash, fea_type, list, mode)
     local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
     local curr = nfss_doc_families.curr
     curr = nfss_doc_families[curr]
+    mode = mode == "0" and 0 or 1
 
     local cfg
-    if scope_hash == "*:*" then
-      curr.fea = curr.fea or str_fea_default
+    if scope_hash == "*:*" or mode == 1 then
+      curr.fea = curr.fea or (mode == 0 and str_fea_default or
+        str_fea_math_default)
       cfg = curr
     else
       curr.cfg_scoped = curr.cfg_scoped or {}
@@ -2974,13 +3030,13 @@ luafunction_to_cs("__lfc_set_fam_features:nnn", do_with_n_scanner(
         end
       end
     end
-    local feas = parse_features(t, fea_type)
+    local feas = parse_features(t, mode, fea_type)
     if feas and feas ~= "" then
       cfg.fea = format("%s%s;", cfg.fea or "", feas)
     end
     msg_debug(concat({"Scanned kv features family configuration", scope_hash and " "
     or "", scope_hash or "", ": "}), "doc", nfss_doc_families[curr], key)
-  end, 3)
+  end, 4)
 )
 -- }}}
 -- }}}

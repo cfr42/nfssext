@@ -1,0 +1,71 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: MATH family config
+============================================================
+LaTeX Font Info:    Trying to load font information for TU+newcomputermodern-base on input line ....
+(../.tex Fileignored)
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line ....
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/newcomputermodern/NewCM10-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmi10
+[lfc]: math font 2: select font cmsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/newcomputermodern/NewCMMath-Bold.otf]:mode=base;language=dflt;script=math;+cv02=1;ss02=true;ss05=true; at 10.0pt
+[lfc]: math font 5: select font nullfont
+LaTeX Font Info:    Trying to load font information for TU+newcomputermodernsans-base on input line ....
+(../.tex Fileignored)
+LaTeX Font Info:    Trying to load font information for TU+newcomputermodernmono-base on input line ....
+(../.tex Fileignored)
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/newcomputermodern/NewCM10-Bold.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmib10
+[lfc]: math font 2: select font cmbsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/newcomputermodern/NewCMMath-Book.otf]:mode=base;language=dflt;script=math;+cv02=1;ss02=true;ss05=true; at 10.0pt
+[lfc]: math font 5: select font [TEXMFDIST/fonts/opentype/public/newcomputermodern/NewCM10-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 6: select font [TEXMFDIST/fonts/opentype/public/newcomputermodern/NewCMSans10-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 7: select font [TEXMFDIST/fonts/opentype/public/newcomputermodern/NewCMMono10-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 8: select font nullfont
+> \box...=
+\hbox(8.84999+5.20901)x111.43324, direction TLT
+.\mathon
+.\hbox(8.06+3.06)x4.89001, direction TLT
+..\TU/newcomputermodernmath-+cv02:1-ss02-ss05/b/n/10 ∫
+.\vbox(13.90999+0.077)x10.29, shifted 5.06, direction TLT
+..\hbox(3.29+0.182)x8.61, shifted 1.68, direction TLT
+...\TU/newcomputermodernmath-+cv02:1-ss02-ss05/b/n/7 ∞
+..\kern5.85298 (font)
+..\hbox(4.585+0.077)x4.58499, direction TLT
+...\TU/newcomputermodernmath-+cv02:1-ss02-ss05/b/n/7 0
+.\glue(\thinmuskip) 1.66663
+.\TU/newcomputermodernmath-+cv02:1-ss02-ss05/b/n/10 𝔸
+.\TU/newcomputermodernmath-+cv02:1-ss02-ss05/b/n/10 𝔹
+.\TU/newcomputermodernmath-+cv02:1-ss02-ss05/b/n/10 ℂ
+.\TU/newcomputermodern-base/m/n/10 A
+.\TU/newcomputermodernsans-base/m/n/10 B
+.\TU/newcomputermodernmono-base/m/n/10 C
+.\mathoff
+.\glue(\spaceskip) 3.33 plus 1.665 minus 1.11
+.\mathon
+.\hbox(8.05+3.06)x4.97, shifted -0.00499, direction TLT
+..\TU/newcomputermodernmath-+cv02:1-ss02-ss05/k/n/10 ∫
+.\vbox(13.704+0.154)x9.23999, shifted 5.05501, direction TLT
+..\hbox(3.094+0.077)x7.56, shifted 1.68, direction TLT
+...\TU/newcomputermodernmath-+cv02:1-ss02-ss05/k/n/7 ∞
+..\kern5.871 (font)
+..\hbox(4.662+0.154)x4.06, direction TLT
+...\TU/newcomputermodernmath-+cv02:1-ss02-ss05/k/n/7 0
+.\glue(\thinmuskip) 1.66663
+.\TU/newcomputermodernmath-+cv02:1-ss02-ss05/k/n/10 𝔸
+.\TU/newcomputermodernmath-+cv02:1-ss02-ss05/k/n/10 𝔹
+.\TU/newcomputermodernmath-+cv02:1-ss02-ss05/k/n/10 ℂ
+.\TU/newcomputermodern-base/b/n/10 A
+.\TU/newcomputermodernsans-base/b/n/10 B
+.\TU/newcomputermodernmono-base/b/n/10 C
+.\mathoff
+! OK.
+<argument> ...\mathsf {B}\mathtt {C} $}\showbox 0 
+l. ...}
+============================================================

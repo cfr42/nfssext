@@ -1,0 +1,21 @@
+%% $Id: test-keys-invalid.lvt 12259 2026-12-10 07:58:54Z cfrees $
+\input lfc-support.tex
+\documentclass{article}
+\parindent=0pt
+\usepackage{lua-font-config}
+\START
+\TESTTITLE{Key invalid for MATH family}
+\fontconfig{%
+  math={%
+    name=texgyrepagellamath,
+    features={%
+      figures=osf,
+      embolden=2,
+      ligatures={discretionary,required},
+      alternates={sset=02},
+    },
+    scale=26,
+  },
+}
+\OMIT
+\END

@@ -1,0 +1,49 @@
+%% $Id: test-ncm-math-fea.lvt 12259 2026-12-10 07:58:54Z cfrees $
+\input lfc-support.tex
+\documentclass{article}
+\newcount\lfccnt
+\lfccnt=0
+\everymath{\advance\lfccnt by 1 \csname lfc@math@aux\endcsname {\the\lfccnt}}
+\usepackage{lua-font-config}
+\fontconfig{%
+  rm = {
+    name = newcomputermodern,
+    features = {
+      alternates = {
+        sset = 01,
+      },
+      figures = {
+        osf,
+      },
+    },
+    fea = +ss03,
+  },
+  sf = newcomputermodernsans,
+  tt = newcomputermodernmono,
+  math = {%
+    name = newcomputermodernmath,
+    normal = {weight = bold},
+    bold = {weight = book},
+    features = {%
+      alternates = {%
+        sset = 05,
+        charactervariant = 2:1,
+      },
+    },
+    fea = +ss02,
+  },
+}
+\parindent=0pt
+\begin{document}
+\START
+\TEST{MATH family config}{%
+  % MATH family features: normal is bold, bold is book, bb are small, zero is slashed, ints are upright;
+  \setbox0=\hbox{%
+    $ \int_0^\infty \mathbb{ABC} \mathrm{A}\mathsf{B}\mathtt{C} $
+    \mathversion{bold}%
+    $ \int_0^\infty \mathbb{ABC} \mathrm{A}\mathsf{B}\mathtt{C} $%
+  }%
+  \showbox0
+}
+\END
+\end{document}
