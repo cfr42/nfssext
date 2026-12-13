@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12260 2026-12-10 09:17:15Z cfrees $
+-- $Id: lua-font-config.lua 12261 2026-12-13 22:19:40Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12260 2026-12-10 09:17:15Z cfrees $", 
+    "$Id: lua-font-config.lua 12261 2026-12-13 22:19:40Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -137,16 +137,12 @@ local lfc_callback_babel_active = false
 local function enquote(str) return format("%q", str) end
 
 -- lpeg
-local p_semicolon_or_comma  = oneof(p_semicolon, p_comma)
-local p_key                 = firstofsplit("=")
-local p_value               = secondofsplit("=")
 local p_sign                = keeper(p_is_sign)
 local p_unsign              = stripper(p_is_sign)
-local p_fea_split           = splitat(p_semicolon_or_comma, false)
 ---@function fea_split(s_fea) {{{
 ---@param s_fea   <string>  List of semicolon or comma separated features
 ---@description Returns a table of structurally ‘normalised’ features.
----@example fea_split("script=dflt;language=dflt,+onum;pnum=true;-tlig;mode=node")
+---@example fea_split("script=dflt;language=dflt,+onum;pnum=true;-tlig;mode=node;+cv03=3;+cv03=2")
 ---@example -> {
 ---@example       ["script"]    = "dflt",
 ---@example       ["language"]  = "dflt",
@@ -154,27 +150,68 @@ local p_fea_split           = splitat(p_semicolon_or_comma, false)
 ---@example       ["pnum"]      = "true",
 ---@example       ["tlig"]      = "false",
 ---@example       ["mode"]      = "node"
+---@example       ["+cv03"]     = {"3","2"},
 ---@example    }
-local function fea_split(s_fea) 
-  local t_fea   = lpeg_match(Ct(p_fea_split), s_fea) 
-  local t_norm  = {}
-  for ind,feature in ipairs(t_fea) do
-    local key, val = lpeg_match(p_key, feature), lpeg_match(p_value, feature)
-    if not val then
-      val = lpeg_match(p_sign, key)
-      key = lpeg_match(p_unsign, key)
-      val = val == "+" and "true" or (val == "-" and "false" or val)
+local fea_split
+do
+  local p_semicolon_or_comma  = oneof(p_semicolon, p_comma)
+  local p_key                 = firstofsplit("=")
+  local p_value               = secondofsplit("=")
+  local p_fea_split           = splitat(p_semicolon_or_comma, false)
+  local tohash, fromhash      = table.tohash, table.fromhash
+  function fea_split(s_fea) 
+    local t_fea   = lpeg_match(Ct(p_fea_split), s_fea) 
+    local t_norm  = {}
+    for ind,feature in ipairs(t_fea) do
+      local key, val = lpeg_match(p_key, feature), lpeg_match(p_value, feature)
+      if not val then
+        val = lpeg_match(p_sign, key)
+        key = lpeg_match(p_unsign, key)
+        val = val == "+" and "true" or (val == "-" and "false" or val)
+      end
+      if not t_norm[key] then
+        t_norm[key] = val
+      elseif val == "true" or val == "false" then t_norm[key] = val
+      elseif type(t_norm[key]) == "string" then
+        if t_norm[key] ~= val then t_norm[key] = {t_norm[key], val} end
+      else
+        insert(t_norm[key], val)
+      end
     end
-    t_norm[key] = val
+    for key,val in sortedpairs(t_norm) do
+      local sign = lpeg_match(p_sign, key) or nil
+      local name = lpeg_match(p_unsign, key)
+      if sign then
+        local unname = format("%s%s", sign == "+" and "-" or "+", name)
+        if t_norm[unname] then
+          local sub, add = t_norm[unnmae], t_norm[name]
+          sub = type(sub) == "string" and {sub} or sub
+          add = type(add) == "string" and {add} or add
+          tohash(add)
+          for n,v in ipairs(sub) do
+            if add[v] then
+              sub[n] = nil
+              add[v] = nil
+            end
+          end
+          fromhash(add)
+          if #add == 0 then add = nil end
+          if #sub == 0 then sub = nil end
+        end
+      end
+    end
+    return t_norm
   end
-  return t_norm
 end
 -- }}}
 
 local str_onesize           = "<->"
 local str_fea_default       = "mode=node;language=dflt;script=dflt;+tlig;"
-local str_fea_base          = "mode=base;"
+local str_fea_base_default  = "mode=base;"
 local str_fea_math_default  = "mode=base;language=dflt;script=math;"
+local list_fea_default      = {language="dflt",mode="node",script="dflt",tlig="true"}
+local list_fea_base_default = {mode="base"}
+local list_fea_math_default = {language="dflt",mode="base",script="math"}
 local str_fea_math_sf       = "ssty=1"
 local str_fea_math_ssf      = "ssty=2"
 
@@ -768,7 +805,9 @@ ssc Spaced caps and small caps
   reverseitalic = "ri",
   reverseoblique = "ro",
   uprightitalic = "ui",
-  outline = "o"
+  outline = "o",
+  -- Following are for UI only
+  upright = "n",
   -- italicsmallcaps = "scit",
   -- obliquesmallcaps = "scsl",
   -- swash = "sw",
@@ -1221,27 +1260,8 @@ local function prepare_fake_fd(fam, fam_data, typeset_mode, force)
 end
 -- }}}
 
----@table fea_text, fea_math {{{
+---@table fea_text, fea_math, fea_base {{{
 local fea_text = {
-  fea_lookup = {
-    figures       = {
-      "lnum",
-      "onum",
-      "pnum",
-      "subs",
-      "sups",
-      "tnum",
-    },
-    -- script    = {default = "dflt", latin = "ltn"},
-    -- language    = {
-    -- },
-    mode       = {
-      harfbuzz      = "harf",
-      node          = nil,
-    },
-    -- script      = {
-    -- },
-  },
   fea_ignore = {
     calt          = "true",
     kern          = "true",
@@ -1287,282 +1307,168 @@ local fea_text = {
     unic          = true,
     zero          = true,
   },
+  fea_lookup = {
+    figures       = {
+      "lnum",
+      "onum",
+      "pnum",
+      "subs",
+      "sups",
+      "tnum",
+    },
+    -- script    = {default = "dflt", latin = "ltn"},
+    -- language    = {
+    -- },
+    mode       = {
+      harfbuzz      = "harf",
+      node          = nil,
+    },
+    -- script      = {
+    -- },
+  },
 }
 local fea_math = {
-  fea_known  = {},
-  fea_lookup = {},
   fea_ignore = {
     figures       = "*",
     language      = "*",
     mode          = "*",
     script        = "*",
   },
+  fea_known  = {},
+  fea_lookup = {},
 }
--- }}}
----@function parse_fea(fea) {{{
----@param       <string>    fea
----@param       <int>       typeset mode
----@return      (string) <feature spec.>, (string) <suffix> or nil
----@description Normalises feature spec. for loader.
----@description Constructs suffix for family name.
-local function parse_fea(fea, mode)
-  local mode = mode or 0
-  local fea_default, fea_lookup, fea_ignore, fea_known
-  if mode == 0 then
-    fea_default, fea_lookup, fea_ignore, fea_known = str_fea_default,
-      fea_text.fea_lookup, fea_text.fea_ignore, fea_text.fea_known
-  else
-    fea_default, fea_lookup, fea_ignore, fea_known = str_fea_math_default,
-      fea_math.fea_lookup, fea_math.fea_ignore, fea_math.fea_known
-  end
-  if not fea then return fea_default, nil end
-  local t_fea = fea_split(lower(tostring(fea)))
-  local suffix = {}
-  local cat_suffix
-  -- Paid â cheisio leihau nifer o dablau yma!!!
-  local t_feat = {fea_default}
-  -- sortedpairs for regression testing ...
-  for key,val in sortedpairs(t_fea) do
-    if key == "" then
-      t_fea[key] = nil
-    elseif fea_ignore[key] and (fea_ignore[key] == val
-      or fea_ignore[key] == "*") then 
-      t_fea[key] = nil
-      -- Need so that fonts like Alegreya work with e.g. +lnum, since it isn't
-      --  default. 
-      -- TODO Fix maths alphabets!!
-      insert(t_feat, format("%s=%s;", key, val))
-    elseif fea_known[key] then
-      insert(t_feat, format("%s=%s;", key, val))
-    elseif find(key, "^+cv%d%d$") or find(key, "^[+-]nalt$") or 
-      find(key, "^[+-]salt$") then insert(t_feat, format("%s=%s;", key, val))
-    elseif find(key, "^[+-]ss%d%d$") then
-      insert(t_feat, key .. ";")
-    else
-      local code = fea_lookup[key]
-      if code then
-        local c = code[val]
-        if c then
-          t_fea[key]  = nil
-          t_fea[c] = "true"
-          insert(t_feat, format("%s=true;", c))
-        else 
-          insert(t_feat, format("%s=%s;", key, val)) 
-        end
-      else
-        insert(t_feat, format("%s=%s;", key, val)) 
-      end
-    end
-  end
-  fea = concat(t_feat)
-  -- According to fntguide, these should use the autoinst suffixes,
-  -- but this makes things really awkward because then (mapping to 
-  -- nfssext) we have
-  --    LF      \plstyle
-  --    TLF     \tlstyle
-  --    OsF     \postyle
-  --    TOsF    \tostyle
-  -- But, as the font loader code points out, tnum and lnum are 
-  -- supposed to be default, onum and pnum should be variants.
-  -- So the above is very awkward to implement for opentype fonts.
-  -- Nor does it make much sense in terms of historical norms, since
-  -- LaTeX always uses tabular by default.
-  -- And I really want the no-feature form to get no suffixes here
-  -- as that seems much easier to understand, from a user perspective.
-  -- Moreover, I really want these either split or Berry.
-  -- Berry would be easier, but split does less violence to Frank's
-  -- decrees, so let's see how that works.
-  --      -prop   \pstyle   aka 2
-  --      -osf    \ostyle   aka j
-  -- autoinst doesn't give anything for subscript/superscript, but 
-  -- uses Sup for superiors and Numr, Dnom for fractions.
-  --      -subs   aka 0
-  --      -sups   aka 1
-  -- And we hereby decree, with no authority whatsoever that -prop
-  -- precede -osf, following Berry, if both apply.
-  if mode == 0 then
-    if t_fea.sups then cat_suffix = "-sups" 
-    elseif t_fea.subs then cat_suffix = "-subs"
-    else
-      -- prop before osf b/c 2j
-      if t_fea.pnum then cat_suffix = "-prop" end
-      if t_fea.onum then 
-        cat_suffix = cat_suffix and format("%s-osf", cat_suffix) or "-osf"
-      end
-    end
-    for _,i in ipairs(fea_lookup.figures) do t_fea[i] = nil end
-    if t_fea.tlig  == "false" then insert(suffix, "-notlig") end
-    if t_fea.liga  == "false" then insert(suffix, "-noliga") end
-    t_fea.tlig = nil
-    t_fea.liga = nil
-  end
-  for key,val in sortedpairs(t_fea) do
-    if val == "true" or val == "false" then
-      insert(suffix, format("-%s%s", val == "true" and "" or "no", key))
-    else
-      insert(suffix, format("-%s:%s", key, val or ""))
-    end
-  end
-  if #suffix > 0 then 
-    suffix = concat(suffix)
-    cat_suffix = cat_suffix and format("%s%s", cat_suffix, suffix) or suffix
-  end
-  return fea, cat_suffix
-end
--- }}}
----@table features_text_lookup {{{
-local features_text_lookup = {
-  -- script    = {default = "dflt", latin = "ltn"},
-  -- language  = {},
-  alternates = {
-    ["annotation"]        = function(val) 
-      if type(val) == "string" then return format("+nalt=%d", tonumber(val)) end
-      for i,v in ipairs(val) do val[i] = format("+nalt=%d", tonumber(v)) end
-      return concat(val, ";")
-    end,
-    ["charactervariant"]  = function(val) 
-      if type(val) == "string" then val = {val} end
-      for n,v in ipairs(val) do
-        local t = lpeg_match(Ct(splitat(p_colon,true)), v)
-        for i,j in ipairs(t) do t[i] = tonumber(j) end
-        val[n] = format("+cv%02d=%d", t[1] or 0, t[2] or 0)
-      end
-      return concat(val, ";")
-    end,
-    ["stylistic"]         = function(val) 
-      if type(val) == "string" then return format("+salt=%d", tonumber(val)) end
-      for i,v in ipairs(val) do val[i] = format("+salt=%d", tonumber(v)) end
-      return concat(val, ";")
-    end,
-    ["sset"]              = function(val) 
-      if type(val) == "string" then return format("+ss%02d", tonumber(val)) end
-      for i,v in ipairs(val) do val[i] = format("+ss%02d", tonumber(v)) end
-      return concat(val, ";")
-    end,
-    ["contextual"]        = "calt",
-    ["contextualswash"]   = "cswh",
-    ["linefinal"]         = "falt",
-    ["wordfinal"]         = "fina",
-    ["justification"]     = "jalt",
-    -- The spec suggests this should take a number, but fontspec does it
-    -- like this.
-    ["swash"]             = "swsh",
+local fea_base = {
+  fea_ignore = {
+    language      = "dflt",
+    mode          = "base",
+    script        = "dflt",
   },
-  figures  = {
-    ["lining"]        = "lnum", 
-    ["oldstyle"]      = "onum", 
-    ["osf"]           = "onum", 
-    ["prop"]          = "pnum", 
-    ["proportional"]  = "pnum", 
-    ["tab"]           = "tnum",
-    ["tabular"]       = "tnum",
-    ["superscript"]   = "sups",
-    ["subscript"]     = "subs",
-    ["zero"]          = "zero",
-  },
-  forms = {
-    ["capstopetite"]  = "c2pc",
-    ["capstosc"]      = "c2sc",
-    ["case"]          = "case",
-    ["hist"]          = "hist",
-    ["historical"]    = "hist",
-    ["random"]        = "rand",
-    ["smalltopetite"] = "pcap",
-    ["titling"]       = "titl",
-    ["unicase"]       = "unic",
-  },
-  language    = {
-    dflt          = "dflt",
-  },
-  ligatures  = {
-    ["common"]        = "liga",
-    ["contextual"]    = "clig",
-    ["discretionary"] = "dlig",
-    ["hist"]          = "hlig",
-    ["historic"]      = "hlig",
-    ["required"]      = "rlig",
-    ["tex"]           = "tlig",
-  },
-  mode       = {
-    ["base"]          = "base",
-    ["harf"]          = "harf",
-    ["harfbuzz"]      = "harf",
-    ["node"]          = "node",
-  },
-  script      = {
-    dflt          = "dflt",
-  },
-  -- Use a metamethod here, probably?
-  -- numbers    = fea_lookup.figures,
-  spacings = {
-    ["capsspacing"]   = "cpsp",
-    ["kern"]          = "kern",
+  fea_known   = fea_text.fea_known,
+  fea_lookup  = {
+    figures = fea_text.fea_lookup.figures,
+    mode    = {
+      harfbuzz  = "harf",
+    },
   },
 }
 -- }}}
----@table features_math_lookup {{{
-local features_math_lookup = {
-  alternates = {
-    ["charactervariant"]  = features_text_lookup.charactervariant,
-    ["stylistic"]         = features_text_lookup.stylistic,
-    ["sset"]              = features_text_lookup.sset,
-  },
-  language    = {
-    dflt          = "dflt",
-  },
-  mode       = {
-    ["base"]          = "base",
-  },
-  script      = {
-    dflt          = "math",
-  },
-}
--- }}}
----@function parse_features(t_fea,mode,fea_type) {{{
----@param       t_fea     <table>
----@param       mode      <int>
----@param       fea_type  <string>  (optional)
----@return      (string) <feature spec.>
----@description Turns a features kv list into a fea spec,
-local function parse_features(t_fea,mode,fea_type)
-  if not t_fea then return nil end
-  if mode and (not fea_type) and type(mode) == "number" then
-    fea_type = mode
-    mode = nil
-  end
-  mode = mode or 0
-  local features_lookup = mode == 0 and features_text_lookup or
-    features_math_lookup
-  -- Paid â cheisio leihau nifer o dablau yma!!!
-  local t_feat = {}
-  local lookup = (fea_type and features_lookup[fea_type]) and 
-    features_lookup[fea_type] or features_lookup
-  -- sortedpairs for regression testing ...
-  for key,val in sortedpairs(t_fea) do
-    if key ~= "" then
-      local nokey = (gsub(key, "^no", ""))
-      local code = lookup[key]
-      local nocode = lookup[nokey]
-      if not code and nocode then
-        code = nocode
-        key = nokey
-        val = "false"
-      end
-      if code and type(code) == "string" then
-        insert(t_feat, format("%s=%s", code, val))
-      elseif code then
-        local tag = code(val)
-        insert(t_feat, tag)
-      else
-        t_fea[key] = nil
-        msg(concat({"Unknown key \'", key, "\' in ", fea_type or "features",
-          ": ignoring"}), "warn")
-      end
-    end
-  end
-  return concat(t_feat, ";")
-end
--- }}}
+-- ---@function parse_fea(fea) {{{
+-- ---@param       <string>    fea
+-- ---@param       <int>       typeset mode
+-- ---@return      (string) <feature spec.>, (string) <suffix> or nil
+-- ---@description Normalises feature spec. for loader.
+-- ---@description Constructs suffix for family name.
+-- local function parse_fea(fea, mode)
+--   local mode = mode or 0
+--   local fea_default, fea_lookup, fea_ignore, fea_known
+--   if mode == 0 then
+--     fea_default, fea_lookup, fea_ignore, fea_known = str_fea_default,
+--       fea_text.fea_lookup, fea_text.fea_ignore, fea_text.fea_known
+--   elseif mode == 1 then
+--     fea_default, fea_lookup, fea_ignore, fea_known = str_fea_math_default,
+--       fea_math.fea_lookup, fea_math.fea_ignore, fea_math.fea_known
+--   else 
+--     msg_assert(mode == 2, concat({"Unrecognised mode ", mode, "!"}), "bug")
+--     fea_default, fea_lookup, fea_ignore, fea_known = str_fea_base_default,
+--       fea_base.fea_lookup, fea_base.fea_ignore, fea_base.fea_known
+--   end
+--   if not fea then return fea_default, nil end
+--   local t_fea = fea_split(lower(tostring(fea)))
+--   local suffix = mode ~= 2 and {} or {"-base"}
+--   local cat_suffix
+--   -- Paid â cheisio leihau nifer o dablau yma!!!
+--   local t_feat = {}
+--   -- sortedpairs for regression testing ...
+--   for key,val in sortedpairs(t_fea) do
+--     if key == "" then
+--       t_fea[key] = nil
+--     elseif fea_ignore[key] and (fea_ignore[key] == val
+--       or fea_ignore[key] == "*") then 
+--       t_fea[key] = nil
+--       -- Need so that fonts like Alegreya work with e.g. +lnum, since it isn't
+--       --  default. 
+--       -- TODO Fix maths alphabets!!
+--       insert(t_feat, format("%s=%s;", key, val))
+--     elseif fea_known[key] then
+--       insert(t_feat, format("%s=%s;", key, val))
+--     elseif find(key, "^+cv%d%d$") or find(key, "^[+-]nalt$") or 
+--       find(key, "^[+-]salt$") then insert(t_feat, format("%s=%s;", key, val))
+--     elseif find(key, "^[+-]ss%d%d$") then
+--       insert(t_feat, key .. ";")
+--     else
+--       local code= fea_lookup[key]
+--       if code then
+--         local c = code[val]
+--         if c then
+--           t_fea[key]  = nil
+--           t_fea[c] = "true"
+--           insert(t_feat, format("%s=true;", c))
+--         else 
+--           insert(t_feat, format("%s=%s;", key, val)) 
+--         end
+--       else
+--         insert(t_feat, format("%s=%s;", key, val)) 
+--       end
+--     end
+--   end
+--   fea = concat(t_feat)
+--   -- According to fntguide, these should use the autoinst suffixes,
+--   -- but this makes things really awkward because then (mapping to 
+--   -- nfssext) we have
+--   --    LF      \plstyle
+--   --    TLF     \tlstyle
+--   --    OsF     \postyle
+--   --    TOsF    \tostyle
+--   -- But, as the font loader code points out, tnum and lnum are 
+--   -- supposed to be default, onum and pnum should be variants.
+--   -- So the above is very awkward to implement for opentype fonts.
+--   -- Nor does it make much sense in terms of historical norms, since
+--   -- LaTeX always uses tabular by default.
+--   -- And I really want the no-feature form to get no suffixes here
+--   -- as that seems much easier to understand, from a user perspective.
+--   -- Moreover, I really want these either split or Berry.
+--   -- Berry would be easier, but split does less violence to Frank's
+--   -- decrees, so let's see how that works.
+--   --      -prop   \pstyle   aka 2
+--   --      -osf    \ostyle   aka j
+--   -- autoinst doesn't give anything for subscript/superscript, but 
+--   -- uses Sup for superiors and Numr, Dnom for fractions.
+--   --      -subs   aka 0
+--   --      -sups   aka 1
+--   -- And we hereby decree, with no authority whatsoever that -prop
+--   -- precede -osf, following Berry, if both apply.
+--   if mode ~= 1 then
+--     if t_fea.sups then cat_suffix = "-sups" 
+--     elseif t_fea.subs then cat_suffix = "-subs"
+--     else
+--       -- prop before osf b/c 2j
+--       if t_fea.pnum then cat_suffix = "-prop" end
+--       if t_fea.onum then 
+--         cat_suffix = cat_suffix and format("%s-osf", cat_suffix) or "-osf"
+--       end
+--     end
+--     for _,i in ipairs(fea_lookup.figures) do t_fea[i] = nil end
+--   end
+--   if mode == 0 then
+--     if t_fea.tlig  == "false" then insert(suffix, "-notlig") end
+--     if t_fea.liga  == "false" then insert(suffix, "-noliga") end
+--     t_fea.tlig = nil
+--     t_fea.liga = nil
+--   end
+--   for key,val in sortedpairs(t_fea) do
+--     if val == "true" or val == "false" then
+--       insert(suffix, format("-%s%s", val == "true" and "" or "no", key))
+--     else
+--       insert(suffix, format("-%s:%s", key, val or ""))
+--     end
+--   end
+--   if #suffix > 0 then 
+--     suffix = concat(suffix)
+--     cat_suffix = cat_suffix and format("%s%s", cat_suffix, suffix) or suffix
+--   end
+--   return fea, cat_suffix
+-- end
+-- -- }}}
 --- }}}
 
 -------------------------------------------------------------------------------
@@ -2272,36 +2178,55 @@ end
 ---@description   functions.
 local function font_config_aux(fam, config, typeset_mode)
 
-  local fea = font_config_aux_sel(fam, config, "fea", nil)
+  -- local fea = font_config_aux_sel(fam, config, "fea", nil)
 
-  local suffix
-  if fea then 
-    fea, suffix = parse_fea(fea, typeset_mode) 
-  else 
-    fea = typeset_mode == 0 and str_fea_default or str_fea_math_default
-  end
-  msg_assert(fea ~= nil, "fea should never be nil!")
+  local maths = (font_config_aux_sel(fam, config, "default", nil)
+    and typeset_mode == 0) and font_config_aux_sel(fam, config, "maths", nil)
+    or nil
+  -- local fea_base =
+  --   maths and font_config_aux_sel(fam, config, "fea_base", nil) or nil
 
-  local cfg_scoped = font_config_aux_sel(fam, config, "cfg_scoped", nil)
-  if cfg_scoped then
-    for this,cfg_scope in ipairs(cfg_scoped) do
-      if cfg_scope.fea then
-        cfg_scope.fea, discard = parse_fea(cfg_scope.fea, typeset_mode)
-      else
-        -- Discard do-nothing entries.
-        cfg_scoped[this] = nil
-      end
-    end
-  end
+  -- local suffix = font_config_aux_sel(fam, config, "suffix", nil) 
+  -- local suffix_base =
+  --   maths and font_config_aux_sel(fam, config, "suffix_base", "-base") or nil
+
+  -- if fea then 
+  --   if maths then
+  --     fea_base, suffix_base = parse_fea(fea, 2)
+  --   end
+  --   fea, suffix = parse_fea(fea, typeset_mode) 
+  -- else 
+  --   if maths then
+  --     fea_base = str_fea_base_default
+  --     suffix_base = "-base"
+  --   end
+  --   fea = typeset_mode == 0 and str_fea_default or str_fea_math_default
+  -- end
+  -- msg_assert(fea ~= nil, "fea should never be nil!")
+
+  -- local cfg_scoped = font_config_aux_sel(fam, config, "cfg_scoped", nil)
+  -- if cfg_scoped then
+  --   for this,cfg_scope in ipairs(cfg_scoped) do
+  --     if not cfg_scope.fea then
+  --       -- cfg_scope.fea, _ = parse_fea(cfg_scope.fea, typeset_mode)
+  --     -- else
+  --       -- Discard do-nothing entries.
+  --       cfg_scoped[this] = nil
+  --     end
+  --   end
+  -- end
 
   return {
-    cfg_scoped = cfg_scoped or nil,
-    fea = fea, 
+    cfg_scoped = font_config_aux_sel(fam, config, "cfg_scoped", nil),
+    fea = font_config_aux_sel(fam, config, "fea", nil), 
+    fea_base = maths and font_config_aux_sel(fam, config, "fea_base", nil)
+      or nil,
     loadsettings = font_config_aux_sel(fam, config, "loadsettings", ""),
     scale = font_config_aux_sel(fam, config, "scale", nil),
-    suffix = suffix,
-  }, (font_config_aux_sel(fam, config, "default", nil) and typeset_mode == 0)
-    and font_config_aux_sel(fam, config, "maths", nil) or nil
+    suffix = font_config_aux_sel(fam, config, "suffix", nil),
+    suffix_base = maths and font_config_aux_sel(fam, config, "suffix_base",
+      "-base") or nil,
+  }, maths
 end
 -- }}}
 
@@ -2335,7 +2260,7 @@ local function font_config(targ, config, immediate)
 
   local fam_meta = metadata.fam_meta
   msg_assert(fam_meta ~= nil, {"No reults for ", targ})
-  local meta_suffix
+  local meta_suffix --, meta_suffix_base, fam_meta_base
 
   if not metadata.cached then 
 
@@ -2578,10 +2503,13 @@ local function font_config(targ, config, immediate)
         -- If needed -base for non-math fonts is never immediate.
         if math_alpha then
           local fake_fd_base_cfg = fastcopy(fake_fd_cfg)
+          fake_fd_base_cfg.fea = fake_fd_base_cfg.fea_base
+          fake_fd_base_cfg.suffix = fake_fd_base_cfg.suffix_base
           -- TODO Should this use specified features?
-          fake_fd_base_cfg.fea = str_fea_base
-          fake_fd_base_cfg.suffix = "-base"
+          -- fake_fd_base_cfg.fea = str_fea_base_default
+          -- fake_fd_base_cfg.suffix = "-base"
           add_fake_fd(fam, fake_fd, fake_fd_base_cfg)
+          -- fam_meta_base = format("%s%s", fam_meta, fake_fd_base_cfg.suffix_base)
         end
 
 
@@ -2589,6 +2517,7 @@ local function font_config(targ, config, immediate)
         -- It shouldn't be disconnected this way.
         if fake_fd_cfg.suffix and fam_meta == fam then 
           meta_suffix = fake_fd_cfg.suffix
+          -- meta_suffix_base = fake_fd_cfg.suffix_base or nil
         end
       end
 
@@ -2622,10 +2551,13 @@ local function font_config(targ, config, immediate)
           -- If needed -base for non-math fonts is never immediate.
           if math_alpha then
             local fake_fd_base_cfg = fastcopy(fake_fd_cfg)
+            fake_fd_base_cfg.fea = fake_fd_base_cfg.fea_base
+            fake_fd_base_cfg.suffix = fake_fd_base_cfg.suffix_base
             -- TODO Should this use specified features?
-            fake_fd_base_cfg.fea = str_fea_base
-            fake_fd_base_cfg.suffix = "-base"
+            -- fake_fd_base_cfg.fea = str_fea_base_default
+            -- fake_fd_base_cfg.suffix = "-base"
             use_cached_fd(fam, fake_fd_base_cfg, false)
+            -- fam_meta_base = format("%s%s", fam_meta, fake_fd_base_cfg.suffix_base)
           end
 
         else
@@ -2641,6 +2573,7 @@ local function font_config(targ, config, immediate)
         -- It shouldn't be disconnected this way.
         if fake_fd_cfg.suffix and fam_meta == fam then
           meta_suffix = fake_fd_cfg.suffix
+          -- meta_suffix_base = fake_fd_cfg.suffix_base
         end
       end
 
@@ -2659,8 +2592,9 @@ local function font_config(targ, config, immediate)
 
   end
 
+  local fam_meta_root = fam_meta
   if meta_suffix then fam_meta = format("%s%s", fam_meta, meta_suffix) end
-  return fam_meta
+  return fam_meta, fam_meta_root
 end
 -- }}}
 
@@ -2867,8 +2801,17 @@ local function get_fam_default_scanner(fam)
         cleanname = cleanname,
         default = fam,
         t_name = t_name,
+        suffixes = {},
       }
-      nfss_doc_families[t_name].typeset_mode = fam ~= "math" and 0 or 1
+      if fam ~= "math" then
+        nfss_doc_families[t_name].typeset_mode = 0
+        nfss_doc_families[t_name].fea_list = fastcopy(list_fea_default)
+        nfss_doc_families[t_name].fea_base_list = fastcopy(list_fea_base_default)
+        nfss_doc_families[t_name].suffixes_base = {base = "true"}
+      else
+        nfss_doc_families[t_name].typeset_mode = 1
+        nfss_doc_families[t_name].fea_list = fastcopy(list_fea_math_default)
+      end
       nfss_default_families[fam] = nfss_doc_families[t_name]
       nfss_doc_families.curr = t_name
       msg_debug("NFSS default families: ", "doc", nfss_default_families)
@@ -2887,6 +2830,8 @@ luafunction_to_cs("__lfc_set_fam_name:n", do_with_one_scanner(
     nfss_doc_families[t_name] = {
       name = tostring(name),
       cleanname = cleanname,
+      fea_list = fastcopy(list_fea_default),
+      suffixes = {},
     }
     nfss_doc_families.curr = t_name
     msg_debug("NFSS doc families: ", "doc", nfss_doc_families)
@@ -2943,352 +2888,813 @@ luafunction_to_cs("__lfc_new_font_set:nn", do_with_two_scanner(
 )
 -- }}}
 
---- tex \__lfc_set_fam_cfg:nn {{{
----@description Returns a function which takes a param/val specification and 
----@description stores it.
-luafunction_to_cs("__lfc_set_fam_cfg:nn", do_with_two_scanner(
-  function(key, value)
+--- tex \__lfc_set_fam_cfg:nn
+--- tex \__lfc_set_fam_scoped_fea:nn
+--- tex \__lfc_set_fam_features:nnnn {{{
+do
+  local nums = {
+    lnum  = "lf",
+    onum  = "osf",
+    pnum  = "prop",
+    subs  = "subs",
+    sups  = "sups",
+    tnum  = "tab",
+  }
+  local merge = table.merge
+  local tohash, fromhash, hashed = table.tohash, table.fromhash, table.hashed
+
+  ---@function append_fea(fea_list, suffixes, fea, fea_base_list, suffixes_base)
+  -- TODO Needs adjusting for scope!
+  ---@function append_fea(fea, mode[, curr]) {{{
+  ---@parameter   fea   <string>    fea spec to append
+  ---@parameter   mode  <int>       typesetting mode 0 | 1 | 2
+  ---@parameter   curr  <table>     current context (optional)
+  ---@description curr is only required (or recommended?) when scope adjustment
+  ---@description   is required.
+  local function append_fea(fea, mode, curr)
     local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
-    local curr = nfss_doc_families.curr
-    curr = nfss_doc_families[curr]
-    if find(key, "^fake") then
+    curr = curr or nfss_doc_families[nfss_doc_families.curr]
+    local t_fea = type(fea) == "table" and fea or fea_split(fea)
+    local fea_list, suffixes
+    if mode < 2 then
+      fea_list, suffixes = curr.fea_list, curr.suffixes
+    else
+      fea_list, suffixes = curr.fea_base_list, curr.suffixes_base
+    end
+    for key,val in sortedpairs(t_fea) do
+      if key == "" or val == "nil" or key == "nil" then t_fea[key] = nil
+      elseif (not fea_list[key]) or (fea_list[key] ~= val) then
+        if val == "true" or val == "false" then
+          fea_list[key] = val
+          -- val = val == "true" and true or false
+          if suffixes then suffixes[nums[key] and nums[key] or key] = val end
+        elseif find(key, "^+cv%d%d$") or find(key, "^[+-]nalt$") or
+          find(key, "^[+-]salt$") then
+          local prefix  = lpeg_match(p_sign, key)
+          local name    = lpeg_match(p_unsign, key)
+          if type(val) ~= "table" then
+            val = {[tonumber(val)] = prefix}
+          else
+            local t = {}
+            for _,v in ipairs(val) do t[tonumber(v)] = prefix end
+            val = t
+          end
+          if not fea_list[name] then
+            fea_list[name] = val
+          else 
+            for no,valence in pairs(val) do
+              fea_list[name][no] = valence
+            end
+          end
+          if suffixes then
+            suffixes[name] = fea_list[name] -- and fastcopy(fea_list[name]) or nil
+          end
+        elseif find(key, "^[+-]ss%d%d$") then
+          local prefix  = lpeg_match(p_sign, key) == "+" and "true" or "false"
+          local name    = lpeg_match(p_unsign, key)
+          fea_list[name] = prefix
+          if suffixes then suffixes[name] = prefix end
+        else
+          fea_list[key] = val
+          if suffixes then suffixes[key] = val end
+        end
+      end
+    end
+  end
+  -- }}}
+  ---@function concat_fea(fea_list) {{{
+  local function concat_fea(fea_list)
+    local fea_t = {}
+    for key,val in sortedpairs(fea_list) do
+      if key == "nalt" or key == "salt" then
+        for ind,valence in sortedpairs(val) do
+          -- valence is ±; ind is numeric; key is nalt | salt
+          insert(fea_t, format("%s%s=%02d", valence, key, ind))
+        end
+      elseif find(key, "^cv%d%d$") then
+        for ind,valence in sortedpairs(val) do
+          -- valence is ±; ind is numeric; key is cv%d%d
+          insert(fea_t, format("%s%s=%d", valence, key, ind))
+        end
+      elseif find(key, "^ss%d%d$") then
+        -- val is "true"/"false"
+        msg_assert(val == "true" or val == "false", concat({"Expected value of ",
+          key, " to be '\"true\"' or '\"false\"' but found ", val, "!"}), "bug")
+        insert(fea_t, format("%s%s", val == "true" and "+" or "-", key))
+      elseif type(val) == "string" then
+        if val == "true" or val == "false" then
+          insert(fea_t, format("%s%s", val == "true" and "+" or "-", key))
+        else
+          insert(fea_t, format("%s=%s", key, val))
+        end
+      end
+    end
+    return #fea_t > 0 and format("%s;", concat(fea_t, ";")) or ""
+  end
+  -- }}}
+  ---@function concat_suffix(suffix_list, exclude) {{{
+  local function concat_suffix(suffixes, exclude)
+    exclude = exclude or {}
+    if count(suffixes) == 0 then return "" end
+    local suffix_t = {}
+    for key,val in sortedpairs(suffixes) do
+      if not exclude[key] or exclude[key] ~= val then
+        if key == "nalt" or key == "salt" then
+          for ind,valence in sortedpairs(val) do
+            -- valence is ±; ind is numeric; key is nalt | salt
+            insert(suffix_t, format("%s%s:%02d", valence, key, ind))
+          end
+        elseif  find(key, "^cv%d%d$") then
+          for ind, valence in sortedpairs(val) do
+            -- valence is ±; ind is numeric; key is cv%d%d
+            insert(suffix_t, format("%s%s:%d", valence, key, ind))
+          end
+        elseif find(key, "^ss%d%d$") then
+          -- val is "true"/"false"
+          insert(suffix_t, format("%s%s", val == "true" and "+" or "-", key))
+        elseif type(val) == "string" then
+          if val == "true" or val == "false" then
+            insert(suffix_t, format("%s%s", val == "true" and "" or "no", key))
+          else
+            insert(suffix_t, format("%s:%s", key, val))
+          end
+        -- elseif type(val) == "boolean" then
+        --   insert(suffix_t, format("%s%s", val and "" or "no", key))
+        end
+      end
+    end
+    return #suffix_t > 0 and format("-%s", concat(suffix_t, "-")) or ""
+  end
+  -- }}}
+  ---@table features_text_lookup {{{
+  local features_text_lookup = {
+    -- script    = {default = "dflt", latin = "ltn"},
+    -- language  = {},
+    alternates = {
+      ["annotation"]        = function(val) 
+        if type(val) ~= "table" then val = {val} end
+        for i,v in ipairs(val) do
+          val[i] = format("+nalt=%02d", tonumber(v) or 0)
+        end
+        return concat(val, ";")
+        -- return format("+nalt=%d", tonumber(val) or 0)
+        -- if type(val) == "string" then val = {val} end
+        -- for i,v in ipairs(val) do
+        --   val[i] = format("%02d", tonumber(val))
+        -- end
+        -- return {["+nalt"] = val}
+        -- return {["+nalt"] = format("%02d", tonumber(val))}
+        -- return helper("nalt", val)
+      --   local ret = {nalt = {}}
+      --   if type(val) == "string" then
+      --     ret.nalt[val] = "+"
+      --   else 
+      --     for _,v in ipairs(val) do 
+      --       ret.nalt[val] = "+"
+      --     end
+      --   end
+      --   return ret
+      end,
+      ["charactervariant"]  = function(val) 
+        if type(val) == "string" then val = {val} end
+        for i,v in ipairs(val) do
+          local t = lpeg_match(Ct(splitat(p_colon,true)), v)
+          val[i] = format("+cv%02d=%d", tonumber(t[1]) or 0, tonumber(t[2]) or 0)
+        end
+        return concat(val, ";")
+        -- return format("+cv%02d=%d", tonumber(t[1]) or 0, tonumber(t[2]) or 0)
+        -- local ret
+        -- for i,v in ipairs(val) do
+        --   local t = lpeg_match(Ct(splitat(p_colon,true)), v)
+        --   ret[format("+cv%02d", tonumber(t[1]) or 0)] = tonumber(t[2]) or 0
+        --   -- val[i] = format("+cv%02d=%d", tonumber(t[1]) or 0, tonumber(t[2]) or 0)
+        -- end
+        -- return ret
+        -- return helper(format("cv%02d", tonumber(t[1]) or 0), t[2])
+        -- local ret = {}
+        -- if type(val) == "string" then val = {val} end
+        -- for _,v in ipairs(val) do
+        --   -- for i,j in ipairs(t) do t[i] = tonumber(j) end
+        --   local f = format("cv%02d", tonumber(t[1]) or 0)
+        --   ret[f] = {}
+        --   ret[f][t[2] or "0"] = "+"
+        --   -- val[n] = format("+cv%02d=%d", t[1] or 0, t[2] or 0)
+        -- end
+        -- -- return concat(val, ";")
+        -- return ret
+      end,
+      ["stylistic"]         = function(val) 
+        if type(val) ~= "table" then val = {val} end
+        for i,v in ipairs(val) do
+          val[i] = format("+salt=%02d", tonumber(v) or 0)
+        end
+        return concat(val, ";")
+        -- return format("+salt=%d", tonumber(val) or 0)
+        -- return helper("salt", val)
+        -- return {["+salt"] = format("%02d", tonumber(val))}
+        -- if type(val) == "string" then val = {val} end
+        -- if type(val) == "string" then return format("+salt=%02d", tonumber(val)) end
+        -- for i,v in ipairs(val) do val[i] = format("+salt=%02d", tonumber(v)) end
+        -- return val
+        -- return concat(val, ";")
+      end,
+      ["sset"]              = function(val) 
+        if type(val) ~= "table" then val = {val} end
+        for i,v in ipairs(val) do
+          val[i] = format("+ss%02d", tonumber(v) or 0)
+        end
+        return concat(val, ";")
+        -- return format("+ss%02d", tonumber(val) or 0)
+        -- if type(val) == "string" then val = {val} end
+        -- for i,v in ipairs(val) do val[i] = format("+ss%02d", tonumber(val)) end
+        -- return val
+        -- "true" is just to keep append_fea() happy.
+        -- return {[format("ss%02d", tonumber(val))] = "true"}
+        -- local ret = {}
+        -- if type(val) == "string" then
+        --   ret[format("ss%02d", tonumber(val))] = "+"
+        --   -- return format("+ss%02d", tonumber(val))
+        -- else 
+        --   for i,v in ipairs(val) do 
+        --   -- val[i] = format("+ss%02d", tonumber(v))
+        --   ret[format("ss%02d", tonumber(val))] = "+"
+        --   end
+        -- end
+        -- return ret
+        -- return concat(val, ";")
+      end,
+      ["contextual"]        = "calt",
+      ["contextualswash"]   = "cswh",
+      ["linefinal"]         = "falt",
+      ["wordfinal"]         = "fina",
+      ["justification"]     = "jalt",
+      -- The spec suggests this should take a number, but fontspec does it
+      -- like this.
+      ["swash"]             = "swsh",
+    },
+    figures  = {
+      ["lining"]        = "lnum", 
+      ["oldstyle"]      = "onum", 
+      ["osf"]           = "onum", 
+      ["prop"]          = "pnum", 
+      ["proportional"]  = "pnum", 
+      ["tab"]           = "tnum",
+      ["tabular"]       = "tnum",
+      ["superscript"]   = "sups",
+      ["subscript"]     = "subs",
+      ["zero"]          = "zero",
+    },
+    forms = {
+      ["capstopetite"]  = "c2pc",
+      ["capstosc"]      = "c2sc",
+      ["case"]          = "case",
+      ["hist"]          = "hist",
+      ["historical"]    = "hist",
+      ["random"]        = "rand",
+      ["smalltopetite"] = "pcap",
+      ["titling"]       = "titl",
+      ["unicase"]       = "unic",
+    },
+    language    = {
+      dflt          = "dflt",
+    },
+    ligatures  = {
+      ["common"]        = "liga",
+      ["contextual"]    = "clig",
+      ["discretionary"] = "dlig",
+      ["hist"]          = "hlig",
+      ["historic"]      = "hlig",
+      ["required"]      = "rlig",
+      ["tex"]           = "tlig",
+    },
+    mode       = {
+      ["base"]          = "base",
+      ["harf"]          = "harf",
+      ["harfbuzz"]      = "harf",
+      ["node"]          = "node",
+    },
+    script      = {
+      dflt          = "dflt",
+    },
+    -- Use a metamethod here, probably?
+    -- numbers    = fea_lookup.figures,
+    spacings = {
+      ["capsspacing"]   = "cpsp",
+      ["kern"]          = "kern",
+    },
+  }
+  -- }}}
+  ---@table features_math_lookup {{{
+  local features_math_lookup = {
+    alternates = {
+      ["charactervariant"]  = features_text_lookup.alternates.charactervariant,
+      ["stylistic"]         = features_text_lookup.alternates.stylistic,
+      ["sset"]              = features_text_lookup.alternates.sset,
+    },
+    language    = {
+      dflt          = "dflt",
+    },
+    mode       = {
+      ["base"]          = "base",
+    },
+    script      = {
+      dflt          = "math",
+    },
+  }
+  -- }}}
+  ---@function parse_features(t_fea,mode,fea_type) {{{
+  ---@param       t_fea     <table>
+  ---@param       mode      <int>
+  ---@param       fea_type  <string>  (optional)
+  ---@return      (string) <feature spec.>
+  ---@description Turns a features kv list into a fea spec string,
+  local function parse_features(t_fea,mode,fea_type)
+    if not t_fea then return nil end
+    -- -- Shouldn't this be ~= ???
+    -- if mode and (not fea_type) and type(mode) == "number" then
+    --   fea_type = mode
+    --   mode = nil
+    -- end
+    local features_lookup = mode == 1 and features_math_lookup or
+      features_text_lookup
+    -- Paid â cheisio leihau nifer o dablau yma!!!
+    local t_feat = {}
+    local lookup = (fea_type and features_lookup[fea_type]) and 
+      features_lookup[fea_type] or features_lookup
+    -- sortedpairs for regression testing ...
+    for key,val in sortedpairs(t_fea) do
+      if key ~= "" then
+        local nokey = (gsub(key, "^no", ""))
+        local code = lookup[key]
+        local nocode = lookup[nokey]
+        if not code and nocode then
+          code = nocode
+          key = nokey
+          val = "false"
+        end
+        if code and type(code) == "string" then
+          if fea_type == "script" or fea_type == "language" then
+            insert(t_feat, format("%s=%s", fea_type, code))
+          else
+            -- t_feat[code] = val
+            insert(t_feat, format("%s=%s", code, val))
+          end
+        elseif code then
+          insert(t_feat, code(val))
+          -- local t = code(val)
+          -- for k,v in sortedpairs(t) do
+          --   if t_feat[k] then
+          --     if type(v) == "string" then
+          --       if v == "true" or v == "false" then
+          --         t_feat[k] = v
+          --       elseif t_feat[k] and type(t_feat[k]) == "string" then
+          --         t_feat[k] = {t_feat[k], v}
+          --       elseif t_feat[k] and type(t_feat[k]) == "table" then
+          --         insert(t_feat[k],v)
+          --       else t_feat[k] = v
+          --       end
+          --     else
+          --       msg_assert(type(v) == "table" and type(t_feat[k]) == "table",
+          --         {"Something went wrong when parsing the features list.\n\z
+          --           I expected 2 tables, but found a ", type(v), " and a ",
+          --           type(t_feat[k]), "!"}, "bug")
+          --       for a,b in sortedpairs(v) do
+          --         t_feat[k][a] = b
+          --       end
+          --     end
+          --   else
+          --     t_feat[k] = v
+          --   end
+          -- end
+          -- insert(t_feat, tag)
+        else
+          t_fea[key] = nil
+          msg(concat({"Unknown key \'", key, "\' in ", fea_type or "features",
+            ": ignoring"}), "warn")
+        end
+      end
+    end
+    -- lfc_log_inspect(t_feat)
+    -- return flattened(t_feat)
+    return concat(t_feat, ";")
+  end
+  -- }}}
+
+  --- tex \__lfc_set_fam_cfg:nn {{{
+  ---@description Returns a function which takes a param/val specification and 
+  ---@description stores it.
+  luafunction_to_cs("__lfc_set_fam_cfg:nn", do_with_two_scanner(
+    function(key, value)
+      local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+      local curr = nfss_doc_families.curr
+      curr = nfss_doc_families[curr]
+      if find(key, "^fake") then
+        curr.cfg_scoped = curr.cfg_scoped or {}
+        curr.cfg_scoped.fake = curr.cfg_scoped.fake or {}
+        curr.cfg_scoped.fake[key] = value
+      elseif key ~= "fea" and key ~= "fea_base" then
+        curr[key] = lower(tostring(value))
+      elseif value then
+        local mode = key == "fea_base" and 2 or ((curr.default and
+          curr.default == "math") and 1 or 0)
+        append_fea(lower(tostring(value)), mode)
+        -- curr.fea = format("%s%s;", curr.fea or "", lower(tostring(value)))
+      end
+      msg_debug("Scanned (std/late) family configuration: ", "doc", curr)
+    end)
+  )
+  -- }}}
+
+  --- tex \__lfc_set_fam_scoped_fea:nn {{{
+  ---@description scope: {<series or *>, <shape or *>}
+  ---@description Returns a function which takes a scope/fea specification and 
+  ---@description stores it.
+  luafunction_to_cs("__lfc_set_fam_scoped_fea:nn", do_with_two_scanner(
+    function(scope_hash, value)
+      local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+      local curr = nfss_doc_families.curr
+      curr = nfss_doc_families[curr]
+
       curr.cfg_scoped = curr.cfg_scoped or {}
-      curr.cfg_scoped.fake = curr.cfg_scoped.fake or {}
-      curr.cfg_scoped.fake[key] = value
-    elseif key ~= "fea" then
-      curr[key] = lower(tostring(value))
-    else
-      curr.fea = format("%s%s;", curr.fea or "", lower(tostring(value)))
-    end
-    msg_debug("Scanned (std/late) family configuration: ", "doc", curr)
-  end)
-)
--- }}}
-
---- tex \__lfc_set_fam_scoped_fea:nn {{{
----@description scope: {<series or *>, <shape or *>}
----@description Returns a function which takes a scope/fea specification and 
----@description stores it.
-luafunction_to_cs("__lfc_set_fam_scoped_fea:nn", do_with_two_scanner(
-  function(scope_hash, value)
-    local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
-    local curr = nfss_doc_families.curr
-    curr = nfss_doc_families[curr]
-
-    curr.cfg_scoped = curr.cfg_scoped or {}
-    local cfg = curr.cfg_scoped[scope_hash] or nil
-    if not cfg then
-      curr.cfg_scoped[scope_hash] = {}
-      cfg = curr.cfg_scoped[scope_hash]
-    end
-
-    if not cfg.fea then
-      cfg.fea = format("%s;", lower(tostring(value)))
-    else
-      cfg.fea = format("%s%s;", cfg.fea, lower(tostring(value)))
-    end
-
-    msg_debug("Scanned scoped (std/late) font configuration: ", "doc",
-    nfss_doc_families[curr])
-  end)
-)
--- }}}
-
--- tex \__lfc_set_fam_features:nnnn {{{
----@description Returns a function which takes a key-val specification, 
----@description   turns it into a fea spec and stores it.
-luafunction_to_cs("__lfc_set_fam_features:nnnn", do_with_n_scanner(
-  function(scope_hash, fea_type, list, mode)
-    local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
-    local curr = nfss_doc_families.curr
-    curr = nfss_doc_families[curr]
-    mode = mode == "0" and 0 or 1
-
-    local cfg
-    if scope_hash == "*:*" or mode == 1 then
-      curr.fea = curr.fea or (mode == 0 and str_fea_default or
-        str_fea_math_default)
-      cfg = curr
-    else
-      curr.cfg_scoped = curr.cfg_scoped or {}
-      cfg = curr.cfg_scoped[scope_hash] or nil
+      local cfg = curr.cfg_scoped[scope_hash] or nil
       if not cfg then
-        curr.cfg_scoped[scope_hash] = {}
+        curr.cfg_scoped[scope_hash] = {
+          fea_list = {},
+        }
         cfg = curr.cfg_scoped[scope_hash]
       end
-    end
 
-    if fea_type == "" then fea_type = nil end
-    list = checkedsplit(",", lpeg_match(stripper(p_whitespace),
-    lower(tostring(list))))
-    local t = {}
-    for i,j in ipairs(list) do
-      list[i] = lpeg_match(Ct(splitat(p_equal,true)), j)
-      local tag, value = list[i][1] or j, list[i][2] or "true"
-      if tag and tag ~= "" then 
-        if not t[tag] or value == "true" or value == "false" then
-          t[tag] = value 
-        elseif type(t[tag]) == "table" then
-          insert(t[tag], value)
-        else
-          t[tag] = {t[tag], value}
-        end
-      end
-    end
-    local feas = parse_features(t, mode, fea_type)
-    if feas and feas ~= "" then
-      cfg.fea = format("%s%s;", cfg.fea or "", feas)
-    end
-    msg_debug(concat({"Scanned kv features family configuration", scope_hash and " "
-    or "", scope_hash or "", ": "}), "doc", nfss_doc_families[curr], key)
-  end, 4)
-)
--- }}}
--- }}}
+      -- if not cfg.fea then
+      --   cfg.fea = format("%s;", lower(tostring(value)))
+      -- else
+      --   cfg.fea = format("%s%s;", cfg.fea, lower(tostring(value)))
+      -- end
+      append_fea(lower(tostring(value)), 0, cfg)
 
--- Configuration functions.
----@function configure_doc_families_aux() {{{
----@description Configures requested fonts.
----@description Sets defaults for rm/sf/tt, if applicable.
----@description This doesn't work if I make this a direct fn. rather than a
----@description generator. Something to do with (Lua) scope, maybe?
-local function configure_doc_families_aux(fontset)
-  local dflt = fontset == "default" and true or false
-  local babel_auto = find(fontset, "%a%:%a")
-  local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
-  msg_debug("Configuring doc families ...", "doc",
-    nfss_default_families,
-    nfss_doc_families,
-    fam_defaults)
-  local config = {fea = nil, scale = nil, force = nil, typeset_mode = nil}
-  local do_math = nfss_default_families.math and true or dflt
-  for t_name,cfg in sortedpairs(nfss_doc_families) do
-    -- If fontset is a copy, configuration may or may not have been done for some
-    --    families, so check this explicitly.
-    if t_name ~= "curr" and not cfg.nfss_fam then
-      if cfg.features then -- is this ever true?
-        if cfg.fea then
-          cfg.fea = format("%s%s;", cfg.fea, concat(cfg.features, ";"))
-        else
-          cfg.fea = format("%s;", concat(cfg.features, ";"))
-        end
-      end
-      config.fea = cfg.fea or nil
-      config.scale = cfg.scale or nil
-      config.force = cfg.force or nil
-      config.cfg_scoped = cfg.cfg_scoped or nil
+      msg_debug("Scanned scoped (std/late) font configuration: ", "doc",
+      nfss_doc_families[curr])
+    end)
+  )
+  -- }}}
 
-      local hyphenchar = cfg.hyphenchar or nil
-      if cfg.loadsettings then
-        if type(cfg.loadsettings) ~= "table" then
-          cfg.loadsettings = {cfg.loadsettings}
-        end
-      end
-      if hyphenchar == "false" then
-        cfg.loadsettings = cfg.loadsettings or {}
-        insert(cfg.loadsettings, tok_nohyphenchar)
-      end
-      cfg.hyphenchar = nil
-      config.loadsettings = cfg.loadsettings or nil
+  -- tex \__lfc_set_fam_features:nnnn {{{
+  ---@description Returns a function which takes a key-val specification, 
+  ---@description   turns it into a fea spec and stores it.
+  luafunction_to_cs("__lfc_set_fam_features:nnnn", do_with_n_scanner(
+    function(scope_hash, fea_type, list, mode)
+      local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+      local curr = nfss_doc_families.curr
+      curr = nfss_doc_families[curr]
+      mode = tonumber(mode)
 
-      -- text: 0, maths: 1
-      config.typeset_mode = cfg.typeset_mode or 0
-
-      config.default = cfg.default or nil
-      -- Can't say a = a or default if a might be false.
-      config.maths = cfg.maths ~= nil and (cfg.maths == "true" and true or
-        (cfg.maths == "false" and false or cfg.maths)) or do_math
-      -- Needed below.
-      cfg.maths = config.maths
-
-      -- Was cfg.name
-      -- Even though non-default font sets are not configured unless used,
-      --    it is still worth postponing fd creation since not all families 
-      --    may be used.
-      -- For the default set, things are different as LaTeX does things based
-      --    on the various text defaults etc. at begindocument, so these should
-      --    be written immediately.
-      local nfss_fam = font_config(cfg.cleanname, config, (cfg.default and
-        (dflt or babel_auto)) and true or false)
-
-      if nfss_fam ~= nil then 
-        cfg.nfss_fam = nfss_fam
-
-        if config.typeset_mode == 0 then
-        -- text mode
-          if not cfg.default then
-            msg({"Creating NFSS family ", nfss_fam}, "debug")
-            luafunction_to_cs(cfg.csname or cfg.cleanname, function()
-              return sprint(-2, flattened({tok_fontfamily, embrace(nfss_fam),
-              tok_selectfont}), "global", "protected")
-            end)
-          end
-
-        -- Support specific maths families?
-        -- elseif cfg.typeset_mode == 1 then
-
-        end
-
+      local cfg = curr
+      if scope_hash == "*:*" or mode ~= 0 then
+        -- curr.fea_base = curr.fea_base or (mode == 0 and str_fea_base_default or
+        --   nil)
+        -- curr.fea = curr.fea or (mode == 0 and str_fea_default or
+        --   str_fea_math_default)
+        cfg = curr
       else
-        msg({"No family found for ", cfg.name or cfg.cleanname or t_name, "!"}, "warn") 
-        nfss_doc_families[t_name] = nil
+        curr.cfg_scoped = curr.cfg_scoped or {}
+        cfg = curr.cfg_scoped[scope_hash] or nil
+        if not cfg then
+          curr.cfg_scoped[scope_hash] = {
+            fea_list = {},
+          }
+          cfg = curr.cfg_scoped[scope_hash]
+        end
       end
-    end
-  end
 
-  msg_debug("NFSS doc families: ", "doc", nfss_doc_families)
-
-  -- Create fn always as additional sets may be created later, so counting
-  --    metas is no good (and I do not want to do what um etc. all do and
-  --    delay til begindocument - that just causes more problems.
-  local out = {}
-  local out_math = {}
-  -- do_math is used in the non-default case to trigger a switch to a true 
-  --    default for switching the math text alphabets to match the new text
-  --    fonts, if the math font is specified for the font set.
-  -- In the default case, we do not need to track here (I think?).
-  msg(dflt and "Setting default families ..."
-    or {"Configuring font set ", fontset, " ..."}, "log")
-  for fam,cfg in sortedpairs(nfss_default_families) do
-    if cfg.nfss_fam then
-      local fam_name = cfg.nfss_fam
-      local fam_name_base
-
-      if cfg.typeset_mode == 0 then
-
-        -- For the default series, set maths alphabets to text fonts by
-        --    default.
-        -- O/w, default to true if the maths font is set and the option isn't
-        --    specified; otherwise false.
-        -- Since we iterate over sortedpairs, we're guaranteed the math font
-        --    to be set before the text fonts, if there is one.
-        local maths = cfg.maths -- or (dflt and true or do_maths)
-
-        -- Need double subs to accommodate case where there is no suffix.
-        fam_name_base = maths and (cfg.fam_name_base or format("%s-base",
-          (gsub(fam_name, "%-.*$", "")))) or nil
-        local bold     = embrace(cfg.bfseries or "b")
-        local medium   = embrace(cfg.mdseries or "m")
-
-        local t = flattened({
-          tok_renewcommand, fam_defaults[fam], embrace(fam_name),
-          tok_renewcommand, fam_to_series[fam][1], medium,
-          tok_renewcommand, fam_to_series[fam][2], bold})
-
-        -- For current use of font set.
-        msg(concat({
-          "Setting ", fam, " for font set \'", fontset, "\' to ", fam_name, ".\n",
-          "Setting mdseries for ", fam, " for font set \'", fontset, "\' to ", 
-          cfg.mdseries or "m", ".\n",
-          "Setting bfseries for ", fam, " for font set \'", fontset, "\' to ",
-          cfg.bfseries or "b", ".\n"}), "log")
-
-        if not babel_auto then sprint(-2, t) end
-
-        -- For later restoration of the font set.
-        append(out, t)
-
-        if maths then
-          msg(concat({"Setting math for font set \'", fontset, "\' to ", 
-            fam_name_base, "."}), "log")
-          cfg.fam_name_base = fam_name_base
-          -- Here we must split, since the non-default case requires a not-
-          --    yet-defined maths version.
-          if dflt then
-            sprint(-2, flattened({fam_to_maths[fam], embrace(fam_name_base)}))
+      if fea_type == "" then fea_type = nil end
+      list = checkedsplit(",", lpeg_match(stripper(p_whitespace),
+        lower(tostring(list))))
+      local t = {}
+      for i,j in ipairs(list) do
+        list[i] = lpeg_match(Ct(splitat(p_equal,true)), j)
+        local tag, value = list[i][1] or j, list[i][2] or "true"
+        if tag and tag ~= "" then 
+          if not t[tag] or value == "true" or value == "false" then
+            t[tag] = value 
+          elseif type(t[tag]) == "table" then
+            insert(t[tag], value)
           else
-            out_math[fam] = {fam_name_base, medium, bold}
+            t[tag] = {t[tag], value}
+          end
+        end
+      end
+      local feas = parse_features(t, mode, fea_type)
+      if feas and feas ~= "" then
+        -- append_fea(lower(tostring(value)))
+        append_fea(feas, mode, cfg)
+        -- cfg.fea = format("%s%s;", cfg.fea or "", feas)
+        -- cfg.fea_base = cfg.fea_base and format("%s%s;", cfg.fea_base, feas) or nil
+      end
+      msg_debug(concat({"Scanned kv features family configuration", scope_hash and " "
+      or "", scope_hash or "", ": "}), "doc", nfss_doc_families[curr], key)
+    end, 4)
+  )
+  -- }}}
+
+  -- }}}
+
+  -- Configuration functions.
+  ---@function configure_doc_families_aux() {{{
+  ---@description Configures requested fonts.
+  ---@description Sets defaults for rm/sf/tt, if applicable.
+  ---@description This doesn't work if I make this a direct fn. rather than a
+  ---@description generator. Something to do with (Lua) scope, maybe?
+  local function configure_doc_families_aux(fontset)
+    local dflt = fontset == "default" and true or false
+    local babel_auto = find(fontset, "%a%:%a")
+    local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+    local remove = table.remove
+    msg_debug("Configuring doc families ...", "doc",
+      nfss_default_families,
+      nfss_doc_families,
+      fam_defaults)
+    local config = {fea = nil, scale = nil, force = nil, typeset_mode = nil}
+    local do_math = nfss_default_families.math and true or dflt
+    for t_name,cfg in sortedpairs(nfss_doc_families) do
+      -- If fontset is a copy, configuration may or may not have been done for some
+      --    families, so check this explicitly.
+      if t_name ~= "curr" and not cfg.nfss_fam then
+        -- if cfg.features then -- is this ever true?
+        --   if cfg.fea then
+        --     cfg.fea = format("%s%s;", cfg.fea, concat(cfg.features, ";"))
+        --   else
+        --     cfg.fea = format("%s;", concat(cfg.features, ";"))
+        --   end
+        -- end
+        config.scale = cfg.scale or nil
+        config.force = cfg.force or nil
+        config.cfg_scoped = cfg.cfg_scoped or nil
+
+        local hyphenchar = cfg.hyphenchar or nil
+        if cfg.loadsettings then
+          if type(cfg.loadsettings) ~= "table" then
+            cfg.loadsettings = {cfg.loadsettings}
+          end
+        end
+        if hyphenchar == "false" then
+          cfg.loadsettings = cfg.loadsettings or {}
+          insert(cfg.loadsettings, tok_nohyphenchar)
+        end
+        cfg.hyphenchar = nil
+        config.loadsettings = cfg.loadsettings or nil
+
+        -- text: 0, maths: 1
+        config.typeset_mode = cfg.typeset_mode or 0
+
+        config.default = cfg.default or nil
+        -- Can't say a = a or default if a might be false.
+        config.maths = cfg.maths ~= nil and (cfg.maths == "true" and true or
+          (cfg.maths == "false" and false or cfg.maths)) or ((cfg.default and 
+          cfg.default ~= "math") and do_math or false)
+        -- Needed below.
+        cfg.maths = config.maths
+
+        cfg.fea = concat_fea(cfg.fea_list)
+        cfg.suffix = concat_suffix(cfg.suffixes, cfg.typeset_mode == 0 and
+          list_fea_default or list_fea_math_default)
+        -- if cfg.fea then
+        --   cfg.fea, cfg.suffix = parse_fea(cfg.fea, typeset_mode)
+        -- else
+        --   cfg.fea = config.typeset_mode == 0 and str_fea_default or
+        --     str_fea_math_default
+        --   cfg.suffix = ""
+        -- end
+        if cfg.maths then
+          msg_assert(cfg.fea_base_list and cfg.suffixes_base,
+            {"Math alphabets requested but not configured for ", 
+            t_name, "!"}, "bug")
+          cfg.fea_base = concat_fea(cfg.fea_base_list)
+          cfg.suffix_base = concat_suffix(cfg.suffixes_base, {})
+          -- if cfg.fea_base then
+          --   cfg.fea_base, cfg.suffix_base = parse_fea(cfg.fea_base, 2)
+          -- else
+          --   cfg.fea_base = str_fea_base_default
+          --   cfg.suffix_base = "-base"
+          -- end
+        end
+        if cfg.cfg_scoped then
+          local cfg_scoped = cfg.cfg_scoped
+          for scope,cfg_scope in sortedpairs(cfg_scoped) do
+            -- How did this work before??!!
+            if scope ~= "fake" then
+              cfg_scope.fea =
+                cfg_scope.fea_list and concat_fea(cfg_scope.fea_list) or nil
+              if not cfg_scope.fea or cfg_scope.fea == "" then
+                cfg_scoped[scope] = nil
+                msg({"Discarding useless configuration scope for ", cfg.name,
+                  " (", cfg.cleanname, ")."}, "warn")
+              end
+            end
           end
         end
 
+        config.fea = cfg.fea
+        config.suffix = cfg.suffix
+        config.fea_base = cfg.fea_base or nil
+        config.suffix_base = cfg.suffix_base or nil
 
-      elseif cfg.typeset_mode == 1 then
-        -- Use of Unicode maths fonts in maths mode.
-        -- This assumes lua-unicode-math.
-        msg(concat({"Setting maths fonts for meta family \'", fontset,
-          "\' to ", fam_name, "."}), "log")
+        -- Was cfg.name
+        -- Even though non-default font sets are not configured unless used,
+        --    it is still worth postponing fd creation since not all families 
+        --    may be used.
+        -- For the default set, things are different as LaTeX does things based
+        --    on the various text defaults etc. at begindocument, so these should
+        --    be written immediately.
+        local nfss_fam, nfss_fam_root = font_config(cfg.cleanname, config,
+          (cfg.default and (dflt or babel_auto)) and true or false)
 
-        local bold    = cfg.bold or "b"
-        local normal  = cfg.normal or "m"
+        if nfss_fam ~= nil then 
+          cfg.nfss_fam = nfss_fam
 
-        if dflt then
-          sprint(-2, flattened({tok_declare_lum_fnts, embrace(fam_name),
-            embrace(fam_name), embrace(normal), embrace(bold)}))
+          if config.typeset_mode == 0 then
+          -- text mode
+            if cfg.default then
+              cfg.nfss_fam_base = cfg.suffix_base and format("%s%s", nfss_fam_root,
+                cfg.suffix_base) or nil
+            else
+              msg({"Creating NFSS family ", nfss_fam}, "debug")
+              luafunction_to_cs(cfg.csname or cfg.cleanname, function()
+                return sprint(-2, flattened({tok_fontfamily, embrace(nfss_fam),
+                tok_selectfont}), "global", "protected")
+              end)
+            end
+
+          -- Support specific maths families?
+          -- elseif cfg.typeset_mode == 1 then
+
+          end
+
         else
-          -- Can't set this yet as we need to declare new maths versions first.
-          out_math.math = {fam_name, normal, bold}
+          msg({"No family found for ", cfg.name or cfg.cleanname or t_name, "!"}, "warn") 
+          nfss_doc_families[t_name] = nil
         end
-
       end
-    else msg({"No family found for ", fam, "!"})
-      -- This was only for the default, but that seems wrong?
-      nfss_default_families[fam] = nil
     end
-  end
 
-  -- If a text family isn't specified, we use LaTeX's defaults when restoring.
-  local t = {}
-  if not nfss_default_families.rm then
-    t = flattened({tok_renewcommand, fam_defaults.rm, embrace("lmr")})
-  end
-  if not nfss_default_families.sf then
-    insert(t, flattened({tok_renewcommand, fam_defaults.sf, embrace("lmss")}))
-  end
-  if not nfss_default_families.tt then
-    insert(t, flattened({tok_renewcommand, fam_defaults.tt, embrace("lmtt")}))
-  end
-  append(out, flattened(t))
-  -- For the default font set, we do nothing now, but for a non-default set, we
-  --    switch (possibly back) to the LaTeX defaults now, too.
-  if not dflt and not babel_auto then
-    sprint(-2, flattened(t))
-  end
+    msg_debug("NFSS doc families: ", "doc", nfss_doc_families)
 
-  -- We only touch the maths config if either the user requests this explicitly
-  --    or this is a non-default font set, so we need to (possibly re-)set the
-  --    default.
-  -- This will not quite work, though:
-  --    Suppose the user configures nothing special for maths by default, but 
-  --    adds a special maths config to an alternative font set.
-  --    Then the default math font will be lmm, since this is what 
-  --    lua-unicode-math uses by default, but it will not be included in the
-  --    restoration fn for the default set.
-  -- So for the dflt case, we always restore the normal/bold math versions when
-  --    resetting.
-  -- ^^ I don't understand this.
-  --    We don't **need* to restore the lum set ... oh, wait, we do for 
-  --    \mathnormal etc. to work as expected ... pah.
+    -- Create fn always as additional sets may be created later, so counting
+    --    metas is no good (and I do not want to do what um etc. all do and
+    --    delay til begindocument - that just causes more problems.
+    local out = {}
+    local out_math = {}
+    -- do_math is used in the non-default case to trigger a switch to a true 
+    --    default for switching the math text alphabets to match the new text
+    --    fonts, if the math font is specified for the font set.
+    -- In the default case, we do not need to track here (I think?).
+    msg(dflt and "Setting default families ..."
+      or {"Configuring font set ", fontset, " ..."}, "log")
+    for fam,cfg in sortedpairs(nfss_default_families) do
+      if cfg.nfss_fam then
+        local fam_name = cfg.nfss_fam
 
-  local vnormal = dflt and "normal" or "normal@" .. fontset
-  local vbold = dflt and "bold" or "bold@" .. fontset
+        if cfg.typeset_mode == 0 then
 
-  -- out_math is specific to non-default fontsets.
-  if dflt or count(out_math) > 0 then
-    if not dflt then
-      -- These need special treatment as we need to create new math versions.
-      msg(concat({"New math versions: ", vnormal, " and ", vbold, "."}), "log")
-      -- Note this is anyway delayed for non-default font sets, so these are only
-      --    created if the font set is actually used in the document.
-      -- Font sets beyond the default require lua-unicode-math, so this is the
-      --    default.
-      local vmath   = out_math.math or {"lmm", "m", "b"}
-      local vrm = out_math.rm or {"lmr-base", embrace("m"), embrace("bx")}
-      local vsf = out_math.sf or {"lmss-base", embrace("m"), embrace("bx")}
-      local vtt = out_math.tt or {"lmtt-base", embrace("m"), embrace("bx")}
-      sprint(-2, flattened({
-        tok_declaremathversion, embrace(vnormal), tok_declaremathversion,
-          embrace(vbold),
-      -- Series
-        tok_set_lum_fnts, embrace(fontset), embrace(vmath[1]),
-          embrace(vmath[2]), embrace(vmath[3]),
-      -- TODO SERIES SHAPE
-        tok_mathrm_ver, embrace(fontset), embrace(vrm[1]), vrm[2], vrm[3],
-          embrace("n"), embrace("it"),
-        tok_mathsf_ver, embrace(fontset), embrace(vsf[1]), vsf[2],
-          vsf[3], embrace("n"),
-        tok_mathtt_ver, embrace(fontset), embrace(vtt[1]), vtt[2],
-          vtt[3], embrace("n")})) -- for now
-      sprint(-2, flattened({tok_mathversion, embrace(vnormal),
+          -- For the default series, set maths alphabets to text fonts by
+          --    default.
+          -- O/w, default to true if the maths font is set and the option isn't
+          --    specified; otherwise false.
+          -- Since we iterate over sortedpairs, we're guaranteed the math font
+          --    to be set before the text fonts, if there is one.
+          local maths = cfg.maths -- or (dflt and true or do_maths)
+
+          -- Need double subs to accommodate case where there is no suffix.
+          local fam_name_base = maths and cfg.nfss_fam_base or nil
+          local bold     = embrace(cfg.bfseries or "b")
+          local medium   = embrace(cfg.mdseries or "m")
+
+          local t = flattened({
+            tok_renewcommand, fam_defaults[fam], embrace(fam_name),
+            tok_renewcommand, fam_to_series[fam][1], medium,
+            tok_renewcommand, fam_to_series[fam][2], bold})
+
+          -- For current use of font set.
+          msg(concat({
+            "Setting ", fam, " for font set \'", fontset, "\' to ", fam_name, ".\n",
+            "Setting mdseries for ", fam, " for font set \'", fontset, "\' to ", 
+            cfg.mdseries or "m", ".\n",
+            "Setting bfseries for ", fam, " for font set \'", fontset, "\' to ",
+            cfg.bfseries or "b", ".\n"}), "log")
+
+          if not babel_auto then sprint(-2, t) end
+
+          -- For later restoration of the font set.
+          append(out, t)
+
+          if maths then
+            msg(concat({"Setting math for font set \'", fontset, "\' to ", 
+              fam_name_base, "."}), "log")
+            cfg.fam_name_base = fam_name_base
+            -- Here we must split, since the non-default case requires a not-
+            --    yet-defined maths version.
+            if dflt then
+              sprint(-2, flattened({fam_to_maths[fam], embrace(fam_name_base)}))
+            else
+              out_math[fam] = {fam_name_base, medium, bold}
+            end
+          end
+
+
+        elseif cfg.typeset_mode == 1 then
+          -- Use of Unicode maths fonts in maths mode.
+          -- This assumes lua-unicode-math.
+          msg(concat({"Setting maths fonts for meta family \'", fontset,
+            "\' to ", fam_name, "."}), "log")
+
+          local bold    = cfg.bold or "b"
+          local normal  = cfg.normal or "m"
+
+          if dflt then
+            sprint(-2, flattened({tok_declare_lum_fnts, embrace(fam_name),
+              embrace(fam_name), embrace(normal), embrace(bold)}))
+          else
+            -- Can't set this yet as we need to declare new maths versions first.
+            out_math.math = {fam_name, normal, bold}
+          end
+
+        end
+      else msg({"No family found for ", fam, "!"})
+        -- This was only for the default, but that seems wrong?
+        nfss_default_families[fam] = nil
+      end
+    end
+
+    -- If a text family isn't specified, we use LaTeX's defaults when restoring.
+    local t = {}
+    if not nfss_default_families.rm then
+      t = flattened({tok_renewcommand, fam_defaults.rm, embrace("lmr")})
+    end
+    if not nfss_default_families.sf then
+      insert(t, flattened({tok_renewcommand, fam_defaults.sf, embrace("lmss")}))
+    end
+    if not nfss_default_families.tt then
+      insert(t, flattened({tok_renewcommand, fam_defaults.tt, embrace("lmtt")}))
+    end
+    append(out, flattened(t))
+    -- For the default font set, we do nothing now, but for a non-default set, we
+    --    switch (possibly back) to the LaTeX defaults now, too.
+    if not dflt and not babel_auto then
+      sprint(-2, flattened(t))
+    end
+
+    -- We only touch the maths config if either the user requests this explicitly
+    --    or this is a non-default font set, so we need to (possibly re-)set the
+    --    default.
+    -- This will not quite work, though:
+    --    Suppose the user configures nothing special for maths by default, but 
+    --    adds a special maths config to an alternative font set.
+    --    Then the default math font will be lmm, since this is what 
+    --    lua-unicode-math uses by default, but it will not be included in the
+    --    restoration fn for the default set.
+    -- So for the dflt case, we always restore the normal/bold math versions when
+    --    resetting.
+    -- ^^ I don't understand this.
+    --    We don't **need* to restore the lum set ... oh, wait, we do for 
+    --    \mathnormal etc. to work as expected ... pah.
+
+    local vnormal = dflt and "normal" or "normal@" .. fontset
+    local vbold = dflt and "bold" or "bold@" .. fontset
+
+    -- out_math is specific to non-default fontsets.
+    if dflt or count(out_math) > 0 then
+      if not dflt then
+        -- These need special treatment as we need to create new math versions.
+        msg(concat({"New math versions: ", vnormal, " and ", vbold, "."}), "log")
+        -- Note this is anyway delayed for non-default font sets, so these are only
+        --    created if the font set is actually used in the document.
+        -- Font sets beyond the default require lua-unicode-math, so this is the
+        --    default.
+        local vmath   = out_math.math or {"lmm", "m", "b"}
+        local vrm = out_math.rm or {"lmr-base", embrace("m"), embrace("bx")}
+        local vsf = out_math.sf or {"lmss-base", embrace("m"), embrace("bx")}
+        local vtt = out_math.tt or {"lmtt-base", embrace("m"), embrace("bx")}
+        sprint(-2, flattened({
+          tok_declaremathversion, embrace(vnormal), tok_declaremathversion,
+            embrace(vbold),
+        -- Series
+          tok_set_lum_fnts, embrace(fontset), embrace(vmath[1]),
+            embrace(vmath[2]), embrace(vmath[3]),
+        -- TODO SERIES SHAPE
+          tok_mathrm_ver, embrace(fontset), embrace(vrm[1]), vrm[2], vrm[3],
+            embrace("n"), embrace("it"),
+          tok_mathsf_ver, embrace(fontset), embrace(vsf[1]), vsf[2],
+            vsf[3], embrace("n"),
+          tok_mathtt_ver, embrace(fontset), embrace(vtt[1]), vtt[2],
+            vtt[3], embrace("n")})) -- for now
+        sprint(-2, flattened({tok_mathversion, embrace(vnormal),
+          tok_renewcommand, tok_boldmath_inner, tok_group_begin,
+          tok_atnomath, tok_boldmath, tok_mathversion, embrace(vbold),
+          tok_group_end,
+          tok_renewcommand, tok_normalmath_inner, tok_group_begin,
+          tok_atnomath, tok_normalmath, tok_mathversion, embrace(vnormal),
+          tok_group_end}))
+      end
+      -- This now catches both default and non-default fontsets.
+      insert(out, flattened({tok_mathversion, embrace(vnormal),
         tok_renewcommand, tok_boldmath_inner, tok_group_begin,
         tok_atnomath, tok_boldmath, tok_mathversion, embrace(vbold),
         tok_group_end,
@@ -3296,54 +3702,48 @@ local function configure_doc_families_aux(fontset)
         tok_atnomath, tok_normalmath, tok_mathversion, embrace(vnormal),
         tok_group_end}))
     end
-    -- This now catches both default and non-default fontsets.
-    insert(out, flattened({tok_mathversion, embrace(vnormal),
-      tok_renewcommand, tok_boldmath_inner, tok_group_begin,
-      tok_atnomath, tok_boldmath, tok_mathversion, embrace(vbold),
-      tok_group_end,
-      tok_renewcommand, tok_normalmath_inner, tok_group_begin,
-      tok_atnomath, tok_normalmath, tok_mathversion, embrace(vnormal),
-      tok_group_end}))
-  end
 
-  if not dflt and not babel_auto then
-    sprint(-2, tok_normalfont)
-  end
+    if not dflt and not babel_auto then
+      sprint(-2, tok_normalfont)
+    end
 
-  if dflt then
-    msg({"Creating meta family default so defaults can be reset, if \z
-      needed.\nFont set: ", fontset, "."}, "log")
-  else
-    msg(concat({"Creating meta family.\nFont set: \'", fontset, "\'."}), "log")
-  end
+    if dflt then
+      msg({"Creating meta family default so defaults can be reset, if \z
+        needed.\nFont set: ", fontset, "."}, "log")
+    else
+      msg(concat({"Creating meta family.\nFont set: \'", fontset, "\'."}), "log")
+    end
 
-  -- TODO SHAPE RESTORE??
-  insert(out, tok_normalfont)
-  -- These should always be global, protected.
-  luafunction_to_cs(concat({"__lfc_font_set_", fontset, ":"}),
-    function() return sprint(-2, flattened(out), "global", "protected")
+    -- TODO SHAPE RESTORE??
+    insert(out, tok_normalfont)
+    -- These should always be global, protected.
+    luafunction_to_cs(concat({"__lfc_font_set_", fontset, ":"}),
+      function() return sprint(-2, flattened(out), "global", "protected")
+    end)
+
+  end
+  -- }}}
+
+  -- tex \__lfc_configure_doc_families: {{{
+  ---@description The purpose of this wrapper is to enable us to delay 
+  ---@description   non-default font set (aka fontset) configuration and avoid it
+  ---@description   completely if the font set is never used.
+  ---@description This method delays font_config() in addition to the usual
+  ---@description   things.
+  ---@description However, I do not really expect that it will work ...
+  -- A macro to actually configure the font families.
+  luafunction_to_cs("__lfc_configure_doc_families:", function()
+    local fontset = font_sets.__curr
+    if fontset == "default" or find(fontset, "%a%:%a") then
+      configure_doc_families_aux(fontset)
+    else
+      local function fn() return configure_doc_families_aux(fontset) end
+      luafunction_to_cs(concat({"__lfc_font_set_", fontset, ":"}), fn, "global", "protected")
+    end
   end)
+  -- }}}
 
 end
--- }}}
-
--- tex \__lfc_configure_doc_families: {{{
----@description The purpose of this wrapper is to enable us to delay 
----@description   non-default font set (aka fontset) configuration and avoid it
----@description   completely if the font set is never used.
----@description This method delays font_config() in addition to the usual
----@description   things.
----@description However, I do not really expect that it will work ...
--- A macro to actually configure the font families.
-luafunction_to_cs("__lfc_configure_doc_families:", function()
-  local fontset = font_sets.__curr
-  if fontset == "default" or find(fontset, "%a%:%a") then
-    configure_doc_families_aux(fontset)
-  else
-    local function fn() return configure_doc_families_aux(fontset) end
-    luafunction_to_cs(concat({"__lfc_font_set_", fontset, ":"}), fn, "global", "protected")
-  end
-end)
 -- }}}
 
 -- Generate TeX macros to use Lua functions to set rm, sf and tt.
@@ -3362,7 +3762,7 @@ luafunction_to_cs("__lfc_parse_spec:nn",
   do_with_two_scanner(function(kind,descriptor)
     local kinds = {
       ["case"]    = variants,
-      ["shape"]   = shapes,
+      ["shape"]   = styles,
       ["weight"]  = weights,
       ["width"]   = widths
     }

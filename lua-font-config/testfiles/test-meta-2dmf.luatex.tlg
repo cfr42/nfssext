@@ -3,10 +3,10 @@ Don't change this file in any respect.
 ============================================================
 TEST 1: font set: default (initial)
 ============================================================
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreheros-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;pnum=true;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrecursor-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;liga=false;tlig=false;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreheros-regular.otf"]:language=dflt;+lnum;mode=node;+pnum;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrecursor-regular.otf"]:language=dflt;-liga;+lnum;mode=node;script=dflt;-tlig;+tnum;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
 LaTeX Font Info:    Trying to load font information for TU+texgyrepagella-base on input line ....
 (../.tex Fileignored)
 LaTeX Font Info:    External font `cmex10' loaded for size
@@ -17,7 +17,7 @@ LaTeX Font Info:    External font `cmex10' loaded for size
 [lfc]: math font 1: select font cmmi10
 [lfc]: math font 2: select font cmsy10
 [lfc]: math font 3: select font cmex10
-[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:mode=base;language=dflt;script=math; at 10.0pt
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:language=dflt;mode=base;script=math; at 10.0pt
 [lfc]: math font 5: select font nullfont
 LaTeX Font Info:    Trying to load font information for TU+texgyreheros-base on input line ....
 (../.tex Fileignored)
@@ -27,7 +27,7 @@ LaTeX Font Info:    Trying to load font information for TU+texgyrecursor-base on
 [lfc]: math font 1: select font cmmi10
 [lfc]: math font 2: select font cmsy10
 [lfc]: math font 3: select font cmex10
-[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:mode=base;language=dflt;script=math; at 10.0pt
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:language=dflt;mode=base;script=math; at 10.0pt
 [lfc]: math font 5: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 6: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-bold.otf]:mode=base; at 10.0pt
 [lfc]: math font 7: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-italic.otf]:mode=base; at 10.0pt
@@ -38,7 +38,7 @@ LaTeX Font Info:    Trying to load font information for TU+texgyrecursor-base on
 [lfc]: math font 1: select font cmmi10
 [lfc]: math font 2: select font cmsy10
 [lfc]: math font 3: select font cmex10
-[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:mode=base;language=dflt;script=math; at 10.0pt
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:language=dflt;mode=base;script=math; at 10.0pt
 [lfc]: math font 5: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 6: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-bold.otf]:mode=base; at 10.0pt
 [lfc]: math font 7: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-italic.otf]:mode=base; at 10.0pt
@@ -53,18 +53,18 @@ Lua function __lfc_tuimfellenglish.fd = ...
 Lua function __lfc_tuimfellenglish-base.fd = ...
 Lua function __lfc_tuimfellenglishsc.fd = ...
 Lua function __lfc_tuimfellenglishsc-base.fd = ...
-Lua function __lfc_tulatinmodernsans-prop-osf.fd = ...
+Lua function __lfc_tulatinmodernsans-osf-prop.fd = ...
 Lua function __lfc_tulatinmodernsans-base.fd = ...
-Lua function __lfc_tulatinmodernsanscond-prop-osf.fd = ...
+Lua function __lfc_tulatinmodernsanscond-osf-prop.fd = ...
 Lua function __lfc_tulatinmodernsanscond-base.fd = ...
-Lua function __lfc_tulatinmodernsansquotation-prop-osf.fd = ...
+Lua function __lfc_tulatinmodernsansquotation-osf-prop.fd = ...
 Lua function __lfc_tulatinmodernsansquotation-base.fd = ...
-Lua function __lfc_tutexgyreschola-prop-osf.fd = ...
+Lua function __lfc_tutexgyreschola-osf-prop.fd = ...
 Lua function __lfc_tutexgyreschola-base.fd = ...
-Lua function __lfc_tutexgyrescholamath-onum-pnum.fd = ...
-Lua function __lfc_tutexgyrescholamath-sf-onum-pnum.fd = ...
-Lua function __lfc_tutexgyrescholamath-ssf-onum-pnum.fd = ...
-Lua function __lfc_tutexgyrescholax-prop-osf.fd = ...
+Lua function __lfc_tutexgyrescholamath-osf-prop.fd = ...
+Lua function __lfc_tutexgyrescholamath-sf-osf-prop.fd = ...
+Lua function __lfc_tutexgyrescholamath-ssf-osf-prop.fd = ...
+Lua function __lfc_tutexgyrescholax-osf-prop.fd = ...
 Lua function __lfc_tutexgyrescholax-base.fd = ...
 Lua function __lfc_tutexgyrescholamath.fd = ...
 Lua function __lfc_tutexgyrescholamath-sf.fd = ...
@@ -109,20 +109,20 @@ LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal@latin
 (Font)                  TU/lmtt-base/m/n --> TU/imfellenglish-base/m/n on input line ....
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold@latinii'
 (Font)                  TU/lmtt-base/m/n --> TU/imfellenglish-base/b/n on input line ....
-LaTeX Font Info:    Trying to load font information for TU+texgyreschola-prop-osf on input line ....
+LaTeX Font Info:    Trying to load font information for TU+texgyreschola-osf-prop on input line ....
 (../.tex Fileignored)
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
 ============================================================
 TEST 3: font set: latinii
 ============================================================
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
-LaTeX Font Info:    Trying to load font information for TU+latinmodernsans-prop-osf on input line ....
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
+LaTeX Font Info:    Trying to load font information for TU+latinmodernsans-osf-prop on input line ....
 (../.tex Fileignored)
-[lfc font]: \<-8.5>"["TEXMFDIST/fonts/opentype/public/lm/lmsans8-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;"<8.5-9.5>"["TEXMFDIST/fonts/opentype/public/lm/lmsans9-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;"<9.5-11.0>"["TEXMFDIST/fonts/opentype/public/lm/lmsans10-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;"<11.0-14.0>"["TEXMFDIST/fonts/opentype/public/lm/lmsans12-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;"<14.0->"["TEXMFDIST/fonts/opentype/public/lm/lmsans17-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
+[lfc font]: \<-8.5>"["TEXMFDIST/fonts/opentype/public/lm/lmsans8-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;"<8.5-9.5>"["TEXMFDIST/fonts/opentype/public/lm/lmsans9-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;"<9.5-11.0>"["TEXMFDIST/fonts/opentype/public/lm/lmsans10-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;"<11.0-14.0>"["TEXMFDIST/fonts/opentype/public/lm/lmsans12-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;"<14.0->"["TEXMFDIST/fonts/opentype/public/lm/lmsans17-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
 LaTeX Font Info:    Trying to load font information for TU+imfellenglish on input line ....
 (../.tex Fileignored)
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENrm28P.otf"]:mode=node;language=dflt;script=dflt;+tlig;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENrm28P.otf"]:language=dflt;mode=node;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
 LaTeX Font Info:    Trying to load font information for TU+texgyreschola-base on input line ....
 (../.tex Fileignored)
 LaTeX Font Info:    Trying to load font information for TU+texgyrescholamath on input line ....
@@ -135,7 +135,7 @@ LaTeX Font Info:    Trying to load font information for TU+texgyrescholamath-ssf
 [lfc]: math font 1: select font cmmi10
 [lfc]: math font 2: select font cmsy10
 [lfc]: math font 3: select font cmex10
-[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyreschola-math.otf]:mode=base;language=dflt;script=math; at 10.0pt
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyreschola-math.otf]:language=dflt;mode=base;script=math; at 10.0pt
 [lfc]: math font 5: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 6: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-bold.otf]:mode=base; at 10.0pt
 [lfc]: math font 7: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-italic.otf]:mode=base; at 10.0pt
@@ -150,7 +150,7 @@ LaTeX Font Info:    Trying to load font information for TU+imfellenglish-base on
 [lfc]: math font 1: select font cmmi10
 [lfc]: math font 2: select font cmsy10
 [lfc]: math font 3: select font cmex10
-[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyreschola-math.otf]:mode=base;language=dflt;script=math; at 10.0pt
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyreschola-math.otf]:language=dflt;mode=base;script=math; at 10.0pt
 [lfc]: math font 5: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 6: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-bold.otf]:mode=base; at 10.0pt
 [lfc]: math font 7: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-italic.otf]:mode=base; at 10.0pt
@@ -161,7 +161,7 @@ LaTeX Font Info:    Trying to load font information for TU+imfellenglish-base on
 [lfc]: math font 1: select font cmmi10
 [lfc]: math font 2: select font cmsy10
 [lfc]: math font 3: select font cmex10
-[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyreschola-math.otf]:mode=base;language=dflt;script=math; at 10.0pt
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyreschola-math.otf]:language=dflt;mode=base;script=math; at 10.0pt
 [lfc]: math font 5: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 6: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-bold.otf]:mode=base; at 10.0pt
 [lfc]: math font 7: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreschola-italic.otf]:mode=base; at 10.0pt
@@ -172,19 +172,19 @@ LaTeX Font Info:    Trying to load font information for TU+imfellenglish-base on
 ============================================================
 TEST 4: font set: switch to default
 ============================================================
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
 ============================================================
 TEST 5: font set: default (reset)
 ============================================================
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreheros-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;pnum=true;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrecursor-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;liga=false;tlig=false;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreheros-regular.otf"]:language=dflt;+lnum;mode=node;+pnum;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrecursor-regular.otf"]:language=dflt;-liga;+lnum;mode=node;script=dflt;-tlig;+tnum;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
 [lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 1: select font cmmi10
 [lfc]: math font 2: select font cmsy10
 [lfc]: math font 3: select font cmex10
-[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:mode=base;language=dflt;script=math; at 10.0pt
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:language=dflt;mode=base;script=math; at 10.0pt
 [lfc]: math font 5: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 6: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-bold.otf]:mode=base; at 10.0pt
 [lfc]: math font 7: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-italic.otf]:mode=base; at 10.0pt
@@ -195,7 +195,7 @@ TEST 5: font set: default (reset)
 [lfc]: math font 1: select font cmmi10
 [lfc]: math font 2: select font cmsy10
 [lfc]: math font 3: select font cmex10
-[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:mode=base;language=dflt;script=math; at 10.0pt
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:language=dflt;mode=base;script=math; at 10.0pt
 [lfc]: math font 5: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 6: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-bold.otf]:mode=base; at 10.0pt
 [lfc]: math font 7: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-italic.otf]:mode=base; at 10.0pt
@@ -206,7 +206,7 @@ TEST 5: font set: default (reset)
 [lfc]: math font 1: select font cmmi10
 [lfc]: math font 2: select font cmsy10
 [lfc]: math font 3: select font cmex10
-[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:mode=base;language=dflt;script=math; at 10.0pt
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/tex-gyre-math/texgyrepagella-math.otf]:language=dflt;mode=base;script=math; at 10.0pt
 [lfc]: math font 5: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 6: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-bold.otf]:mode=base; at 10.0pt
 [lfc]: math font 7: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-italic.otf]:mode=base; at 10.0pt
@@ -214,8 +214,8 @@ TEST 5: font set: default (reset)
 [lfc]: math font 9: select font [TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrecursor-regular.otf]:mode=base; at 10.0pt
 [lfc]: math font 10: select font nullfont
 ============================================================
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
 [1
 ] (test-meta-2dmf.aux)

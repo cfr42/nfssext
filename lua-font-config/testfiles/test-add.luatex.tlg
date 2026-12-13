@@ -38,12 +38,12 @@ Inserting `lfc check for +smcp' in `luaotfload.patch_font'.
 Package lfc Info: Adding data callback.
 (lfc)             on input line ....
 Inserting `lfc cache font resources' in `luaotfload.patch_font'. (../.tex Fileignored)
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/impallari/lobster2/LobsterTwo-Regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/impallari/lobster2/LobsterTwo-Regular.otf"]:language=dflt;mode=node;script=dflt;+tlig;" 
 ============================================================
 ============================================================
 TEST 2: family custom macro
 ============================================================
 LaTeX Font Info:    Trying to load font information for TU+playfairdisplay on input line ....
 (../.tex Fileignored)
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/playfair/PlayfairDisplay-Regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/playfair/PlayfairDisplay-Regular.otf"]:language=dflt;mode=node;script=dflt;+tlig;" 
 ============================================================

@@ -45,9 +45,9 @@ LaTeX Font Info:    ... okay on input line ....
 ============================================================
 TEST 1: texgyrecursor tab lining -tlig -rlig -liga no hyphenchar
 ============================================================
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrecursor-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;liga=false;rlig=false;tlig=false;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrecursor-regular.otf"]:language=dflt;-liga;+lnum;mode=node;-rlig;script=dflt;-tlig;+tnum;" 
 Overfull \hbox (51.0945pt too wide) in paragraph at lines ...
-[]\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 A transcendentally
+[]\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 A transcendentally
 \hbox(6.04+1.86)x56.9055, direction TLT
 .\localpar
 ..\localinterlinepenalty=0
@@ -55,40 +55,40 @@ Overfull \hbox (51.0945pt too wide) in paragraph at lines ...
 ..\localleftbox=null
 ..\localrightbox=null
 .\hbox(0.0+0.0)x0.0, direction TLT
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 A
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 A
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 t
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 r
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 s
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 c
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 e
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 d
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 e
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 t
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 l
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 l
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 y
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 t
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 r
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 s
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 c
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 e
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 d
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 e
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 t
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 l
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 l
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 y
 .\glue(\rightskip) 0.0
 Overfull \hbox (15.0945pt too wide) in paragraph at lines ...
-\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 enabled box. 
+\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 enabled box. 
 \hbox(6.04+0.16)x56.9055, direction TLT
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 e
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 b
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 l
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 e
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 d
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 e
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 b
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 l
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 e
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 d
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 b
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 o
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 x
-.\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 .
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 b
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 o
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 x
+.\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 .
 .\penalty 10000
 .\glue(\parfillskip) 0.0 plus 1.0fil
 .\glue(\rightskip) 0.0
@@ -101,40 +101,40 @@ Overfull \hbox (15.0945pt too wide) in paragraph at lines ...
 ...\localleftbox=null
 ...\localrightbox=null
 ..\hbox(0.0+0.0)x0.0, direction TLT
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 A
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 A
 ..\glue(\spaceskip) 6.0
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 t
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 r
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 a
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 n
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 s
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 c
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 e
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 n
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 d
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 e
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 n
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 t
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 a
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 l
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 l
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 y
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 t
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 r
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 a
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 n
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 s
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 c
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 e
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 n
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 d
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 e
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 n
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 t
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 a
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 l
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 l
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 y
 ..\glue(\rightskip) 0.0
 .\penalty 300
 .\glue(\baselineskip) 4.1
 .\hbox(6.04+0.16)x56.9055, direction TLT
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 e
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 n
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 a
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 b
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 l
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 e
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 d
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 e
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 n
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 a
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 b
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 l
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 e
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 d
 ..\glue(\spaceskip) 6.0
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 b
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 o
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 x
-..\TU/texgyrecursor-notlig-noliga-norlig/m/n/10 .
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 b
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 o
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 x
+..\TU/texgyrecursor-lf-noliga-norlig-tab-notlig/m/n/10 .
 ..\penalty 10000
 ..\glue(\parfillskip) 0.0 plus 1.0fil
 ..\glue(\rightskip) 0.0

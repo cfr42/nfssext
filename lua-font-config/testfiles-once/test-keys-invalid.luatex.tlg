@@ -79,19 +79,19 @@ them incorrectly. For example, some keys only make sense for text families,
 so you would get this error if you tried to set such a key for a math family.
 See the lua-font-config documentation for further information.
 Package lfc Info: Scaling 
-(lfc)             texgyrepagellamath-embolden:2-ss02-tlig
+(lfc)             texgyrepagellamath-embolden:2-+ss02
 (lfc)              to 
 (lfc)             26
 (lfc)             .
 (lfc)             on input line ...
 Package lfc Info: Scaling 
-(lfc)             texgyrepagellamath-sf-embolden:2-ss02-tlig
+(lfc)             texgyrepagellamath-sf-embolden:2-+ss02
 (lfc)              to 
 (lfc)             26
 (lfc)             .
 (lfc)             on input line ...
 Package lfc Info: Scaling 
-(lfc)             texgyrepagellamath-ssf-embolden:2-ss02-tlig
+(lfc)             texgyrepagellamath-ssf-embolden:2-+ss02
 (lfc)              to 
 (lfc)             26
 (lfc)             .
@@ -99,8 +99,8 @@ Package lfc Info: Scaling
 Lua function __lfc_font_set_default: = ...
 LaTeX Font Info:    Redeclaring symbol font `lummain' on input line ....
 LaTeX Font Info:    Overwriting symbol font `lummain' in version `normal'
-(Font)                  TU/lmm/m/n --> TU/texgyrepagellamath-embolden:2-ss02-tlig/m/n on input line ....
+(Font)                  TU/lmm/m/n --> TU/texgyrepagellamath-embolden:2-+ss02/m/n on input line ....
 LaTeX Font Info:    Overwriting symbol font `lummain' in version `bold'
-(Font)                  TU/lmm/b/n --> TU/texgyrepagellamath-embolden:2-ss02-tlig/m/n on input line ....
+(Font)                  TU/lmm/b/n --> TU/texgyrepagellamath-embolden:2-+ss02/m/n on input line ....
 LaTeX Font Info:    Overwriting symbol font `lummain' in version `bold'
-(Font)                  TU/texgyrepagellamath-embolden:2-ss02-tlig/m/n --> TU/texgyrepagellamath-embolden:2-ss02-tlig/b/n on input line ....
+(Font)                  TU/texgyrepagellamath-embolden:2-+ss02/m/n --> TU/texgyrepagellamath-embolden:2-+ss02/b/n on input line ....
