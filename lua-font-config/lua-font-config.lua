@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12261 2026-12-13 22:19:40Z cfrees $
+-- $Id: lua-font-config.lua 12262 2026-12-13 22:35:04Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12261 2026-12-13 22:19:40Z cfrees $", 
+    "$Id: lua-font-config.lua 12262 2026-12-13 22:35:04Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -465,7 +465,6 @@ names.load(false, false)
 
 -- }}}
 
-
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 -- late locals {{{
@@ -823,7 +822,7 @@ local variants = { -- {{{
 
 -------------------------------------------------------------------------------
 -- Parsers
--- parse_spec() parse_nfss() prepare_fake_fd() parse_fea()
+-- parse_spec() parse_nfss() prepare_fake_fd()
 -------------------------------------------------------------------------------
 --- {{{
 ---@function parse_spec -- {{{
@@ -1261,6 +1260,7 @@ end
 -- }}}
 
 ---@table fea_text, fea_math, fea_base {{{
+-- TODO Are these used anywhere?
 local fea_text = {
   fea_ignore = {
     calt          = "true",
@@ -1352,124 +1352,7 @@ local fea_base = {
   },
 }
 -- }}}
--- ---@function parse_fea(fea) {{{
--- ---@param       <string>    fea
--- ---@param       <int>       typeset mode
--- ---@return      (string) <feature spec.>, (string) <suffix> or nil
--- ---@description Normalises feature spec. for loader.
--- ---@description Constructs suffix for family name.
--- local function parse_fea(fea, mode)
---   local mode = mode or 0
---   local fea_default, fea_lookup, fea_ignore, fea_known
---   if mode == 0 then
---     fea_default, fea_lookup, fea_ignore, fea_known = str_fea_default,
---       fea_text.fea_lookup, fea_text.fea_ignore, fea_text.fea_known
---   elseif mode == 1 then
---     fea_default, fea_lookup, fea_ignore, fea_known = str_fea_math_default,
---       fea_math.fea_lookup, fea_math.fea_ignore, fea_math.fea_known
---   else 
---     msg_assert(mode == 2, concat({"Unrecognised mode ", mode, "!"}), "bug")
---     fea_default, fea_lookup, fea_ignore, fea_known = str_fea_base_default,
---       fea_base.fea_lookup, fea_base.fea_ignore, fea_base.fea_known
---   end
---   if not fea then return fea_default, nil end
---   local t_fea = fea_split(lower(tostring(fea)))
---   local suffix = mode ~= 2 and {} or {"-base"}
---   local cat_suffix
---   -- Paid â cheisio leihau nifer o dablau yma!!!
---   local t_feat = {}
---   -- sortedpairs for regression testing ...
---   for key,val in sortedpairs(t_fea) do
---     if key == "" then
---       t_fea[key] = nil
---     elseif fea_ignore[key] and (fea_ignore[key] == val
---       or fea_ignore[key] == "*") then 
---       t_fea[key] = nil
---       -- Need so that fonts like Alegreya work with e.g. +lnum, since it isn't
---       --  default. 
---       -- TODO Fix maths alphabets!!
---       insert(t_feat, format("%s=%s;", key, val))
---     elseif fea_known[key] then
---       insert(t_feat, format("%s=%s;", key, val))
---     elseif find(key, "^+cv%d%d$") or find(key, "^[+-]nalt$") or 
---       find(key, "^[+-]salt$") then insert(t_feat, format("%s=%s;", key, val))
---     elseif find(key, "^[+-]ss%d%d$") then
---       insert(t_feat, key .. ";")
---     else
---       local code= fea_lookup[key]
---       if code then
---         local c = code[val]
---         if c then
---           t_fea[key]  = nil
---           t_fea[c] = "true"
---           insert(t_feat, format("%s=true;", c))
---         else 
---           insert(t_feat, format("%s=%s;", key, val)) 
---         end
---       else
---         insert(t_feat, format("%s=%s;", key, val)) 
---       end
---     end
---   end
---   fea = concat(t_feat)
---   -- According to fntguide, these should use the autoinst suffixes,
---   -- but this makes things really awkward because then (mapping to 
---   -- nfssext) we have
---   --    LF      \plstyle
---   --    TLF     \tlstyle
---   --    OsF     \postyle
---   --    TOsF    \tostyle
---   -- But, as the font loader code points out, tnum and lnum are 
---   -- supposed to be default, onum and pnum should be variants.
---   -- So the above is very awkward to implement for opentype fonts.
---   -- Nor does it make much sense in terms of historical norms, since
---   -- LaTeX always uses tabular by default.
---   -- And I really want the no-feature form to get no suffixes here
---   -- as that seems much easier to understand, from a user perspective.
---   -- Moreover, I really want these either split or Berry.
---   -- Berry would be easier, but split does less violence to Frank's
---   -- decrees, so let's see how that works.
---   --      -prop   \pstyle   aka 2
---   --      -osf    \ostyle   aka j
---   -- autoinst doesn't give anything for subscript/superscript, but 
---   -- uses Sup for superiors and Numr, Dnom for fractions.
---   --      -subs   aka 0
---   --      -sups   aka 1
---   -- And we hereby decree, with no authority whatsoever that -prop
---   -- precede -osf, following Berry, if both apply.
---   if mode ~= 1 then
---     if t_fea.sups then cat_suffix = "-sups" 
---     elseif t_fea.subs then cat_suffix = "-subs"
---     else
---       -- prop before osf b/c 2j
---       if t_fea.pnum then cat_suffix = "-prop" end
---       if t_fea.onum then 
---         cat_suffix = cat_suffix and format("%s-osf", cat_suffix) or "-osf"
---       end
---     end
---     for _,i in ipairs(fea_lookup.figures) do t_fea[i] = nil end
---   end
---   if mode == 0 then
---     if t_fea.tlig  == "false" then insert(suffix, "-notlig") end
---     if t_fea.liga  == "false" then insert(suffix, "-noliga") end
---     t_fea.tlig = nil
---     t_fea.liga = nil
---   end
---   for key,val in sortedpairs(t_fea) do
---     if val == "true" or val == "false" then
---       insert(suffix, format("-%s%s", val == "true" and "" or "no", key))
---     else
---       insert(suffix, format("-%s:%s", key, val or ""))
---     end
---   end
---   if #suffix > 0 then 
---     suffix = concat(suffix)
---     cat_suffix = cat_suffix and format("%s%s", cat_suffix, suffix) or suffix
---   end
---   return fea, cat_suffix
--- end
--- -- }}}
---- }}}
+-- }}}
 
 -------------------------------------------------------------------------------
 -- Manage font definition files, cache, callbacks etc.
@@ -1521,7 +1404,6 @@ local function write_declare_shape(fam, pre, line, post, fea, size_spec)
   append(out, embrace(line[2]))
 
   if line[3] then
-
 
     if kind == "string" then 
 
@@ -1899,16 +1781,6 @@ local function add_callback_babel()
     "lfc auto-switch font on locale change"
   )
 
-  -- msg("Adding babel font callback.", "info")
-  -- luatexbase.add_to_callback(
-  --   "luaotfload.patch_font",
-  --   function(data, spec, id)
-  --     msg("Processing babel font callback ...", "info")
-  --     lfc_locales.font_name2id[spec] = id
-  --   end,
-  --   "lfc babel font callback"
-  -- )
-
   lfc_callback_babel_active = true
 end
 -- }}}
@@ -2178,43 +2050,9 @@ end
 ---@description   functions.
 local function font_config_aux(fam, config, typeset_mode)
 
-  -- local fea = font_config_aux_sel(fam, config, "fea", nil)
-
   local maths = (font_config_aux_sel(fam, config, "default", nil)
     and typeset_mode == 0) and font_config_aux_sel(fam, config, "maths", nil)
     or nil
-  -- local fea_base =
-  --   maths and font_config_aux_sel(fam, config, "fea_base", nil) or nil
-
-  -- local suffix = font_config_aux_sel(fam, config, "suffix", nil) 
-  -- local suffix_base =
-  --   maths and font_config_aux_sel(fam, config, "suffix_base", "-base") or nil
-
-  -- if fea then 
-  --   if maths then
-  --     fea_base, suffix_base = parse_fea(fea, 2)
-  --   end
-  --   fea, suffix = parse_fea(fea, typeset_mode) 
-  -- else 
-  --   if maths then
-  --     fea_base = str_fea_base_default
-  --     suffix_base = "-base"
-  --   end
-  --   fea = typeset_mode == 0 and str_fea_default or str_fea_math_default
-  -- end
-  -- msg_assert(fea ~= nil, "fea should never be nil!")
-
-  -- local cfg_scoped = font_config_aux_sel(fam, config, "cfg_scoped", nil)
-  -- if cfg_scoped then
-  --   for this,cfg_scope in ipairs(cfg_scoped) do
-  --     if not cfg_scope.fea then
-  --       -- cfg_scope.fea, _ = parse_fea(cfg_scope.fea, typeset_mode)
-  --     -- else
-  --       -- Discard do-nothing entries.
-  --       cfg_scoped[this] = nil
-  --     end
-  --   end
-  -- end
 
   return {
     cfg_scoped = font_config_aux_sel(fam, config, "cfg_scoped", nil),
@@ -2260,7 +2098,7 @@ local function font_config(targ, config, immediate)
 
   local fam_meta = metadata.fam_meta
   msg_assert(fam_meta ~= nil, {"No reults for ", targ})
-  local meta_suffix --, meta_suffix_base, fam_meta_base
+  local meta_suffix
 
   if not metadata.cached then 
 
@@ -2475,7 +2313,6 @@ local function font_config(targ, config, immediate)
           }
         end
 
-
         local fake_fd_cfg, math_alpha = 
           font_config_aux(fam, config, typeset_mode)
 
@@ -2505,19 +2342,13 @@ local function font_config(targ, config, immediate)
           local fake_fd_base_cfg = fastcopy(fake_fd_cfg)
           fake_fd_base_cfg.fea = fake_fd_base_cfg.fea_base
           fake_fd_base_cfg.suffix = fake_fd_base_cfg.suffix_base
-          -- TODO Should this use specified features?
-          -- fake_fd_base_cfg.fea = str_fea_base_default
-          -- fake_fd_base_cfg.suffix = "-base"
           add_fake_fd(fam, fake_fd, fake_fd_base_cfg)
-          -- fam_meta_base = format("%s%s", fam_meta, fake_fd_base_cfg.suffix_base)
         end
-
 
         -- Need a different way to handle this.
         -- It shouldn't be disconnected this way.
         if fake_fd_cfg.suffix and fam_meta == fam then 
           meta_suffix = fake_fd_cfg.suffix
-          -- meta_suffix_base = fake_fd_cfg.suffix_base or nil
         end
       end
 
@@ -2553,11 +2384,7 @@ local function font_config(targ, config, immediate)
             local fake_fd_base_cfg = fastcopy(fake_fd_cfg)
             fake_fd_base_cfg.fea = fake_fd_base_cfg.fea_base
             fake_fd_base_cfg.suffix = fake_fd_base_cfg.suffix_base
-            -- TODO Should this use specified features?
-            -- fake_fd_base_cfg.fea = str_fea_base_default
-            -- fake_fd_base_cfg.suffix = "-base"
             use_cached_fd(fam, fake_fd_base_cfg, false)
-            -- fam_meta_base = format("%s%s", fam_meta, fake_fd_base_cfg.suffix_base)
           end
 
         else
@@ -2573,7 +2400,6 @@ local function font_config(targ, config, immediate)
         -- It shouldn't be disconnected this way.
         if fake_fd_cfg.suffix and fam_meta == fam then
           meta_suffix = fake_fd_cfg.suffix
-          -- meta_suffix_base = fake_fd_cfg.suffix_base
         end
       end
 
@@ -3018,8 +2844,6 @@ do
           else
             insert(suffix_t, format("%s:%s", key, val))
           end
-        -- elseif type(val) == "boolean" then
-        --   insert(suffix_t, format("%s%s", val and "" or "no", key))
         end
       end
     end
@@ -3037,23 +2861,6 @@ do
           val[i] = format("+nalt=%02d", tonumber(v) or 0)
         end
         return concat(val, ";")
-        -- return format("+nalt=%d", tonumber(val) or 0)
-        -- if type(val) == "string" then val = {val} end
-        -- for i,v in ipairs(val) do
-        --   val[i] = format("%02d", tonumber(val))
-        -- end
-        -- return {["+nalt"] = val}
-        -- return {["+nalt"] = format("%02d", tonumber(val))}
-        -- return helper("nalt", val)
-      --   local ret = {nalt = {}}
-      --   if type(val) == "string" then
-      --     ret.nalt[val] = "+"
-      --   else 
-      --     for _,v in ipairs(val) do 
-      --       ret.nalt[val] = "+"
-      --     end
-      --   end
-      --   return ret
       end,
       ["charactervariant"]  = function(val) 
         if type(val) == "string" then val = {val} end
@@ -3062,26 +2869,6 @@ do
           val[i] = format("+cv%02d=%d", tonumber(t[1]) or 0, tonumber(t[2]) or 0)
         end
         return concat(val, ";")
-        -- return format("+cv%02d=%d", tonumber(t[1]) or 0, tonumber(t[2]) or 0)
-        -- local ret
-        -- for i,v in ipairs(val) do
-        --   local t = lpeg_match(Ct(splitat(p_colon,true)), v)
-        --   ret[format("+cv%02d", tonumber(t[1]) or 0)] = tonumber(t[2]) or 0
-        --   -- val[i] = format("+cv%02d=%d", tonumber(t[1]) or 0, tonumber(t[2]) or 0)
-        -- end
-        -- return ret
-        -- return helper(format("cv%02d", tonumber(t[1]) or 0), t[2])
-        -- local ret = {}
-        -- if type(val) == "string" then val = {val} end
-        -- for _,v in ipairs(val) do
-        --   -- for i,j in ipairs(t) do t[i] = tonumber(j) end
-        --   local f = format("cv%02d", tonumber(t[1]) or 0)
-        --   ret[f] = {}
-        --   ret[f][t[2] or "0"] = "+"
-        --   -- val[n] = format("+cv%02d=%d", t[1] or 0, t[2] or 0)
-        -- end
-        -- -- return concat(val, ";")
-        -- return ret
       end,
       ["stylistic"]         = function(val) 
         if type(val) ~= "table" then val = {val} end
@@ -3089,14 +2876,6 @@ do
           val[i] = format("+salt=%02d", tonumber(v) or 0)
         end
         return concat(val, ";")
-        -- return format("+salt=%d", tonumber(val) or 0)
-        -- return helper("salt", val)
-        -- return {["+salt"] = format("%02d", tonumber(val))}
-        -- if type(val) == "string" then val = {val} end
-        -- if type(val) == "string" then return format("+salt=%02d", tonumber(val)) end
-        -- for i,v in ipairs(val) do val[i] = format("+salt=%02d", tonumber(v)) end
-        -- return val
-        -- return concat(val, ";")
       end,
       ["sset"]              = function(val) 
         if type(val) ~= "table" then val = {val} end
@@ -3104,24 +2883,6 @@ do
           val[i] = format("+ss%02d", tonumber(v) or 0)
         end
         return concat(val, ";")
-        -- return format("+ss%02d", tonumber(val) or 0)
-        -- if type(val) == "string" then val = {val} end
-        -- for i,v in ipairs(val) do val[i] = format("+ss%02d", tonumber(val)) end
-        -- return val
-        -- "true" is just to keep append_fea() happy.
-        -- return {[format("ss%02d", tonumber(val))] = "true"}
-        -- local ret = {}
-        -- if type(val) == "string" then
-        --   ret[format("ss%02d", tonumber(val))] = "+"
-        --   -- return format("+ss%02d", tonumber(val))
-        -- else 
-        --   for i,v in ipairs(val) do 
-        --   -- val[i] = format("+ss%02d", tonumber(v))
-        --   ret[format("ss%02d", tonumber(val))] = "+"
-        --   end
-        -- end
-        -- return ret
-        -- return concat(val, ";")
       end,
       ["contextual"]        = "calt",
       ["contextualswash"]   = "cswh",
@@ -3210,11 +2971,6 @@ do
   ---@description Turns a features kv list into a fea spec string,
   local function parse_features(t_fea,mode,fea_type)
     if not t_fea then return nil end
-    -- -- Shouldn't this be ~= ???
-    -- if mode and (not fea_type) and type(mode) == "number" then
-    --   fea_type = mode
-    --   mode = nil
-    -- end
     local features_lookup = mode == 1 and features_math_lookup or
       features_text_lookup
     -- Paid â cheisio leihau nifer o dablau yma!!!
@@ -3241,32 +2997,6 @@ do
           end
         elseif code then
           insert(t_feat, code(val))
-          -- local t = code(val)
-          -- for k,v in sortedpairs(t) do
-          --   if t_feat[k] then
-          --     if type(v) == "string" then
-          --       if v == "true" or v == "false" then
-          --         t_feat[k] = v
-          --       elseif t_feat[k] and type(t_feat[k]) == "string" then
-          --         t_feat[k] = {t_feat[k], v}
-          --       elseif t_feat[k] and type(t_feat[k]) == "table" then
-          --         insert(t_feat[k],v)
-          --       else t_feat[k] = v
-          --       end
-          --     else
-          --       msg_assert(type(v) == "table" and type(t_feat[k]) == "table",
-          --         {"Something went wrong when parsing the features list.\n\z
-          --           I expected 2 tables, but found a ", type(v), " and a ",
-          --           type(t_feat[k]), "!"}, "bug")
-          --       for a,b in sortedpairs(v) do
-          --         t_feat[k][a] = b
-          --       end
-          --     end
-          --   else
-          --     t_feat[k] = v
-          --   end
-          -- end
-          -- insert(t_feat, tag)
         else
           t_fea[key] = nil
           msg(concat({"Unknown key \'", key, "\' in ", fea_type or "features",
@@ -3274,8 +3004,6 @@ do
         end
       end
     end
-    -- lfc_log_inspect(t_feat)
-    -- return flattened(t_feat)
     return concat(t_feat, ";")
   end
   -- }}}
@@ -3298,7 +3026,6 @@ do
         local mode = key == "fea_base" and 2 or ((curr.default and
           curr.default == "math") and 1 or 0)
         append_fea(lower(tostring(value)), mode)
-        -- curr.fea = format("%s%s;", curr.fea or "", lower(tostring(value)))
       end
       msg_debug("Scanned (std/late) family configuration: ", "doc", curr)
     end)
@@ -3324,11 +3051,6 @@ do
         cfg = curr.cfg_scoped[scope_hash]
       end
 
-      -- if not cfg.fea then
-      --   cfg.fea = format("%s;", lower(tostring(value)))
-      -- else
-      --   cfg.fea = format("%s%s;", cfg.fea, lower(tostring(value)))
-      -- end
       append_fea(lower(tostring(value)), 0, cfg)
 
       msg_debug("Scanned scoped (std/late) font configuration: ", "doc",
@@ -3349,10 +3071,6 @@ do
 
       local cfg = curr
       if scope_hash == "*:*" or mode ~= 0 then
-        -- curr.fea_base = curr.fea_base or (mode == 0 and str_fea_base_default or
-        --   nil)
-        -- curr.fea = curr.fea or (mode == 0 and str_fea_default or
-        --   str_fea_math_default)
         cfg = curr
       else
         curr.cfg_scoped = curr.cfg_scoped or {}
@@ -3384,10 +3102,7 @@ do
       end
       local feas = parse_features(t, mode, fea_type)
       if feas and feas ~= "" then
-        -- append_fea(lower(tostring(value)))
         append_fea(feas, mode, cfg)
-        -- cfg.fea = format("%s%s;", cfg.fea or "", feas)
-        -- cfg.fea_base = cfg.fea_base and format("%s%s;", cfg.fea_base, feas) or nil
       end
       msg_debug(concat({"Scanned kv features family configuration", scope_hash and " "
       or "", scope_hash or "", ": "}), "doc", nfss_doc_families[curr], key)
@@ -3418,13 +3133,6 @@ do
       -- If fontset is a copy, configuration may or may not have been done for some
       --    families, so check this explicitly.
       if t_name ~= "curr" and not cfg.nfss_fam then
-        -- if cfg.features then -- is this ever true?
-        --   if cfg.fea then
-        --     cfg.fea = format("%s%s;", cfg.fea, concat(cfg.features, ";"))
-        --   else
-        --     cfg.fea = format("%s;", concat(cfg.features, ";"))
-        --   end
-        -- end
         config.scale = cfg.scale or nil
         config.force = cfg.force or nil
         config.cfg_scoped = cfg.cfg_scoped or nil
@@ -3456,25 +3164,12 @@ do
         cfg.fea = concat_fea(cfg.fea_list)
         cfg.suffix = concat_suffix(cfg.suffixes, cfg.typeset_mode == 0 and
           list_fea_default or list_fea_math_default)
-        -- if cfg.fea then
-        --   cfg.fea, cfg.suffix = parse_fea(cfg.fea, typeset_mode)
-        -- else
-        --   cfg.fea = config.typeset_mode == 0 and str_fea_default or
-        --     str_fea_math_default
-        --   cfg.suffix = ""
-        -- end
         if cfg.maths then
           msg_assert(cfg.fea_base_list and cfg.suffixes_base,
             {"Math alphabets requested but not configured for ", 
             t_name, "!"}, "bug")
           cfg.fea_base = concat_fea(cfg.fea_base_list)
           cfg.suffix_base = concat_suffix(cfg.suffixes_base, {})
-          -- if cfg.fea_base then
-          --   cfg.fea_base, cfg.suffix_base = parse_fea(cfg.fea_base, 2)
-          -- else
-          --   cfg.fea_base = str_fea_base_default
-          --   cfg.suffix_base = "-base"
-          -- end
         end
         if cfg.cfg_scoped then
           local cfg_scoped = cfg.cfg_scoped
@@ -3815,7 +3510,6 @@ luafunction_to_cs("__lfc_babel_auto:nn",
     font_sets.__curr = fontset
     local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
     lfc_locales = lfc_locales or {
-      -- ["curr"] = -1,
       nfss_attr_hash2id = {},   -- hash -> id
       nfss_attr_id2hash = {},   -- id   -> hash
       attr_nfss         = luatexbase.new_attribute("nfss_hash_id"),
