@@ -1,4 +1,4 @@
--- $Id: build.lua 12269 2026-12-14 08:22:10Z cfrees $
+-- $Id: build.lua 12273 2026-12-14 23:01:39Z cfrees $
 --------------------------------------------------------------------------------
 -- This package combines files released under distinct licences. 
 --
@@ -40,7 +40,7 @@ table.insert(versionpatterns, "v%d+[%d%.]* %d+")
 -- demofiles = {"example-*.tex"}
 typesetfiles = {"*-doc.tex", "*-code.tex"}
 typesetexe = "lualatex"
-typesetopts = "-interaction=nonstopmode -cnf-line='TEXMFHOME=.' -cnf-line='TEXMFLOCAL=.' -cnf-line='TEXMFARCH=.'"
+typesetopts = "-interaction=nonstopmode -cnf-line='TEXMFHOME=.' -cnf-line='TEXMFLOCAL=../local' -cnf-line='TEXMFARCH=.'"
 date = "2026-2026"
 tagfiles = {"README.md", "*.dtx", "build.lua", "config-once.lua", "lua-font-config.lua", "*.ins", manifestfile}
 if fileexists(maindir .. "tag.lua") then

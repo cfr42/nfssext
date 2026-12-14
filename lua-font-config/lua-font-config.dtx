@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12269 2026-12-14 08:22:10Z cfrees $}[v0.4 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12273 2026-12-14 23:01:39Z cfrees $}[v0.4 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -249,6 +249,7 @@
   rangestartstring={\\documentclass},
   rangestopstring={\\end\{document\}},
   frame=single,rulecolor=darkgray,linenos=true,
+  vspace=\dimeval{\baselineskip + 8.0pt} plus 2.0pt minus 4.0pt,
 }
 % minted docs p29
 \renewcommand{\theFancyVerbLine}{%
@@ -701,8 +702,6 @@
 % These keys are accepted in all key-value specifications, but except where support does not make sense for the top-level \texttt{math} key used to configure Unicode maths.
 % These exceptions are noted in the descriptions.
 %
-%^^A \subsubsection{Text-mode keys}\label{subsubsec:keys-text}
-%^^A These keys are accepted in all key-value specifications except for the top-level \texttt{math} key used to configure Unicode maths.
 % These keys are used to configure font ‘features’ of various sorts.
 % These include opentype features provided by the fonts, but also some additions provided by the font-loader or in other ways.
 %
@@ -1299,7 +1298,7 @@
 % They apply to the configuration of text families only and require familiarity with both \textsc{nfss}, \pkg{luaotfload} and opentype feature tags.
 %
 % These keys are faster and more powerful than the keys described earlier.
-% They may be used in the same places as \texttt{features} (\cref{subsubsec:keys-text}).
+% They may be used in the same places as \texttt{features} (\cref{subsubsec:keys-fea}).
 % However, they may also be used to add font features unsupported by that interface, including custom features created on-the-fly in Lua (e.g.~\cref{fig:ee-stix2math}).
 %
 % \textbf{If you are not sure which to use or lack familiarity with \textsc{nfss}, \pkg{luaotfload} or opentype feature tags, use \texttt{features}.}
@@ -1380,7 +1379,7 @@
 % If more variety is really needed, create additional font families and switch between them rather than abusing \texttt{scoped}.
 %
 % Note that this key cannot be used to add ‘fake’ fonts: you cannot add a fake bold or oblique this way.
-% Use \texttt{fakebold}, \texttt{fakeoblique} etc.\ (\cref{subsubsec:keys-text}) for this, if necessary.
+% Use \texttt{fakebold}, \texttt{fakeoblique} etc.\ (\cref{subsubsec:keys-fea}) for this, if necessary.
 %
 %^^A >>>
 %^^A >>>
@@ -1481,7 +1480,7 @@
 % \lfcee[1,2]{talk}
 %
 % Note that \cref{fig:ee-features,fig:ee-fea} give exactly the same output; the only difference is that one uses \texttt{features} and the other \texttt{fea} to configure features for the configured families.
-% See \cref{subsubsec:keys-text}.
+% See \cref{subsubsec:keys-fea,subsec:adv}.
 % 
 % \lfcdocfile [label=example-features -- \cref{fig:ee-features}] {example-features}
 % \lfcee{features}
@@ -1567,7 +1566,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12269 2026-12-14 08:22:10Z cfrees $}[v0.4 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12273 2026-12-14 23:01:39Z cfrees $}[v0.4 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2757,7 +2756,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12269 2026-12-14 08:22:10Z cfrees $
+%% $Id: lua-font-config.dtx 12273 2026-12-14 23:01:39Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2817,7 +2816,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %^^A ee-featoures <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12269 2026-12-14 08:22:10Z cfrees $
+%% $Id: lua-font-config.dtx 12273 2026-12-14 23:01:39Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -3275,7 +3274,7 @@ $\mathrm{0123456789}$
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12269 2026-12-14 08:22:10Z cfrees $}[v0.4 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12273 2026-12-14 23:01:39Z cfrees $}[v0.4 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -3289,7 +3288,7 @@ $\mathrm{0123456789}$
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12269 2026-12-14 08:22:10Z cfrees $}[v0.4 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12273 2026-12-14 23:01:39Z cfrees $}[v0.4 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
