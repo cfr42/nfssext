@@ -1,19 +1,19 @@
--- $Id: lua-font-config.lua 12266 2026-12-14 07:28:41Z cfrees $
+-- $Id: lua-font-config.lua 12269 2026-12-14 08:22:10Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12266 2026-12-14 07:28:41Z cfrees $", 
+    "$Id: lua-font-config.lua 12269 2026-12-14 08:22:10Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
     date      = date,
     revision  = rev,
-    version   = "v0.3.1",
+    version   = "v0.4",
   })
 end
 
-local lfc_cache_version = "v0.3.1"
+local lfc_cache_version = "v0.4"
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 
