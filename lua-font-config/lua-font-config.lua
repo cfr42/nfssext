@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12269 2026-12-14 08:22:10Z cfrees $
+-- $Id: lua-font-config.lua 12271 2026-12-14 18:16:42Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12269 2026-12-14 08:22:10Z cfrees $", 
+    "$Id: lua-font-config.lua 12271 2026-12-14 18:16:42Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -1259,99 +1259,6 @@ local function prepare_fake_fd(fam, fam_data, typeset_mode, force)
 end
 -- }}}
 
----@table fea_text, fea_math, fea_base {{{
--- TODO Are these used anywhere?
-local fea_text = {
-  fea_ignore = {
-    calt          = "true",
-    kern          = "true",
-    language      = "dflt",
-    liga          = "true",
-    lnum          = "true",
-    mode          = "node",
-    rlig          = "true",
-    script        = "dflt",
-    tlig          = "true",
-    tnum          = "true",
-  },
-  fea_known = {
-    c2pc          = true, 
-    c2sc          = true, 
-    calt          = true, 
-    case          = true, 
-    clig          = true, 
-    cpsp          = true, 
-    cswh          = true, 
-    dlig          = true, 
-    falt          = true, 
-    fina          = true, 
-    frac          = true,
-    hist          = true, 
-    hlig          = true, 
-    jalt          = true, 
-    kern          = true, 
-    liga          = true, 
-    lnum          = true,
-    onum          = true,
-    pcap          = true,
-    pnum          = true,
-    rand          = true,
-    rlig          = true, 
-    sinf          = true,
-    subs          = true,
-    sups          = true,
-    swsh          = true,
-    titl          = true,
-    tlig          = true,
-    tnum          = true,
-    unic          = true,
-    zero          = true,
-  },
-  fea_lookup = {
-    figures       = {
-      "lnum",
-      "onum",
-      "pnum",
-      "subs",
-      "sups",
-      "tnum",
-    },
-    -- script    = {default = "dflt", latin = "ltn"},
-    -- language    = {
-    -- },
-    mode       = {
-      harfbuzz      = "harf",
-      node          = nil,
-    },
-    -- script      = {
-    -- },
-  },
-}
-local fea_math = {
-  fea_ignore = {
-    figures       = "*",
-    language      = "*",
-    mode          = "*",
-    script        = "*",
-  },
-  fea_known  = {},
-  fea_lookup = {},
-}
-local fea_base = {
-  fea_ignore = {
-    language      = "dflt",
-    mode          = "base",
-    script        = "dflt",
-  },
-  fea_known   = fea_text.fea_known,
-  fea_lookup  = {
-    figures = fea_text.fea_lookup.figures,
-    mode    = {
-      harfbuzz  = "harf",
-    },
-  },
-}
--- }}}
 -- }}}
 
 -------------------------------------------------------------------------------
