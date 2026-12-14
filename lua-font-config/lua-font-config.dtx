@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12261 2026-12-13 22:19:40Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -710,7 +710,7 @@
 % One provides a general way to configure font features; two provide methods of last resort for faking bold and oblique fonts, when these are not available.
 %
 % \DescribeKey{features}\mval{key-value list}\support{FMT}\par
-% Optional list of font features \textbf{for text fonts only}. 
+% Optional list of font features.
 %
 % {\bfseries Note that this interface is \emph{highly} experimental: it may, and very likely will, change\footnote{%
 %     It is almost certain that it excludes things people need; it may also include things they don't.
@@ -719,19 +719,41 @@
 %   }.%
 % }
 %
-% The default is equivalent to \texttt{%
+% The default for \texttt{text} families is equivalent to \texttt{%
 %   features=\{%
-%     script=dflt,
-%     mode=node,
 %     language=dflt,
-%     ligatures=tex%
+%     ligatures=tex,
+%     mode=node,
+%     script=dflt%
 %   \}%
 % }.
 % Unless provided in separate fonts, small-caps are enabled, if available, for upright, italic and oblique small-caps.
 % 
+% The default for \texttt{math} families is equivalent to \texttt{%
+%   features=\{%
+%     language=dflt,
+%     mode=base,
+%     script=math%
+% }.
+% 
 % Features apply to \emph{all} fonts in the family specified by \texttt{name}, so you should not specify features you do not wish applied to all of them.
 % 
-% Currently, nine keys are supported for \texttt{text} families.
+% \DescribeKey{math-features}\mval{key-value list}\support{T}\par
+% Optional list of font features when fonts from a default text family (\texttt{rm}, \texttt{sf} or \texttt{tt}) are used as alphabets in \texttt{math} mode i.e.~as \cs{mathrm}, \cs{mathsf} etc.
+%
+% \emph{Note that this option does not create maths symbol fonts.
+%   That requires the \texttt{math} top-level key.}
+% 
+% The default for \texttt{text} families is equivalent to \texttt{%
+%   features=\{%
+%     mode=base,
+%   \}%
+% }.
+% 
+% Setting this option also enables the creation of the relevant maths alphabet.
+% (This is anyway default, so this only makes a difference if this was previously disabled for some reason.)
+% 
+% Currently, nine keys are supported for \texttt{text} families, with those that make sense supported for \texttt{math} as noted.
 % Where multiple values are listed, any combination of values is permitted in any order, but \textbf{inconsistent values should be avoided}.
 %
 % A \meta{key list} requires a comma-separated list of keys \emph{without values}:
@@ -934,7 +956,7 @@
 %
 %
 % \DescribeKey{fakebold}\val{factor}\support{FMT}\par
-% \DescribeKey{fakeoblique}\val{factor}\support{FT}par
+% \DescribeKey{fakeoblique}\val{factor}\support{FT}\par
 % Add fake bold and/or oblique to families which lack them.
 %
 % \meta{factor} is optional in both cases. 
@@ -964,14 +986,14 @@
 %   \emph{It is strongly recommended to give the desired value of this option explicitly for non-default font sets, regardless of whether that value happens to coincide with the current default, which may change without notice.}%
 % }.
 %
-% \DescribeKey{nomath}\support{T}
-% \DescribeKey{nomaths}\par
-% Equivalent to \texttt{math = false}.
+% \DescribeKey{nomath}
+% Equivalent to \texttt{math = false}.\support{T}
+% \DescribeKey{nomaths}
 % \par\mbox{ }\par
 %
 % \DescribeKey{bold}\mval{key-value list}\support{MT}\par
 % \DescribeKey{normal}\mval{key-value list}\support{MT}\par
-% Respectively set the default used for bold (\cs{bfseries}/\cs{boldmath}) and regular/normal (\cs{mdseries}/\cs{normalmath}).
+% Respectively set the default used for bold (\cs{bfseries} or \cs{boldmath}) and regular/normal (\cs{mdseries} or \cs{normalmath}).
 %
 % Each \meta{key-value list} may take one or both of the following keys:
 %
@@ -1281,14 +1303,18 @@
 % This means you can use the more-user friendly interface for most things and still add any unsupported specialist setup, if necessary. 
 %
 % \DescribeKey{fea}\mval{opentype feature spec.}\support{FMT}\par
-% Optional list of font features \textbf{for text fonts only}. 
+% Optional list of font features. 
 % 
-% Note that the specification is passed to the font loader with minimal processing, so you must use ‘raw’ feature specifications.
-% \emph{If you do not know what these are, use the \texttt{features} key rather than this one; if you need an unsupported feature, file an issue on the bug tracker (link below).}
-%
 % The default is equivalent to \texttt{fea=\{mode=node;scrpt=dflt;language=dflt;+tlig\}}.
 % Unless provided in separate fonts, \texttt{+smcp} is added, if available, for upright, italic and oblique small-caps.
 % 
+% \DescribeKey{math-fea}\mval{opentype feature spec.}\support{T}\par
+% Optional list of font features for maths alphabets e.g.~\cs{mathrm}, \cs{mathsf} etc.
+% The default is equivalent to \texttt{math-fea=\{mode=base;\}}.
+% 
+% Note that these specifications are passed to the font loader with minimal processing, so you must use ‘raw’ feature specifications.
+% \emph{If you do not know what these are, use the \texttt{features} and \texttt{math-features} keys rather than these; if you need an unsupported feature, file an issue on the bug tracker (link below).}
+%
 % Features apply to \emph{all} fonts configured as a result of the lookup, so you should not specify features you do not wish applied to all fonts to which the specification applies.
 %
 % For example,
@@ -1490,6 +1516,7 @@
 % \changes{v0.0}{2026-12-06}{Fix a typo which caused misalignments in \texttt{math} mode (reported by Apoorv Potnis).}
 % \changes{v0.0}{2026-12-08}{Fix \texttt{nomath} (\issue{31}).}
 % \changes{v0.0}{2026-12-10}{Support additional configuration of Unicode \textsc{math} families. Specifically support selection of weight/width for \texttt{normal} and \texttt{bold}, creation of ‘fake’ bold (or the kind \pkg{lua-unicode-math} enables by default when no true bold is available) and features. Key-value configuration using \texttt{features} is provided where this makes sense.}
+% \changes{v0.0}{2026-12-13}{Support separate configuration for default text families used as maths alphabets: see \texttt{math-features} (and for advanced usage, its counterpart \texttt{math-fea}).}
 %
 % \MaybeStop{%
 %   \def\glossaryname{Change History}%
@@ -1515,7 +1542,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12261 2026-12-13 22:19:40Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -2702,7 +2729,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12261 2026-12-13 22:19:40Z cfrees $
+%% $Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2762,7 +2789,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12261 2026-12-13 22:19:40Z cfrees $
+%% $Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -3109,7 +3136,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12261 2026-12-13 22:19:40Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -3123,7 +3150,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12261 2026-12-13 22:19:40Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
