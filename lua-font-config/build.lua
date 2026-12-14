@@ -1,4 +1,4 @@
--- $Id: build.lua 12235 2026-11-27 09:03:40Z cfrees $
+-- $Id: build.lua 12268 2026-12-14 08:19:26Z cfrees $
 --------------------------------------------------------------------------------
 -- This package combines files released under distinct licences. 
 --
@@ -148,11 +148,11 @@ uploadconfig = {
     ‘Font sets’ support use of multiple font configurations (text and math modes) and delayed setup of non-default sets minimises overhead.\z
     The core code consists of two Lua modules: one taken as-is from ConTeXt (MKIV) and one providing the LaTeX interface and data processing.\n\n\z
     The package is experimental and, while already usable in many cases, currently(?) provides only a small part of fontspec's functionality.\z
-    Implemented features include configuration of the main document font families (roman, sans, typewriter), use of these families in maths mode, creation of additional families (text mode), support for Unicode maths (via lua-unicode-math) and ‘font sets’.\z
-    Missing features include support for automated multi-lingual typesetting, an interface for variable fonts, spot colours etc. and a more extensive and intuitive user interface.",
+    Implemented features include configuration of the main document font families (roman, sans, typewriter), use of these families in maths mode, creation of additional families (text mode), support for Unicode maths (via lua-unicode-math), ‘font sets’ and automated font-switching for **simple** multilingual typesetting with Babel.\z
+    Missing features include support for automated multilingual typesetting in more complex cases (e.g. changes of text direction), an interface for variable fonts, spot colours etc. and a more extensive and intuitive user interface.",
   -- development {}
   -- home {}
-	-- note          = "Please not updated description (v0.3).",
+	note          = "Please not updated description (v0.4).",
 	repository    = {"https://codeberg.org/cfr/nfssext", "https://github.com/cfr42/nfssext"},
   -- support {}
 	topic         = {"font-mgmt", "font-sel", "font-use", "luatex", "tagged-pdf"},
