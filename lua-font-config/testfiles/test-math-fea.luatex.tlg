@@ -1,0 +1,33 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: alegreya as \mathrm +lnum
+============================================================
+LaTeX Font Info:    Trying to load font information for TU+alegreya-base-lf on input line ....
+(../.tex Fileignored)
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line ....
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/huerta/alegreya/Alegreya-Regular.otf]:+lnum;mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmi10
+[lfc]: math font 2: select font cmsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font nullfont
+> \box...=
+\hbox(6.31+0.12)x44.67, direction TLT
+.\mathon
+.\hbox(6.31+0.12)x44.67, direction TLT
+..\TU/alegreya-base-lf/m/n/10 0
+..\TU/alegreya-base-lf/m/n/10 1
+..\TU/alegreya-base-lf/m/n/10 2
+..\TU/alegreya-base-lf/m/n/10 3
+..\TU/alegreya-base-lf/m/n/10 4
+..\TU/alegreya-base-lf/m/n/10 5
+..\TU/alegreya-base-lf/m/n/10 6
+..\TU/alegreya-base-lf/m/n/10 7
+..\TU/alegreya-base-lf/m/n/10 8
+..\TU/alegreya-base-lf/m/n/10 9
+.\mathoff
+! OK.
+l. ...\showbox0
