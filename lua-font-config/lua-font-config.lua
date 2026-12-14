@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12264 2026-12-14 02:54:30Z cfrees $
+-- $Id: lua-font-config.lua 12266 2026-12-14 07:28:41Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12264 2026-12-14 02:54:30Z cfrees $", 
+    "$Id: lua-font-config.lua 12266 2026-12-14 07:28:41Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -1825,7 +1825,6 @@ local function write_fake_fd(fam, fake_fd, fake_fd_cfg)
     " loadsettings ", loadsettings or "[none]",
     cfg_scoped and " with special configs." or "."}, "log")
 
-
   -- Note this **DEPENDS** on b preceding o when sorted ....
   local fake_lookup = {
     ["fakebold"]    = {"b","*", function(curr, val) 
@@ -1835,6 +1834,8 @@ local function write_fake_fd(fam, fake_fd, fake_fd_cfg)
   }
   if cfg_scoped and cfg_scoped.fake then
     local t = {}
+    -- Don't overwrite the to-be-chached fake fd else fakes only work on first compilation!
+    fake_fd = fastcopy(fake_fd)
     for no,line in ipairs(fake_fd) do
       if line ~= "" then
         t[line[1]] = t[line[1]] or {}
