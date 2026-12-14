@@ -28,13 +28,13 @@
 %
 % \iffalse
 %<*driver>
-%% ^^A <<<
+%^^A <<<
 \directlua{
   pdf.setmajorversion(2)
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12265 2026-12-14 05:35:59Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -329,16 +329,16 @@
 }
 \ExplSyntaxOff
 \makeatother
-%% ^^A document <<<
+%^^A document <<<
 \begin{document}
   \DocInput{\filename}
 \end{document}
-%% ^^A >>>
+%^^A >>>
 %</driver>
 % \fi
-%% ^^A >>>
+%^^A >>>
 %
-%% ^^A \maketitle etc. <<<
+%^^A \maketitle etc. <<<
 % \expandafter\title\expandafter{\csname lfc@base\endcsname}
 % \author{Clea F. Rees\thanks{%
 %     Many thanks to everyone who provided feedback on version 0.1.
@@ -362,7 +362,7 @@
 %   \textsc{svn}: \UseName{lfc@rev} \UseName{lfc@date}%
 % }}
 % \maketitle
-%% ^^A >>>
+%^^A >>>
 % \begin{abstract}% ^^A <<<
 %   An opentype font configuration package for Lua\LaTeXe{}.
 %   The aim is to provide an alternative to \pkg{fontspec} which is both faster and more powerful, by doing as much processing as possible in Lua.
@@ -377,7 +377,7 @@
 %
 %   \emph{This package is experimental.}
 % \end{abstract}
-%% ^^A >>>
+%^^A >>>
 % 
 % \section{Requirements}\label{sec:require}% ^^A <<<
 %
@@ -391,7 +391,7 @@
 % This feature requires \pkg{babel} and use of \texttt{onchar=ids} for applicable \texttt{locale}s.
 % This provides an alternative to \pkg{babel}'s \texttt{onchar=fonts}, which requires \pkg{fontspec}.
 % 
-%% ^^A >>>
+%^^A >>>
 %
 % \section{Introduction}\label{sec:intro}% ^^A <<<
 %
@@ -609,7 +609,7 @@
 % This can be used to enable debugging and/or modify the logging level.
 % It is primarily intended for use in debugging the package and unlikely to be of use in production.
 % However, it may be useful the use this key if reporting a bug which cannot be reproduced e.g.~which is platform specific or depends on system fonts.
-%% ^^A >>>
+%^^A >>>
 %
 % \subsection{Keys for specifying font families}\label{subsec:keys-cfg}% ^^A <<<
 %
@@ -701,8 +701,8 @@
 % These keys are accepted in all key-value specifications, but except where support does not make sense for the top-level \texttt{math} key used to configure Unicode maths.
 % These exceptions are noted in the descriptions.
 %
-%% ^^A \subsubsection{Text-mode keys}\label{subsubsec:keys-text}
-%% ^^A These keys are accepted in all key-value specifications except for the top-level \texttt{math} key used to configure Unicode maths.
+%^^A \subsubsection{Text-mode keys}\label{subsubsec:keys-text}
+%^^A These keys are accepted in all key-value specifications except for the top-level \texttt{math} key used to configure Unicode maths.
 % These keys are used to configure font ‘features’ of various sorts.
 % These include opentype features provided by the fonts, but also some additions provided by the font-loader or in other ways.
 %
@@ -737,6 +737,9 @@
 % }.
 % 
 % Features apply to \emph{all} fonts in the family specified by \texttt{name}, so you should not specify features you do not wish applied to all of them.
+%
+% Many of the examples in \cref{sec:eeiau} utilise \texttt{features} in a variety of contexts.
+% For instance, \cref{fig:ee-features} provides a complete, but straightforward, example illustrating the use of different \texttt{features} for each of the default text families. 
 % 
 % \DescribeKey{math-features}\mval{key-value list}\support{T}\par
 % Optional list of font features when fonts from a default text family (\texttt{rm}, \texttt{sf} or \texttt{tt}) are used as alphabets in \texttt{math} mode i.e.~as \cs{mathrm}, \cs{mathsf} etc.
@@ -752,6 +755,8 @@
 % 
 % Setting this option also enables the creation of the relevant maths alphabet.
 % (This is anyway default, so this only makes a difference if this was previously disabled for some reason.)
+%
+% See \cref{fig:ee-alegreya} for a complete, if minimal, example.
 % 
 % Currently, nine keys are supported for \texttt{text} families, with those that make sense supported for \texttt{math} as noted.
 % Where multiple values are listed, any combination of values is permitted in any order, but \textbf{inconsistent values should be avoided}.
@@ -1065,7 +1070,7 @@
 % \fi
 %
 % See \cref{fig:ee-add} for a complete example.
-%% ^^A >>>
+%^^A >>>
 %
 % \subsection{Font sets}\label{subsec:font-sets}% ^^A <<<
 %
@@ -1207,7 +1212,7 @@
 % }.
 %
 %
-%% ^^A >>>
+%^^A >>>
 %
 % \subsection{Babel Integration}\label{subsec:babel}% ^^A <<<
 %
@@ -1266,7 +1271,7 @@
 %   \item Adds code into the \pkg{luaotfload} callback \verb|pre_shaping_filter| to check whether one of th configured \texttt{locale}s has changed and, if so, to switch to the appropriate ‘shadow’ font.
 % \end{itemize}
 %
-%% ^^A The \fontsettarg{} may also be used directly \emph{via} \cs{usefontset}\marg{\meta{base-identifier}:\meta{locale}}, but this is not recommended in general as the automatised code will still run on top, which might have unlooked for side-effects.
+%^^A The \fontsettarg{} may also be used directly \emph{via} \cs{usefontset}\marg{\meta{base-identifier}:\meta{locale}}, but this is not recommended in general as the automatised code will still run on top, which might have unlooked for side-effects.
 %
 % Nothing is for free and the price of auto-switching is currently somewhat high: each and every \cs{selectfont} triggers $n$ additional uses of \cs{selectfont}, where $n$ is the number of \texttt{locale}s configured with \cs{autofontconfig}; each and every \texttt{node} in the document is examined to see if it matches any of these \texttt{locale}s; $n$ additional \fontsettarg*{} are pre-defined, even if they are never used in the document.
 % (The fonts are not loaded at this point, but the family configuration and font definitions ar done.)
@@ -1295,6 +1300,7 @@
 %
 % These keys are faster and more powerful than the keys described earlier.
 % They may be used in the same places as \texttt{features} (\cref{subsubsec:keys-text}).
+% However, they may also be used to add font features unsupported by that interface, including custom features created on-the-fly in Lua (e.g.~\cref{fig:ee-stix2math}).
 %
 % \textbf{If you are not sure which to use or lack familiarity with \textsc{nfss}, \pkg{luaotfload} or opentype feature tags, use \texttt{features}.}
 %
@@ -1376,8 +1382,8 @@
 % Note that this key cannot be used to add ‘fake’ fonts: you cannot add a fake bold or oblique this way.
 % Use \texttt{fakebold}, \texttt{fakeoblique} etc.\ (\cref{subsubsec:keys-text}) for this, if necessary.
 %
-%% ^^A >>>
-%% ^^A >>>
+%^^A >>>
+%^^A >>>
 %
 % \twreg
 %
@@ -1431,7 +1437,7 @@
 % See \cref{subsec:compat-fontspec}, but there is really no performance reason to use \pkg{lua-font-config} in this case, since \pkg{unicode-math} is extremely slow and this will easily dominate the time taken for font configuration.
 % In general, I see no reason to use \pkg{lua-font-config} together with \pkg{unicode-math}; if you need the latter, there is really no reason to use \pkg{lua-font-config} at all.
 %
-%% ^^A >>>
+%^^A >>>
 %
 % \section{Examples}\label{sec:eeiau}% ^^A <<<
 %
@@ -1441,6 +1447,8 @@
 % \Cref{fig:ee-talk} demonstrates how to use \pkg{lua-font-config} to speed up the compilation of presentations created with \cls{ltx-talk}.
 %
 % \Cref{fig:ee-features,fig:ee-fea,fig:ee-add} demonstrate slightly more complex setups.
+%
+% \Cref{fig:ee-alegreya} shows how to use \texttt{math-features} in combination with \texttt{features} to ensure consistent use of lining figures when a font defaults to oldstyle.
 %
 % \Cref{fig:ee-fontsets} demonstrates how to configure alternative sets of fonts and how to switch sets in the document.
 % 
@@ -1486,6 +1494,13 @@
 % \lfcdocfile [label=example-add -- \cref{fig:ee-add}] {example-add}
 % \lfcee{add}
 %
+% Alegreya uses oldstyle, rather than lining figures by default.
+% While one doesn't usually want custom font features applied to the maths alphabets, here one does.
+% \Cref{fig:ee-alegreya} shows how to use \texttt{math-features} to specify settings when a text font is used as a maths alphabet.
+%
+% \lfcdocfile [label=example-alegreya -- \cref{fig:ee-alegreya}] {example-alegreya}
+% \lfcee{alegreya}
+%
 % \Cref{fig:ee-fontsets} demonstrates usage of \fontsettarg*\ to switch between multiple font configurations (\cref{subsec:font-sets}).
 %
 % \lfcdocfile [label=example-fontsets -- \cref{fig:ee-fontsets}] {example-fontsets}
@@ -1501,7 +1516,17 @@
 % \lfcdocfile [label=example-scoped -- \cref{fig:ee-scoped}] {example-scoped}
 % \lfcee{scoped}
 %
-%% ^^A >>>
+% \Cref{fig:ee-stix2math} demonstrates usage of the low-level \texttt{fea} key to patch a defective Unicode maths font, \textsc{stix} \textsc{t}wo \textsc{m}ath\footnote{%
+%   Although the font includes both ‘chancery’ and ‘roundhand’ script styles (normally accessed using \cs{mathscr} and \cs{mathcal}, only one of these is setup correctly.
+%   As a result, by default, only one variant is available when using \pkg{lua-unicode-math}.
+%   The patch provides a font feature which sets up the second variant so it may be accessed in the usual way.%
+% }.
+% It also illustrates the use of \texttt{fakebold} to add a ‘fake’ bold for \cs{boldmath}.
+%
+% \lfcdocfile [label=example-stix2math -- \cref{fig:ee-stix2math}] {example-stix2math}
+% \lfcee{stix2math}
+%
+%^^A >>>
 %
 %
 % \changes{v0.1}{2026-10-15}{First public release.}
@@ -1536,13 +1561,13 @@
 % In the source a function which begins \verb|\__@@_| is defined in the Lua module or is a variant of such a function; one which begins \verb|\_@@_| is defined in the package itself.
 % This distinction disappears in the generated package code.
 %
-%% ^^A sty <<<
+%^^A sty <<<
 %<*sty>
 %<@@=lfc>
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12265 2026-12-14 05:35:59Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -1961,7 +1986,7 @@
 % \end{keyname}%% ^^A >>>
 % \end{keyname}%% ^^A >>>
 % \begin{keyname}{math/name,math/force,math/scale}%% ^^A <<<
-% \begin{keyname}{math/bold,math/boldversion,math/fakebold,math/fea,math/features,math/normal,math/normalversion}
+% \begin{keyname}{math/bold,math/boldversion,math/fakebold,math/fea,math/features,math/normal,math/normalversion,math/scoped}
 % \changes{v0.0}{2026-12-10}{Keys added to support configuration of \textsc{math} families.}
 %   Configure keys for Unicode maths.
 %    \begin{macrocode}
@@ -1976,7 +2001,7 @@
     boldversion .code:n   = {
       \__@@_parse_series:nn {bold} {#1}
     },
-    fakebold    .code:n = { \keys_set:nn {lfc/fam} {fakebold = {#1}} },
+    fakebold    .code:n = { \keys_set:nn {lfc/fam} {fakebold = #1} },
     fea         .code:n = { \__@@_set_fam_cfg:nn {fea} {#1} },
     features    .code:n = { 
       \seq_clear:N \l_@@_features_seq
@@ -2006,6 +2031,7 @@
       \__@@_parse_series:nn {normal} {#1}
     },
     scale     .code:n = { \keys_set:nn {lfc/fam} {scale    = {#1}} },
+    scoped    .code:n = { \keys_set:nn {lfc/fam} {scoped   = {#1}} },
     series / weight .str_set:N = \l_@@_weight_str,
     series / width  .str_set:N = \l_@@_width_str,
     unknown   .code:n = {
@@ -2018,6 +2044,7 @@
     normal          .value_required:n   = true,
     normalversion   .value_required:n   = true,
     scale           .value_required:n   = true,
+    scoped          .value_required:n   = true,
     unknown         .value_forbidden:n  = true,
     name            .usage:n            = preamble,
     bold            .usage:n            = preamble,
@@ -2037,6 +2064,7 @@
     normal          .groups:n           = config,
     normalversion   .groups:n           = config,
     scale           .groups:n           = config,
+    scoped          .groups:n           = config,
   }
 }
 %    \end{macrocode}
@@ -2182,8 +2210,8 @@
   script      .groups:n         = base,
 }
 %    \end{macrocode}
-%% ^^A ital?
-%% ^^A ordn? ornm? sinf? subs? sups?
+%^^A ital?
+%^^A ordn? ornm? sinf? subs? sups?
 % \end{keyname}%% ^^A >>>
 % \end{keyname}%% ^^A >>>
 % \begin{keyname}{debug/state,debug/categories}%% ^^A <<<
@@ -2652,16 +2680,16 @@
 %    \end{macrocode}
 % \end{macro}%% ^^A >>>
 %</sty>
-%% ^^A >>>
+%^^A >>>
 %
-%% ^^A >>>
+%^^A >>>
 %
 % \twreg
 %
-%% ^^A eeiau <<<
+%^^A eeiau <<<
 % \iffalse
 %
-%% ^^A ee-lmr <<<
+%^^A ee-lmr <<<
 %<*ee-lmr>
 \documentclass{article}
 \usepackage{lua-font-config}
@@ -2725,11 +2753,11 @@ The ‘demi-bold’ is of regular width, with upright and \textsl{oblique} shape
 The output should look very much as if ‘lua-font-config’ had not been loaded!
 \end{document}
 %</ee-lmr>
-%% ^^A >>>
+%^^A >>>
 %
-%% ^^A ee-fea <<<
+%^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $
+%% $Id: lua-font-config.dtx 12265 2026-12-14 05:35:59Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2785,11 +2813,11 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 \]
 \end{document}
 %</ee-fea>
-%% ^^A >>>
+%^^A >>>
 %
-%% ^^A ee-features <<<
+%^^A ee-featoures <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $
+%% $Id: lua-font-config.dtx 12265 2026-12-14 05:35:59Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2852,9 +2880,9 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 \]
 \end{document}
 %</ee-features>
-%% ^^A >>>
+%^^A >>>
 % 
-%% ^^A ee-ncm-complete <<<
+%^^A ee-ncm-complete <<<
 %<*ee-ncm-complete>
 \documentclass{article}
 \usepackage{lua-font-config}
@@ -2890,9 +2918,9 @@ New Computer Modern Math with text fonts as above:
 \]
 \end{document}
 %</ee-ncm-complete>
-%% ^^A >>>
+%^^A >>>
 %
-%% ^^A ee-ncm-math <<<
+%^^A ee-ncm-math <<<
 %<*ee-ncm-math>
 \documentclass{article}
 \usepackage{lua-font-config}
@@ -2916,9 +2944,9 @@ $\mathsf{x} \mathtt{x} \mathbf{x}$
 $\mathsf{x} \mathtt{x} \mathbf{x}$
 \end{document}
 %</ee-ncm-math>
-%% ^^A >>>
+%^^A >>>
 %
-%% ^^A  ee-talk <<<
+%^^A  ee-talk <<<
 %<*ee-talk>
 \DocumentMetadata{tagging=on,pdfstandard=ua-2,pdfversion=2.0,lang=en-GB}
 \RequirePackage{lua-font-config}% MUST precede class.
@@ -2960,9 +2988,9 @@ $\mathsf{x} \mathtt{x} \mathbf{x}$
 \end{frame}
 \end{document}
 %</ee-talk>
-%% ^^A >>>
+%^^A >>>
 % 
-%% ^^A  ee-add <<<
+%^^A  ee-add <<<
 %<*ee-add>
 \documentclass{article}
 \usepackage{lua-font-config}
@@ -2986,9 +3014,9 @@ This is some ordinary text in the default \LaTeXe{} font.\bigskip
 Back to the default.
 \end{document}
 %</ee-add>
-%% ^^A >>>
+%^^A >>>
 %
-%% ^^A  ee-scoped <<<
+%^^A  ee-scoped <<<
 %<*ee-scoped>
 \documentclass{article}
 \usepackage{lua-font-config}
@@ -3011,9 +3039,9 @@ Oh, sphinx of black quartz, judge my vow!
 \textbf{Oh, sphinx of black quartz, judge my vow!}
 \end{document}
 %</ee-scoped>
-%% ^^A >>>
+%^^A >>>
 %
-%% ^^A  ee-fontset <<<
+%^^A  ee-fontset <<<
 %<*ee-fontsets>
 \documentclass{article}
 \usepackage{lua-font-config}
@@ -3076,10 +3104,10 @@ Oh, sphinx of black quartz, judge my vow!
 \end{document}
 
 %</ee-fontsets>
-%% ^^A >>>
+%^^A >>>
 %
 %
-%% ^^A  ee-babel <<<
+%^^A  ee-babel <<<
 %<*ee-babel>
 %%% Adapted from glenncounty's question: https://tex.stackexchange.com/q/768069/
 \documentclass{article}
@@ -3125,9 +3153,120 @@ Main language: \languagename
 \end{document}
 
 %</ee-babel>
-%% ^^A >>>
+%^^A >>>
+% 
+%^^A  ee-alegreya <<<
+%<*ee-alegreya>
+\documentclass{article}
+\usepackage{lua-font-config}
+\fontconfig{%
+  rm = {%
+    name = Alegreya,
+    features = {%
+      figures = {lining},
+    },
+    math-features = {%
+      figures = {lining},
+    },
+  },
+}
+\begin{document}
+0123456789
+$\mathrm{0123456789}$
+\end{document}
+%</ee-alegreya>
+%^^A >>>
+% 
+%^^A  ee-stix2math <<<
+%<*ee-stix2math>
+\documentclass{article}
+\usepackage{lua-font-config}
+%% fonts-mkiv 204: also position key; manipulators & processors plugins
+%% with some bits from Marcel's patch for clm
+\catcode`\%=12
+\directlua{
+  local stix2mathpatch = {
+    name = "stix2mathpatch",
+    description = "Corrections for Stix Two Math",
+    initializers = {
+      base = function(data,value,features)
+        local sortedpairs = table.sortedpairs
+        local write_nl = texio.write_nl
+        local format = string.format
+        local gsub = string.gsub
+        local chars = {
+          "u1D49C.ss01", "u1D49E.ss01", "u1D49F.ss01", "u1D4A2.ss01",
+          "u1D4A5.ss01", "u1D4A6.ss01", "u1D4A9.ss01", "u1D4AA.ss01",
+          "u1D4AB.ss01", "u1D4AC.ss01", "u1D4AE.ss01", "u1D4AF.ss01",
+          "u1D4B0.ss01", "u1D4B1.ss01", "u1D4B2.ss01", "u1D4B3.ss01",
+          "u1D4B4.ss01", "u1D4B5.ss01", "u1D4B6.ss01", "u1D4B7.ss01",
+          "u1D4B8.ss01", "u1D4B9.ss01", "u1D4BB.ss01", "u1D4BD.ss01",
+          "u1D4BE.ss01", "u1D4BF.ss01", "u1D4B6.ss01", "u1D4B7.ss01",
+          "u1D4B8.ss01", "u1D4B9.ss01", "u1D4BB.ss01", "u1D4BD.ss01",
+          "u1D4BE.ss01", "u1D4BF.ss01", "u1D4C0.ss01", "u1D4C1.ss01",
+          "u1D4C2.ss01", "u1D4C3.ss01", "u1D4C5.ss01", "u1D4C6.ss01",
+          "u1D4C7.ss01", "u1D4C8.ss01", "u1D4C9.ss01", "u1D4CA.ss01",
+          "u1D4CB.ss01", "u1D4CC.ss01", "u1D4CD.ss01", "u1D4CE.ss01",
+          "u1D4CF.ss01", "u1D4D0.ss01", "u1D4D1.ss01", "u1D4D2.ss01"
+        }
+        local unicodes = data.resources.unicodes
+        local variants = data.resources.variants
+        if variants[65025] then 
+          write_nl(
+            "Refusing to patch STIX Two Math as it already has both variants!")
+          return 0 
+        else
+          write_nl("Your patch is very important to us.")
+          write_nl("Please hold while we try to path STIX Two Math ...")
+        end
+        variants[65025] = {}
+        variants = variants[65025]
+        for n,char in ipairs(chars) do 
+          local ind = unicodes[char]
+          if ind then 
+            variants[tonumber(format("%d",(gsub(char, "^u(.*)%.ss01",
+              "0x%1"))))] = ind
+          end
+        end
+      end,
+    },
+  }
+  fonts.constructors.features.otf.register(stix2mathpatch)
+}
+\catcode`\%=14
+\fontconfig{%
+  rm = Stix Two Text,
+  math = {%
+    name = Stix Two Math,
+    fea = +stix2mathpatch,
+    fakebold = 1.5,
+  },
+}
+
+\newcommand\mathtest{%
+  \[\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}\]
+  \[\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}\]
+  \[P_{\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}\]
+  \[P_{\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}\]
+  \[P_{Q_{\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}}\]
+  \[P_{Q_{\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}}\]
+}
+
+\begin{document}
+\(\symcal{A}\) vs \(\symscr{A}\)
+\(\mathcal{A}\) vs \(\mathscr{A}\)
+
+\mathtest
+
+\boldmath
+\mathtest
+
+\end{document}
+%</ee-stix2math>
+%^^A >>>
+% 
 % \fi
-%% ^^A >>>
+%^^A >>>
 % 
 %
 %^^A doc guards <<<
@@ -3136,7 +3275,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12265 2026-12-14 05:35:59Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -3150,7 +3289,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12265 2026-12-14 05:35:59Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}
