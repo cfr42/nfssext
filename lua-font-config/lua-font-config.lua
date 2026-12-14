@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12271 2026-12-14 18:16:42Z cfrees $
+-- $Id: lua-font-config.lua 12272 2026-12-14 20:54:25Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12271 2026-12-14 18:16:42Z cfrees $", 
+    "$Id: lua-font-config.lua 12272 2026-12-14 20:54:25Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -84,36 +84,25 @@ local lfc_cache_version = "v0.4"
 
 -- imports {{{
 local inspect                   = inspect
-local is_writable, join         = file.is_writable, file.join
-local isdir, isfile, mkdir      = lfs.isdir, lfs.isfile, lfs.mkdir
-local get_functions_table       = lua.get_functions_table
-local new_lua_function          = luatexbase.new_luafunction
 -- string
-local gsub, gmatch, match       = string.gsub, string.gmatch, string.match
+local gsub, match               = string.gsub, string.match
 local find, format, lower       = string.find, string.format, string.lower
 -- table
 local append, tohash, insert    = table.append, table.tohash, table.insert
-local copy, count, fastcopy     = table.copy, table.count, table.fastcopy
-local load, mirrored, sort      = table.load, table.mirrored, table.sort
-local save, setmetatableindex   = table.save, table.setmetatableindex
-local concat, serialize, unique = table.concat, table.serialize, table.unique
-local sortedpairs               = table.sortedpairs
-local flattened                 = table.flattened
+local count, fastcopy           = table.count, table.fastcopy
+local concat, serialize         = table.concat, table.serialize
+local sortedpairs, flattened    = table.sortedpairs, table.flattened
 -- tex | texio | token
-local sprint, inputlineno       = tex.sprint, tex.inputlineno
+local sprint                    = tex.sprint
 local write_nl                  = texio.write_nl
 -- Max Chernoff: ‘The Lua function token.scan_argument accepts a boolean argument (token.scan_argument(true) or token.scan_argument(false)) which determines whether to expand the TeX string argument’ (https://chat.stackexchange.com/transcript/message/69210787#69210787)
 local create, param, set_lua    = token.create, token.scan_argument, token.set_lua
 -- lpeg
-local oneof, stripper, keeper       = lpeg.oneof, lpeg.stripper, lpeg.keeper
-local firstofsplit, secondofsplit   = lpeg.firstofsplit, lpeg.secondofsplit
-local Ct, splitat, lpeg_match       = lpeg.Ct, lpeg.splitat, lpeg.match
-local checkedsplit                  = lpeg.checkedsplit
-local patterns                      = lpeg.patterns
-local p_comma, p_semicolon          = patterns.comma, patterns.semicolon
-local p_is_sign, p_space            = patterns.sign, patterns.space
-local p_equal, p_whitespace         = patterns.equal, patterns.whitespace
-local p_colon                       = patterns.colon
+local stripper                  = lpeg.stripper
+local Ct, splitat, lpeg_match   = lpeg.Ct, lpeg.splitat, lpeg.match
+local patterns                  = lpeg.patterns
+local p_comma, p_colon          = patterns.comma, patterns.colon
+local p_sign, p_unsign          = lpeg.keeper(patterns.sign), stripper(patterns.sign)
 -- }}}
 
 -- ours {{{
@@ -136,9 +125,6 @@ local lfc_callback_babel_active = false
 -- Strings
 local function enquote(str) return format("%q", str) end
 
--- lpeg
-local p_sign                = keeper(p_is_sign)
-local p_unsign              = stripper(p_is_sign)
 ---@function fea_split(s_fea) {{{
 ---@param s_fea   <string>  List of semicolon or comma separated features
 ---@description Returns a table of structurally ‘normalised’ features.
@@ -154,11 +140,12 @@ local p_unsign              = stripper(p_is_sign)
 ---@example    }
 local fea_split
 do
-  local p_semicolon_or_comma  = oneof(p_semicolon, p_comma)
-  local p_key                 = firstofsplit("=")
-  local p_value               = secondofsplit("=")
-  local p_fea_split           = splitat(p_semicolon_or_comma, false)
-  local tohash, fromhash      = table.tohash, table.fromhash
+  local p_semicolon                   = patterns.semicolon
+  local p_semicolon_or_comma          = lpeg.oneof(p_semicolon, p_comma)
+  local p_key                         = lpeg.firstofsplit("=")
+  local p_value                       = lpeg.secondofsplit("=")
+  local p_fea_split                   = splitat(p_semicolon_or_comma, false)
+  local tohash, fromhash              = tohash, table.fromhash
   function fea_split(s_fea) 
     local t_fea   = lpeg_match(Ct(p_fea_split), s_fea) 
     local t_norm  = {}
@@ -281,15 +268,20 @@ local toks_dot             = embrace(".")
 -- See exp-lua-fns.tex for example, explanation etc.
 -- Simplification: Udi Fogiel:
 --    https://chat.stackexchange.com/transcript/message/69209032#69209032
-local function luafunction_to_cs(csname, fn, ...)
+local luafunction_to_cs
+do
+  local get_functions_table       = lua.get_functions_table
+  local new_lua_function          = luatexbase.new_luafunction
+  function luafunction_to_cs(csname, fn, ...)
 
-  local t = get_functions_table()
+    local t = get_functions_table()
 
-  local n = new_lua_function(csname)
+    local n = new_lua_function(csname)
 
-  t[n] = fn
+    t[n] = fn
 
-  set_lua(csname, n, ...)
+    set_lua(csname, n, ...)
+  end
 end
 -- }}}
 
@@ -309,8 +301,9 @@ local msg_level = {
   log   = "Log",
   debug = "Debug",
 }
-local msg_log_levels 
+local msg_log_levels, msg_format
 do
+  local inputlineno = tex.inputlineno
   local h = {
     "bug",
     "err",
@@ -320,23 +313,23 @@ do
     "debug",
   }
   msg_log_levels = table.hashed(h)
-end
 
----@function msg_format(msg, level) {{{
----@param   msg   <string|table>    Message.
----@param   level <string>          Level as string.
----@status  internal
----@description Module specific logging format based on ltluatex.lua's.
-local function msg_format(msg, level)
-  local head = format("Package lfc %s: ", level)
-  if type(msg) == "table" then 
-    insert(msg, format("on input line %s", inputlineno))
-  else
-    msg = {tostring(msg), format("on input line %s.", inputlineno)}
+  ---@function msg_format(msg, level) {{{
+  ---@param   msg   <string|table>    Message.
+  ---@param   level <string>          Level as string.
+  ---@status  internal
+  ---@description Module specific logging format based on ltluatex.lua's.
+  function msg_format(msg, level)
+    local head = format("Package lfc %s: ", level)
+    if type(msg) == "table" then 
+      insert(msg, format("on input line %s", inputlineno))
+    else
+      msg = {tostring(msg), format("on input line %s.", inputlineno)}
+    end
+    -- this should ideally start (lfc)<space> 
+    local cont = (gsub(gsub(head, ".", " "), "^(.....)", "\n(lfc)"))
+    return format("%s%s", head, concat(msg, cont))
   end
-  -- this should ideally start (lfc)<space> 
-  local cont = (gsub(gsub(head, ".", " "), "^(.....)", "\n(lfc)"))
-  return format("%s%s", head, concat(msg, cont))
 end
 -- }}}
 
@@ -479,55 +472,63 @@ local font_data = names.get_data()
 -------------------------------------------------------------------------------
 -- Utilities for caching data
 -------------------------------------------------------------------------------
----@function get_cache_path() -- {{{
----@description Returns fullname of module cache.
----@statue internal
-local function get_cache_path()
-  msg("Accessing cache ...", "debug")
-  local path = (gsub(names.cache.writable, "^(.*/)[^/]+$", "%1" ))
-  msg_assert(path ~= nil, "Cannot find place for cache!")
-  if not isdir(join(path, "lfc")) then
-    msg_assert(is_writable(path), {"Cache ", path, " not writable!"})
-    msg_assert(mkdir(join(path, "lfc")), {"Cannot create cache ", path,
-    "/lfc", " directory!"})
-  end
-  return join(path, "lfc", "lfc_cache.lua")
-end
--- }}}
+local get_cache_path, read_cache, write_cache
+do -- {{{
+  local isdir, isfile, mkdir      = lfs.isdir, lfs.isfile, lfs.mkdir
+  local save, load                = table.save, table.load
+  local is_writable, join         = file.is_writable, file.join
 
----@function read_cache()  -- {{{
----@param loc <string> Optional alternate full path for cache.
----@status internal
-local function read_cache(loc)
-  write_nl("[lfc] Reading cache ...")
-  loc = loc or get_cache_path()
-  local cache = isfile(loc) and load(loc) or {}
-  if not cache.__version or cache.__version < lfc_cache_version then
-    msg({"(Re)creating cache version ", lfc_cache_version, "."}, "log")
-    cache = {
-      __version = lfc_cache_version,
-    }
+  ---@function get_cache_path() -- {{{
+  ---@description Returns fullname of module cache.
+  ---@statue internal
+  function get_cache_path()
+    msg("Accessing cache ...", "debug")
+    local path = (gsub(names.cache.writable, "^(.*/)[^/]+$", "%1" ))
+    msg_assert(path ~= nil, "Cannot find place for cache!")
+    if not isdir(join(path, "lfc")) then
+      msg_assert(is_writable(path), {"Cache ", path, " not writable!"})
+      msg_assert(mkdir(join(path, "lfc")), {"Cannot create cache ", path,
+      "/lfc", " directory!"})
+    end
+    return join(path, "lfc", "lfc_cache.lua")
   end
-  cache.resources = cache.resources or {}
-  cache.meta_families = cache.meta_families or {}
-  cache.meta_families.by_meta_fam = cache.meta_families.by_meta_fam or {}
-  cache.meta_families.by_meta_math = cache.meta_families.by_meta_math or {}
-  msg_debug("Read cache state:\n", "cache", cache)
-  return cache
-end
--- }}}
+  -- }}}
 
----@function write_cache() -- {{{
-local function write_cache()
-  msg("Writing cache ...", "debug")
-  if lfc_cache then
-    local loc = get_cache_path()
-    msg_debug("Saving cache state:\n", "cache", lfc_cache)
-    -- Duplicates data referenced by pointers/links/whatever they are.
-    save (loc, lfc_cache)
+  ---@function read_cache()  -- {{{
+  ---@param loc <string> Optional alternate full path for cache.
+  ---@status internal
+  function read_cache(loc)
+    write_nl("[lfc] Reading cache ...")
+    loc = loc or get_cache_path()
+    local cache = isfile(loc) and load(loc) or {}
+    if not cache.__version or cache.__version < lfc_cache_version then
+      msg({"(Re)creating cache version ", lfc_cache_version, "."}, "log")
+      cache = {
+        __version = lfc_cache_version,
+      }
+    end
+    cache.resources = cache.resources or {}
+    cache.meta_families = cache.meta_families or {}
+    cache.meta_families.by_meta_fam = cache.meta_families.by_meta_fam or {}
+    cache.meta_families.by_meta_math = cache.meta_families.by_meta_math or {}
+    msg_debug("Read cache state:\n", "cache", cache)
+    return cache
   end
-end
--- }}}
+  -- }}}
+
+  ---@function write_cache() -- {{{
+  function write_cache()
+    msg("Writing cache ...", "debug")
+    if lfc_cache then
+      local loc = get_cache_path()
+      msg_debug("Saving cache state:\n", "cache", lfc_cache)
+      -- Duplicates data referenced by pointers/links/whatever they are.
+      save (loc, lfc_cache)
+    end
+  end
+  -- }}}
+
+end -- }}}
 
 -------------------------------------------------------------------------------
 -- Lookup utilities
@@ -667,35 +668,6 @@ local function get_font_data(fnt, force)
 
   msg_debug("get_font_data() :: data_by_cleanfilename:", "data", 
     data_by_cleanfilename)
-
-  -- -- names.list returns duplicate names for some font files.
-  -- -- This de-duplicates the list, though I wonder if there's a better method?
-  -- local data_by_filename = {}
-  --
-  -- -- One would prefer to use index IDs here, but I'm not sure how to get that
-  -- --  in a nice way.
-  -- for name, fdata in pairs(data) do
-  --   -- choice of name is arbitrary
-  --   data_by_filename[fdata.filename] = data_by_filename[fdata.filename] or name
-  -- end
-  --
-  -- msg_debug("get_font_data() :: data_by_filename:", "data", data_by_filename)
-  --
-  -- -- ‘In place’ doesn't mean what you think :(.
-  -- data_by_filename = mirrored(data_by_filename)
-  --
-  -- msg_debug("get_font_data() :: data_by_filename (mirrored):", "data", data_by_filename)
-
-  -- -- Discard dupes -- ??????
-  -- -- Data doesn't include full paths, so add these now.
-  -- for name, fdata in pairs(data) do
-  --   if data_by_filename[name] == nil then -- ?????
-  --     data[name] = nil
-  --   elseif fdata.fullpath == nil then
-  --     -- Gets full path from file name.
-  --     fdata.fullpath = lookup_font_file(fdata.filename)
-  --   end
-  -- end
 
   -- f.data = data
   f.data = data_by_cleanfilename
@@ -869,393 +841,397 @@ end
 ---@param force         <boolean>
 ---@status internal
 -- Should be split??
-local function prepare_fake_fd(fam, fam_data, typeset_mode, force) 
-  force = force or false
-  typeset_mode = typeset_mode or 0
-  msg(concat({"Preparing fake_fd for ", fam, " (typeset_mode ", typeset_mode,
-    force and ", force)" or ")"}), "info")
+local prepare_fake_fd
+do
+  local sort, unique = table.sort, table.unique
+  function prepare_fake_fd(fam, fam_data, typeset_mode, force) 
+    force = force or false
+    typeset_mode = typeset_mode or 0
+    msg(concat({"Preparing fake_fd for ", fam, " (typeset_mode ", typeset_mode,
+      force and ", force)" or ")"}), "info")
 
-  lfc_cache[fam] = lfc_cache[fam] or {}
+    lfc_cache[fam] = lfc_cache[fam] or {}
 
-  if lfc_cache[fam].fake_fd and not force then
+    if lfc_cache[fam].fake_fd and not force then
 
-    if typeset_mode ~= 1 then return lfc_cache[fam].fake_fd
-    elseif lfc_cache.meta_families.by_meta_math[fam] then 
-      local t = lfc_cache.meta_families.by_meta_math[fam]
-      for ind,mfam in ipairs(t) do
-        t[ind] = lfc_cache[mfam].fake_fd
-        if not t[ind] then 
-          msg(concat({"Missing defns for ", mfam, " (family ", fam, ").\n\z
-            This should not really happen, but I will try to recover."}))
-          goto math_awol 
+      if typeset_mode ~= 1 then return lfc_cache[fam].fake_fd
+      elseif lfc_cache.meta_families.by_meta_math[fam] then 
+        local t = lfc_cache.meta_families.by_meta_math[fam]
+        for ind,mfam in ipairs(t) do
+          t[ind] = lfc_cache[mfam].fake_fd
+          if not t[ind] then 
+            msg(concat({"Missing defns for ", mfam, " (family ", fam, ").\n\z
+              This should not really happen, but I will try to recover."}))
+            goto math_awol 
+          end
         end
-      end
-      if not #t == 3 then 
-        msg("Not exactly 3 maths families!", "warn") 
-        goto math_awol
-      end
-      return t[1], t[2], t[3]
-    else
-      msg(concat({"Missing maths family for ", fam, ". Regenerating data."}))
-    end
-  end
-  :: math_awol ::
-
-  lfc_cache[fam].paths = lfc_cache[fam].paths or {}
-  local path_list = lfc_cache[fam].paths
-
-  local resources = lfc_cache.resources
-
-  local fake_fd = {}
-
-  lfc_cache[fam].complete = true
-
-  local scalable = true
-
-  local curr_line = 0
-  local function fake_fd_insert(s)
-    curr_line = curr_line + 1
-    insert(fake_fd, s)
-  end
-  local function add_path(p)
-    insert(path_list, p)
-  end
-
-  local std_series = {b = {}, bx = {}}
-
-  -- sortedpairs for log consistency
-  for series,series_data in sortedpairs(fam_data) do
-
-    local std_lines = {n = 0, it = 0, sl = 0, scit = 0, scsl = 0}
-
-    for shape,fnts in pairs(series_data) do
-
-      msg(concat({"Processing font(s) for ", series, " and ", shape}), "info")
-
-      msg_assert(#fnts ~= 0, "The number of fonts should never be zero!")
-
-      -- Add path to list for family and add callback if needed.
-      for _,ff in ipairs(fnts) do add_path(ff.fullpath) end
-
-      if #fnts == 1 then
-
-        -- Need an empty entry for cfg mods e.g. +smcp; etc.
-        fake_fd_insert({series, shape, enquote(fnts[1].fullpath),
-          fnts[1].subfont or 0, ""})
-
+        if not #t == 3 then 
+          msg("Not exactly 3 maths families!", "warn") 
+          goto math_awol
+        end
+        return t[1], t[2], t[3]
       else
+        msg(concat({"Missing maths family for ", fam, ". Regenerating data."}))
+      end
+    end
+    :: math_awol ::
 
-        sort(fnts, 
-        function(a, b)
-          if a.nfss_hash ~= b.nfss_hash then
-            local amin = tonumber(a.minsize) or tonumber(a.designsize) 
-            local bmin = tonumber(b.minsize) or tonumber(b.designsize) 
-            if amin < bmin then return true 
-            elseif bmin < amin then return false
+    lfc_cache[fam].paths = lfc_cache[fam].paths or {}
+    local path_list = lfc_cache[fam].paths
+
+    local resources = lfc_cache.resources
+
+    local fake_fd = {}
+
+    lfc_cache[fam].complete = true
+
+    local scalable = true
+
+    local curr_line = 0
+    local function fake_fd_insert(s)
+      curr_line = curr_line + 1
+      insert(fake_fd, s)
+    end
+    local function add_path(p)
+      insert(path_list, p)
+    end
+
+    local std_series = {b = {}, bx = {}}
+
+    -- sortedpairs for log consistency
+    for series,series_data in sortedpairs(fam_data) do
+
+      local std_lines = {n = 0, it = 0, sl = 0, scit = 0, scsl = 0}
+
+      for shape,fnts in pairs(series_data) do
+
+        msg(concat({"Processing font(s) for ", series, " and ", shape}), "info")
+
+        msg_assert(#fnts ~= 0, "The number of fonts should never be zero!")
+
+        -- Add path to list for family and add callback if needed.
+        for _,ff in ipairs(fnts) do add_path(ff.fullpath) end
+
+        if #fnts == 1 then
+
+          -- Need an empty entry for cfg mods e.g. +smcp; etc.
+          fake_fd_insert({series, shape, enquote(fnts[1].fullpath),
+            fnts[1].subfont or 0, ""})
+
+        else
+
+          sort(fnts, 
+          function(a, b)
+            if a.nfss_hash ~= b.nfss_hash then
+              local amin = tonumber(a.minsize) or tonumber(a.designsize) 
+              local bmin = tonumber(b.minsize) or tonumber(b.designsize) 
+              if amin < bmin then return true 
+              elseif bmin < amin then return false
+              else
+                local amax = tonumber(a.maxsize) or tonumber(a.designsize)
+                local bmax = tonumber(b.maxsize) or tonumber(b.designsize)
+                if amax < bmax then return true end
+              end
+            end
+            return false
+          end)
+
+          local hash_last = 0
+          local ssubs = {}
+          local max_max = 0
+          local min_min
+          local opt_size = false
+
+          for shape_data,fnt in ipairs(fnts) do
+            local min, max
+            local pre = ""
+            if fnt.nfss_hash == hash_last then
+              pre = "%% "
+              msg({"Duplicate fonts found: hash ", 
+              hash_last, " for family ", fam})
+            end
+
+            if shape_data == 1 then min = ""
             else
-              local amax = tonumber(a.maxsize) or tonumber(a.designsize)
-              local bmax = tonumber(b.maxsize) or tonumber(b.designsize)
-              if amax < bmax then return true end
+              min = fnt.minsize and fnt.minsize/10 or fnt.designsize 
+              and fnt.designsize/10 or ""
+            end
+            if shape_data == #fnts then 
+              max = ""
+            else
+              max = fnt.maxsize and fnt.maxsize/10 or fnt.designsize and 
+              fnt.designsize/10 or ""
+            end
+
+            if min == max then
+              min = ""
+              max = ""
+            end
+
+            -- Needed to reinsert scaling if duplicate fonts
+            if min ~= "" or max ~= "" then opt_size = true end
+
+            insert(ssubs, {format("<%s-%s>", min, max),
+              enquote(fnt.fullpath), fnt.subfont or 0 })
+
+            hash_last = fnt.nfss_hash
+
+            -- In case there are just 2 sizes, as opposed to a range, we need 
+            --    to undo the "" setting to avoid discarding optical sizes 
+            --    completely.
+            min = fnt.minsize or fnt.designsize or 0
+            max = fnt.maxsize or fnt.designsize or 0
+
+            max_max = (max > max_max) and max or max_max
+            min_min = min_min or min
+            min_min = (min < min_min) and min or min_min
+
+          end
+
+          -- Is this necessary? 
+          -- If not, could also discard the last part of the loop ...
+          if max_max == 0 or not min_min then opt_size = false
+          elseif max_max == min_min then opt_size = false
+          end
+
+          if opt_size then
+            -- We need an empty cfg at the end to hold transformations
+            -- such as smcp.
+            fake_fd_insert({series, shape, fastcopy(ssubs), ""})
+            scalable = false
+          else
+            for _,i in ipairs(ssubs) do
+              -- Need empty placeholder for cfg.
+              fake_fd_insert({series, shape, i[2], i[3], ""})
+            end
+            msg({"Apparent duplicates for ", fam, "/", series,
+            "/", shape, "."})
+          end
+
+        end
+
+        if typeset_mode == 0 then
+
+          msg("(prepare_fake_fd) typeset_mode is 0", "debug")
+
+          if shape == "n" then std_lines.n = curr_line 
+          elseif shape == "it" then std_lines.it = curr_line
+          elseif shape == "sl" then std_lines.sl = curr_line
+          elseif shape == "scit" then std_lines.scit = curr_line
+          elseif shape == "scsl" then std_lines.scsl = curr_line
+          end
+
+          if series == "b" and not fam_data.bx then
+            if #series_data[shape] == 1 then
+              fake_fd_insert({"bx", shape, ssub = {"b", shape}})
+            else
+              local reuse_line = fake_fd[curr_line]
+              fake_fd_insert({"bx", shape, reuse_line[3], reuse_line[4], reuse_line[5]})
+            end
+          elseif series == "bx" and not fam_data.b then
+            if #series_data[shape] == 1 then
+              fake_fd_insert({"bx", shape, ssub = {"b", shape}})
+            else
+              local reuse_line = fake_fd[curr_line]
+              fake_fd_insert({"b", shape, reuse_line[3], reuse_line[4], reuse_line[5]})
             end
           end
-          return false
-        end)
-
-        local hash_last = 0
-        local ssubs = {}
-        local max_max = 0
-        local min_min
-        local opt_size = false
-
-        for shape_data,fnt in ipairs(fnts) do
-          local min, max
-          local pre = ""
-          if fnt.nfss_hash == hash_last then
-            pre = "%% "
-            msg({"Duplicate fonts found: hash ", 
-            hash_last, " for family ", fam})
-          end
-
-          if shape_data == 1 then min = ""
-          else
-            min = fnt.minsize and fnt.minsize/10 or fnt.designsize 
-            and fnt.designsize/10 or ""
-          end
-          if shape_data == #fnts then 
-            max = ""
-          else
-            max = fnt.maxsize and fnt.maxsize/10 or fnt.designsize and 
-            fnt.designsize/10 or ""
-          end
-
-          if min == max then
-            min = ""
-            max = ""
-          end
-
-          -- Needed to reinsert scaling if duplicate fonts
-          if min ~= "" or max ~= "" then opt_size = true end
-
-          insert(ssubs, {format("<%s-%s>", min, max),
-            enquote(fnt.fullpath), fnt.subfont or 0 })
-
-          hash_last = fnt.nfss_hash
-
-          -- In case there are just 2 sizes, as opposed to a range, we need 
-          --    to undo the "" setting to avoid discarding optical sizes 
-          --    completely.
-          min = fnt.minsize or fnt.designsize or 0
-          max = fnt.maxsize or fnt.designsize or 0
-
-          max_max = (max > max_max) and max or max_max
-          min_min = min_min or min
-          min_min = (min < min_min) and min or min_min
 
         end
-
-        -- Is this necessary? 
-        -- If not, could also discard the last part of the loop ...
-        if max_max == 0 or not min_min then opt_size = false
-        elseif max_max == min_min then opt_size = false
-        end
-
-        if opt_size then
-          -- We need an empty cfg at the end to hold transformations
-          -- such as smcp.
-          fake_fd_insert({series, shape, fastcopy(ssubs), ""})
-          scalable = false
-        else
-          for _,i in ipairs(ssubs) do
-            -- Need empty placeholder for cfg.
-            fake_fd_insert({series, shape, i[2], i[3], ""})
-          end
-          msg({"Apparent duplicates for ", fam, "/", series,
-          "/", shape, "."})
-        end
-
       end
 
       if typeset_mode == 0 then
-
+        -- For text fonts, check for missing basic shapes
         msg("(prepare_fake_fd) typeset_mode is 0", "debug")
 
-        if shape == "n" then std_lines.n = curr_line 
-        elseif shape == "it" then std_lines.it = curr_line
-        elseif shape == "sl" then std_lines.sl = curr_line
-        elseif shape == "scit" then std_lines.scit = curr_line
-        elseif shape == "scsl" then std_lines.scsl = curr_line
-        end
-
-        if series == "b" and not fam_data.bx then
-          if #series_data[shape] == 1 then
-            fake_fd_insert({"bx", shape, ssub = {"b", shape}})
-          else
-            local reuse_line = fake_fd[curr_line]
-            fake_fd_insert({"bx", shape, reuse_line[3], reuse_line[4], reuse_line[5]})
-          end
-        elseif series == "bx" and not fam_data.b then
-          if #series_data[shape] == 1 then
-            fake_fd_insert({"bx", shape, ssub = {"b", shape}})
-          else
-            local reuse_line = fake_fd[curr_line]
-            fake_fd_insert({"b", shape, reuse_line[3], reuse_line[4], reuse_line[5]})
-          end
-        end
-
-      end
-    end
-
-    if typeset_mode == 0 then
-      -- For text fonts, check for missing basic shapes
-      msg("(prepare_fake_fd) typeset_mode is 0", "debug")
-
-      if series_data.it == nil then
-        if series_data.sl ~= nil then
-          if #series_data.sl == 1 then
-            fake_fd_insert({series, "it", ssub = {series, "sl"}})
-          else
-            local reuse_line = fake_fd[std_lines.sl]
-            fake_fd_insert({series, "it", reuse_line[3], reuse_line[4], reuse_line[5]})
-          end
-        end
-      elseif series_data.sl == nil then
-        if #series_data.it == 1 then
-          fake_fd_insert({series, "sl", ssub = {series, "it"}})
-        else
-          local reuse_line = fake_fd[std_lines.it]
-          fake_fd_insert({series, "sl", reuse_line[3], reuse_line[4], reuse_line[5]})
-        end
-      end
-
-      local trans = { sc = "n", scit = "it", scsl = "sl" }
-      for to_shape,base_shape in pairs(trans) do
-        if series_data[to_shape] == nil and series_data[base_shape] then
-
-          if not (std_lines[base_shape] > 0) then
-            msg({"No std_lines for ", base_shape, "."})
-            goto trans_skip
-          end
-
-          local curr_path = series_data[base_shape][1].fullpath
-
-          local checked_and_smcp = false
-
-          if lfc_cache.resources[curr_path] then
-            local rsc = lfc_cache.resources[curr_path]
-            if rsc.features and rsc.features.gsub and rsc.features.gsub.smcp then
-              checked_and_smcp = true
+        if series_data.it == nil then
+          if series_data.sl ~= nil then
+            if #series_data.sl == 1 then
+              fake_fd_insert({series, "it", ssub = {series, "sl"}})
             else
-              -- We've checked and it doesn't have smcp, so skip the rest.
-              goto trans_skip
+              local reuse_line = fake_fd[std_lines.sl]
+              fake_fd_insert({series, "it", reuse_line[3], reuse_line[4], reuse_line[5]})
             end
           end
-
-          local line_no = curr_line + 1
-
-          -- Temporary defn
-          -- This may get replaced when the font is used:
-          --    - if +smcp, retain spec
-          --    - if not, replaced by blank line
-          -- This works better than an initial subs or blank and 
-          --  _seems_ not to error???
-          local line_mod = fastcopy(fake_fd[std_lines[base_shape]])
-          if type(line_mod[3]) == "table" then
-            -- Optical sizes.
-            line_mod[4] = "+smcp"
+        elseif series_data.sl == nil then
+          if #series_data.it == 1 then
+            fake_fd_insert({series, "sl", ssub = {series, "it"}})
           else
-            -- Single size, so subfont is at index 4.
-            line_mod[5] = "+smcp"
+            local reuse_line = fake_fd[std_lines.it]
+            fake_fd_insert({series, "sl", reuse_line[3], reuse_line[4], reuse_line[5]})
           end
-          line_mod[2] = to_shape
-          fake_fd_insert(line_mod)
+        end
 
-          -- We haven't checked, so the addition may be wrong.
-          if not checked_and_smcp then 
-            lfc_cache[fam].complete = false
+        local trans = { sc = "n", scit = "it", scsl = "sl" }
+        for to_shape,base_shape in pairs(trans) do
+          if series_data[to_shape] == nil and series_data[base_shape] then
 
-            lfc_cache.incomplete = lfc_cache.incomplete or {}
-            lfc_cache.incomplete[fam] = lfc_cache.incomplete[fam] or {}
-            lfc_cache.incomplete[fam][line_no] = true
+            if not (std_lines[base_shape] > 0) then
+              msg({"No std_lines for ", base_shape, "."})
+              goto trans_skip
+            end
 
-            lfc_cache.callbacks_smcp = lfc_cache.callbacks_smcp or {}
-            lfc_cache.callbacks_smcp[curr_path] = {
-              fam = fam,
-              [line_no] = true,
-            }
-            if #series_data[base_shape] > 1 then 
-              local tmp = lfc_cache.callbacks_smcp[curr_path]
-              tmp.related = { curr_path }
-              for curr = 2, #series_data[base_shape] do
-                lfc_cache.callbacks_smcp[curr_path] = tmp
-                insert(tmp.related, curr_path)
+            local curr_path = series_data[base_shape][1].fullpath
+
+            local checked_and_smcp = false
+
+            if lfc_cache.resources[curr_path] then
+              local rsc = lfc_cache.resources[curr_path]
+              if rsc.features and rsc.features.gsub and rsc.features.gsub.smcp then
+                checked_and_smcp = true
+              else
+                -- We've checked and it doesn't have smcp, so skip the rest.
+                goto trans_skip
+              end
+            end
+
+            local line_no = curr_line + 1
+
+            -- Temporary defn
+            -- This may get replaced when the font is used:
+            --    - if +smcp, retain spec
+            --    - if not, replaced by blank line
+            -- This works better than an initial subs or blank and 
+            --  _seems_ not to error???
+            local line_mod = fastcopy(fake_fd[std_lines[base_shape]])
+            if type(line_mod[3]) == "table" then
+              -- Optical sizes.
+              line_mod[4] = "+smcp"
+            else
+              -- Single size, so subfont is at index 4.
+              line_mod[5] = "+smcp"
+            end
+            line_mod[2] = to_shape
+            fake_fd_insert(line_mod)
+
+            -- We haven't checked, so the addition may be wrong.
+            if not checked_and_smcp then 
+              lfc_cache[fam].complete = false
+
+              lfc_cache.incomplete = lfc_cache.incomplete or {}
+              lfc_cache.incomplete[fam] = lfc_cache.incomplete[fam] or {}
+              lfc_cache.incomplete[fam][line_no] = true
+
+              lfc_cache.callbacks_smcp = lfc_cache.callbacks_smcp or {}
+              lfc_cache.callbacks_smcp[curr_path] = {
+                fam = fam,
+                [line_no] = true,
+              }
+              if #series_data[base_shape] > 1 then 
+                local tmp = lfc_cache.callbacks_smcp[curr_path]
+                tmp.related = { curr_path }
+                for curr = 2, #series_data[base_shape] do
+                  lfc_cache.callbacks_smcp[curr_path] = tmp
+                  insert(tmp.related, curr_path)
+                end
               end
             end
           end
+          :: trans_skip ::
         end
-        :: trans_skip ::
-      end
 
-      if series_data.scit == nil then
-        if series_data.scsl ~= nil then
-          if #series_data.scsl == 1 then
-            fake_fd_insert({series, "scit", ssub = {series, "scsl"}})
+        if series_data.scit == nil then
+          if series_data.scsl ~= nil then
+            if #series_data.scsl == 1 then
+              fake_fd_insert({series, "scit", ssub = {series, "scsl"}})
+              fake_fd_insert({series, "si", ssub = {series, "scit"}})
+            else
+              local reuse_line = fake_fd[std_lines.scsl]
+              fake_fd_insert({series, "scit", reuse_line[3], reuse_line[4], reuse_line[5]})
+              fake_fd_insert({series, "si", reuse_line[3], reuse_line[4], reuse_line[5]})
+            end
+          end
+        elseif series_data.scsl == nil then
+          if #series_data.scit == 1 then
+            fake_fd_insert({series, "scsl", ssub = {series, "scit"}})
+            fake_fd_insert({series, "si", ssub = {series, "scsl"}})
+          else
+            local reuse_line = fake_fd[std_lines.scit]
+            fake_fd_insert({series, "scsl", reuse_line[3], reuse_line[4], reuse_line[5]})
+            fake_fd_insert({series, "si", reuse_line[3], reuse_line[4], reuse_line[5]})
+          end
+        else 
+          if #series_data.scit == 1 then
             fake_fd_insert({series, "si", ssub = {series, "scit"}})
           else
-            local reuse_line = fake_fd[std_lines.scsl]
-            fake_fd_insert({series, "scit", reuse_line[3], reuse_line[4], reuse_line[5]})
+            local reuse_line = fake_fd[std_lines.scit]
             fake_fd_insert({series, "si", reuse_line[3], reuse_line[4], reuse_line[5]})
           end
         end
-      elseif series_data.scsl == nil then
-        if #series_data.scit == 1 then
-          fake_fd_insert({series, "scsl", ssub = {series, "scit"}})
-          fake_fd_insert({series, "si", ssub = {series, "scsl"}})
-        else
-          local reuse_line = fake_fd[std_lines.scit]
-          fake_fd_insert({series, "scsl", reuse_line[3], reuse_line[4], reuse_line[5]})
-          fake_fd_insert({series, "si", reuse_line[3], reuse_line[4], reuse_line[5]})
+
+        -- Other possibilities:
+        --    - Auto-generate fds for different figure styles?
+        --    - Swash/alternates?
+        --    - How does this do with .ttc or variable fonts?
+
+        -- It is (relatively) cheap to create additional families once the base
+        --  case is done, if features can be inferred on loading.
+        -- But I'm not sure how that would work for families, as opposed to 
+        --  shapes?
+      end
+    end
+
+    lfc_cache[fam].paths = unique(path_list)
+
+    lfc_cache[fam].fake_fd = fake_fd
+    lfc_cache[fam].scalable = scalable
+    lfc_cache[fam].typeset_mode = typeset_mode
+
+
+    -- This probably would be better wrapped into a mechanism to handle variants.
+    -- ^^ Nah?
+
+    local fake_fd_sf, fake_fd_ssf
+
+    if typeset_mode == 1 then
+
+      msg("(prepare_fake_fd) typeset_mode is 1", "info")
+
+      local sf, ssf = format("%s-sf", fam), format("%s-ssf", fam)
+      msg(concat({"Emulating ", sf, " and ", ssf, "."}), "log")
+
+      -- We need extra cache data for maths families so that cache look-up
+      -- catches scripts.
+      lfc_cache.meta_families.by_meta_math[fam] = {fam, sf, ssf}
+      lfc_cache[sf] = {}
+      lfc_cache[ssf] = {}
+
+      fake_fd_sf = fastcopy(fake_fd)
+      fake_fd_ssf = fastcopy(fake_fd)
+
+      for _,line in ipairs(fake_fd_sf) do
+        if not line.ssub and not line.sub then
+          if type(line[3]) == "string" then 
+            line[5] = str_fea_math_sf
+          else
+            msg_assert(type(line[3]) == "table")
+            line[4] = str_fea_math_sf 
+          end
         end
-      else 
-        if #series_data.scit == 1 then
-          fake_fd_insert({series, "si", ssub = {series, "scit"}})
-        else
-          local reuse_line = fake_fd[std_lines.scit]
-          fake_fd_insert({series, "si", reuse_line[3], reuse_line[4], reuse_line[5]})
+      end
+      for _,line in ipairs(fake_fd_ssf) do
+        if not line.ssub and not line.sub then
+          if type(line[3]) == "string" then 
+            line[5] = str_fea_math_ssf
+          else
+            msg_assert(type(line[3]) == "table")
+            line[4] = str_fea_math_ssf 
+          end
         end
       end
 
-      -- Other possibilities:
-      --    - Auto-generate fds for different figure styles?
-      --    - Swash/alternates?
-      --    - How does this do with .ttc or variable fonts?
+      lfc_cache[sf].fake_fd = fake_fd_sf
+      lfc_cache[ssf].fake_fd = fake_fd_ssf
 
-      -- It is (relatively) cheap to create additional families once the base
-      --  case is done, if features can be inferred on loading.
-      -- But I'm not sure how that would work for families, as opposed to 
-      --  shapes?
+      for i,j in pairs(lfc_cache[fam]) do
+        if not lfc_cache[sf][i] then lfc_cache[sf][i] = j end
+        if not lfc_cache[ssf][i] then lfc_cache[ssf][i] = j end
+      end
+      
     end
+
+    return fake_fd, fake_fd_sf, fake_fd_ssf
   end
-
-  lfc_cache[fam].paths = unique(path_list)
-
-  lfc_cache[fam].fake_fd = fake_fd
-  lfc_cache[fam].scalable = scalable
-  lfc_cache[fam].typeset_mode = typeset_mode
-
-
-  -- This probably would be better wrapped into a mechanism to handle variants.
-  -- ^^ Nah?
-
-  local fake_fd_sf, fake_fd_ssf
-
-  if typeset_mode == 1 then
-
-    msg("(prepare_fake_fd) typeset_mode is 1", "info")
-
-    local sf, ssf = format("%s-sf", fam), format("%s-ssf", fam)
-    msg(concat({"Emulating ", sf, " and ", ssf, "."}), "log")
-
-    -- We need extra cache data for maths families so that cache look-up
-    -- catches scripts.
-    lfc_cache.meta_families.by_meta_math[fam] = {fam, sf, ssf}
-    lfc_cache[sf] = {}
-    lfc_cache[ssf] = {}
-
-    fake_fd_sf = fastcopy(fake_fd)
-    fake_fd_ssf = fastcopy(fake_fd)
-
-    for _,line in ipairs(fake_fd_sf) do
-      if not line.ssub and not line.sub then
-        if type(line[3]) == "string" then 
-          line[5] = str_fea_math_sf
-        else
-          msg_assert(type(line[3]) == "table")
-          line[4] = str_fea_math_sf 
-        end
-      end
-    end
-    for _,line in ipairs(fake_fd_ssf) do
-      if not line.ssub and not line.sub then
-        if type(line[3]) == "string" then 
-          line[5] = str_fea_math_ssf
-        else
-          msg_assert(type(line[3]) == "table")
-          line[4] = str_fea_math_ssf 
-        end
-      end
-    end
-
-    lfc_cache[sf].fake_fd = fake_fd_sf
-    lfc_cache[ssf].fake_fd = fake_fd_ssf
-
-    for i,j in pairs(lfc_cache[fam]) do
-      if not lfc_cache[sf][i] then lfc_cache[sf][i] = j end
-      if not lfc_cache[ssf][i] then lfc_cache[ssf][i] = j end
-    end
-    
-  end
-
-  return fake_fd, fake_fd_sf, fake_fd_ssf
 end
 -- }}}
 
@@ -2634,8 +2610,10 @@ do
     sups  = "sups",
     tnum  = "tab",
   }
-  local merge = table.merge
-  local tohash, fromhash, hashed = table.tohash, table.fromhash, table.hashed
+  local merge                     = table.merge
+  local tohash, fromhash, hashed  = tohash, table.fromhash, table.hashed
+  local p_equal, p_whitespace     = patterns.equal, patterns.whitespace
+  local checkedsplit              = lpeg.checkedsplit
 
   ---@function append_fea(fea_list, suffixes, fea, fea_base_list, suffixes_base)
   -- TODO Needs adjusting for scope!
@@ -3597,6 +3575,7 @@ end, "protected")
 ---@function \__lfc_debug_set_cats_scanner:n {{{
 luafunction_to_cs("__lfc_debug_set_cats_scanner:n", do_with_one_scanner(
   function(cats)
+    local p_space = patterns.space
     local t = lpeg_match(Ct(splitat(p_comma,false)), cats)
     for n,i in ipairs(t) do 
       if i == "" then t[n] = nil
