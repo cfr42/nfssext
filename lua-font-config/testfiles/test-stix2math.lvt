@@ -1,4 +1,4 @@
-%% $Id: test-stix2math.lvt 12267 2026-12-14 07:43:00Z cfrees $
+%% $Id: test-stix2math.lvt 12270 2026-12-14 08:35:50Z cfrees $
 % Modified from a fontspec version I posted on TeX SE:
 %   Source - https://tex.stackexchange.com/a/770428
 %   Posted by cfr
@@ -10,7 +10,7 @@
 \makeatletter
 \newcount\lfccnt
 \lfccnt=0
-\everymath{\advance\lfccnt by 1 \csname lfc@math@aux\endcsname {\the\lfccnt}}
+\everydisplay{\advance\lfccnt by 1 \csname lfc@math@aux\endcsname {\the\lfccnt}}
 \makeatother
 
 % Note that this code warns for the -sf and -ssf definitions.
@@ -82,17 +82,12 @@
 }
 
 \newcommand\mathtest{%
-  $\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}$
-
-  $\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}$
-
-  $P_{\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}$
-
-  $P_{\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}$
-
-  $P_{Q_{\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}}$
-
-  $P_{Q_{\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}}$
+  \[\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}\]
+  \[\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}\]
+  \[P_{\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}\]
+  \[P_{\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}\]
+  \[P_{Q_{\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}}\]
+  \[P_{Q_{\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}}\]
 }
 
 \begin{document}
