@@ -1,4 +1,4 @@
-%% $Id: test-meta-copy.lvt 12219 2026-11-24 03:31:45Z cfrees $
+%% $Id: test-meta-copy.lvt 12264 2026-12-14 02:54:30Z cfrees $
 \input lfc-support.tex
 \documentclass{article}
 \parindent=0pt
@@ -32,9 +32,6 @@
 }
 \def\testme{0123456789}
 \def\testma{$\llap{\kern0pt}$\kern0pt$\sqrt{2} \notin \mathbb{Q} \mathrm{a}\mathit{a}\mathbf{a}\mathsf{a}\mathtt{a} \cos$}
-\makeatletter
-\let\@premablecmds\@empty
-\makeatother
 \begin{document}
 \START
 \TEST{font set: default (initial)}{%

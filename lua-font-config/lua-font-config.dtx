@@ -34,7 +34,7 @@
   pdf.setminorversion(0)
 }
 \RequirePackage{svn-prov}
-\ProvidesFileSVN{$Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
+\ProvidesFileSVN{$Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $}[v0.3.1 \revinfo][\filename: \filebase]
 \DefineFileInfoSVN[lfc]
 \GetFileInfoSVN*
 \begingroup
@@ -1542,7 +1542,7 @@
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
 \RequirePackage{svn-prov}
-\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
+\ProvidesPackageSVN[\filebase.sty]{$Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $}[v0.3.1 \revinfo][\filebase: Font configuration for LuaLaTeX]
 % This is needed only because l3doc overwrites \fileversion and \filedate.
 % Neither ltxdoc nor doc does this.
 % But it seems better to do it this way on the basis of the general precautionary principle.
@@ -1765,7 +1765,7 @@
     math          .meta:n   = { maths = {##1} },
     math-fea          .code:n = {
       \__@@_set_fam_cfg:nn   {maths}{true} 
-      \__@@_set_fam_cfg:nn {fea_base} {#1}
+      \__@@_set_fam_cfg:nn {fea_base} {##1}
     },
     math-features     .code:n = { 
       \__@@_set_fam_cfg:nn   {maths}{true} 
@@ -1773,7 +1773,7 @@
       \str_set:Ne \l_@@_scope_str {*\c_colon_str*}
       \str_set:Nn \l_@@_mode_str {2}
 
-      \keys_set_groups:nnn {lfc/features} {base} {#1} 
+      \keys_set_groups:nnn {lfc/features} {base} {##1} 
 
       \seq_if_empty:NF \l_@@_features_seq {
         \exp_args:Nne \__@@_set_fam_cfg:nn {fea_base} {
@@ -2729,7 +2729,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-fea <<<
 %<*ee-fea>
-%% $Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $
+%% $Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -2789,7 +2789,7 @@ The output should look very much as if ‘lua-font-config’ had not been loaded
 %
 %% ^^A ee-features <<<
 %<*ee-features>
-%% $Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $
+%% $Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $
 \documentclass{article}
 \parindent=0pt
 \usepackage{lua-font-config}
@@ -3136,7 +3136,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-doc]{$Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\OnlyDescription\setcounter{IndexColumns}{3}}
 \input{\MyFileBaseName.dtx}
@@ -3150,7 +3150,7 @@ Main language: \languagename
 \RequirePackage{svn-prov}
 \def\GetFileBaseName#1-#2-#3-#4\nil{#1-#2-#3}
 \edef\MyFileBaseName{\expandafter\GetFileBaseName\jobname\nil}
-\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12263 2026-12-14 02:27:42Z cfrees $}[v0.3.1 \revinfo]
+\ProvidesFileSVN[\MyFileBaseName-code]{$Id: lua-font-config.dtx 12264 2026-12-14 02:54:30Z cfrees $}[v0.3.1 \revinfo]
 \DefineFileInfoSVN
 \AddToHook{begindocument}{\AlsoImplementation\setcounter{IndexColumns}{2}}
 \input{\MyFileBaseName.dtx}

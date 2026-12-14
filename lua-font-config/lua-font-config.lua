@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12262 2026-12-13 22:35:04Z cfrees $
+-- $Id: lua-font-config.lua 12264 2026-12-14 02:54:30Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12262 2026-12-13 22:35:04Z cfrees $", 
+    "$Id: lua-font-config.lua 12264 2026-12-14 02:54:30Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -3207,7 +3207,7 @@ do
 
           if config.typeset_mode == 0 then
           -- text mode
-            if cfg.default then
+            if cfg.default and cfg.maths then
               cfg.nfss_fam_base = cfg.suffix_base and format("%s%s", nfss_fam_root,
                 cfg.suffix_base) or nil
             else
