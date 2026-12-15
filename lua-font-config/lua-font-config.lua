@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12275 2026-12-15 05:12:07Z cfrees $
+-- $Id: lua-font-config.lua 12276 2026-12-15 07:32:40Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12275 2026-12-15 05:12:07Z cfrees $", 
+    "$Id: lua-font-config.lua 12276 2026-12-15 07:32:40Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -1580,6 +1580,9 @@ local function add_callback_babel()
 
   msg("Adding babel callbacks.", "info")
 
+  local traverse_glyph = node.traverse_glyph
+  local has_attribute, get_attribute = node.has_attribute, node.get_attribute
+
   luatexbase.add_to_callback(
     -- Max Chernoff https://chat.stackexchange.com/transcript/message/69340230#69340230
     --    ‘“if I change the font in the pre_linebreak_filter”
@@ -1588,92 +1591,75 @@ local function add_callback_babel()
     --      output routine and won't break with complex scripts)’
     "pre_shaping_filter",
     function(head, groupcode, direction)
-      local id_glyph = node.id("glyph")
-      local id_hlist = node.id("hlist")
       local curr_locale_id, curr_nfss_id, curr_locale, nfss_hash
       local old_locale_id, old_nfss_id, curr_fontid = -1, -1, -1
       local name2fontid = lfc_locales.font_name2id
-      local function do_nodes(node)
-        while node do
-          if node.id == id_glyph then
-            curr_locale_id = nil
-            curr_nfss_id = nil
-            if node.attr then
-              local att = node.attr.next
-              while att do
-                if att.number == attr_locale then
-                  curr_locale_id = att.value
-                elseif att.number == attr_nfss then
-                  curr_nfss_id = att.value
-                end
-                if curr_nfss_id and curr_locale_id then
-                  break
-                else
-                  att = att.next
+
+      -- Max Chernoff: https://chat.stackexchange.com/transcript/message/69357928#69357928
+      --  - Use traverse fns for iterating over nodes
+      --  - Use get/set_attribute for attributes
+      --  - t[nil] = nil for any table t etc.
+      for node in traverse_glyph(head) do
+
+          curr_locale_id = nil
+          curr_nfss_id = nil
+          curr_locale_id  = get_attribute(node, attr_locale)
+          curr_nfss_id    = get_attribute(node, attr_nfss)
+
+          if curr_locale_id ~= old_locale_id or curr_nfss_id ~= old_nfss_id
+            then
+            -- Get fontid here.
+            local curr_locale = lfc_locales[curr_locale_id]
+            curr_fontid = -1
+            if curr_locale then
+              nfss_hash = lfc_locales.nfss_attr_id2hash[curr_nfss_id]
+              msg_assert(nfss_hash, {"No nfss_hash found for nfss_id ",
+                curr_nfss_id, "!"}, "warn")
+              curr_fontid = nfss_hash and
+                curr_locale.hash_to_fontid[nfss_hash] or nil
+              if not curr_fontid then
+                local name = curr_locale.hash_to_name[nfss_hash] or nil
+                curr_fontid = name2fontid[name]
+                if curr_fontid then
+                  curr_locale.hash_to_fontid[nfss_hash] = curr_fontid
+                  -- No longer needed.
+                  curr_locale.hash_to_name[nfss_hash] = nil
                 end
               end
-            end
 
-            if curr_locale_id ~= old_locale_id or curr_nfss_id ~= old_nfss_id
-              then
-              -- Get fontid here.
-              local curr_locale = lfc_locales[curr_locale_id]
-              curr_fontid = -1
-              if curr_locale then
-                nfss_hash = lfc_locales.nfss_attr_id2hash[curr_nfss_id]
-                msg_assert(nfss_hash, {"No nfss_hash found for nfss_id ",
+              if not curr_fontid then
+                -- Is this needed?
+                -- We are just guessing now ....
+                msg_assert(nfss_hash, {"Guessing fontid for nfss_id ",
                   curr_nfss_id, "!"}, "warn")
-                curr_fontid = nfss_hash and
-                  curr_locale.hash_to_fontid[nfss_hash] or nil
-                if not curr_fontid then
-                  local name = curr_locale.hash_to_name[nfss_hash] or nil
-                  if name then
-                    curr_fontid = name2fontid[name]
-                    if curr_fontid then
-                      curr_locale.hash_to_fontid[nfss_hash] = curr_fontid
-                      -- No longer needed.
-                      curr_locale.hash_to_name[nfss_hash] = nil
-                    end
-                  end
-                end
-                if not curr_fontid then
-                  msg_assert(nfss_hash, {"Guessing fontid for nfss_id ",
-                    curr_nfss_id, "!"}, "warn")
-                  -- Is this needed?
-                  -- We are just guessing now ....
-                  local spec = lfc_locales.curr_nfss or
-                    {"rm", "mddefault", "m", "n"}
-                  local fam = curr_locale[spec[1]] and
-                    curr_locale[spec[1]].nfss_fam or nil
-                  if fam then
-                    local series = spec[2] == "mddefault" and
-                      curr_locale[spec[1]].mdseries or (spec[2] == "bfdefault"
-                      and curr_locale[spec[1]].bfseries or spec[2])
-                    local shape, size = spec[3], spec[4]
-                    local name = concat({"TU", fam, series, shape, size}, "/")
-                    curr_fontid = name2fontid[name]
-                    msg(concat({"callback pre_shaping_filter for babel auto-switch: \z
-                      name: ", name, " fontid: ", curr_fontid}), "debug")
-                  end
+                local spec = lfc_locales.curr_nfss or
+                  {"rm", "mddefault", "m", "n"}
+                local fam = curr_locale[spec[1]] and
+                  curr_locale[spec[1]].nfss_fam or nil
+                if fam then
+                  local series = spec[2] == "mddefault" and
+                    curr_locale[spec[1]].mdseries or (spec[2] == "bfdefault"
+                    and curr_locale[spec[1]].bfseries or spec[2])
+                  local shape, size = spec[3], spec[4]
+                  local name = concat({"TU", fam, series, shape, size}, "/")
+                  curr_fontid = name2fontid[name]
+                  msg(concat({"callback pre_shaping_filter for babel auto-switch: \z
+                    name: ", name, " fontid: ", curr_fontid}), "debug")
                 end
               end
-            end
 
-            -- Cf. fontids and/or switch if required.
-            if curr_fontid ~= -1 then 
-              msg(concat({"callback pre_shaping_filter for babel auto-switch: \z
-                setting current node to fontid ", curr_fontid}), "debug")
-              node.font = curr_fontid
             end
-          elseif node.id == id_hlist then
-            do_nodes(node.list)
+          end
+
+          -- Cf. fontids and/or switch if required.
+          if curr_fontid ~= -1 then 
+            msg(concat({"callback pre_shaping_filter for babel auto-switch: \z
+              setting current node to fontid ", curr_fontid}), "debug")
+            node.font = curr_fontid
           end
           old_locale_id = curr_locale_id
           old_nfss_id = curr_nfss_id
-          node = node.next
         end
-      end
-      do_nodes(head)
       return true
     end,
     "lfc auto-switch font on locale change"
