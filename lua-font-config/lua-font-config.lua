@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12272 2026-12-14 20:54:25Z cfrees $
+-- $Id: lua-font-config.lua 12274 2026-12-15 04:21:40Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12272 2026-12-14 20:54:25Z cfrees $", 
+    "$Id: lua-font-config.lua 12274 2026-12-15 04:21:40Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -1587,6 +1587,7 @@ local function add_callback_babel()
     --      (Which is almost the same thing, except it covers \hbox in the
     --      output routine and won't break with complex scripts)’
     "pre_shaping_filter",
+    -- "pre_linebreak_filter",
     function(head, groupcode, direction)
       local id_glyph = node.id("glyph")
       local id_hlist = node.id("hlist")
@@ -1626,6 +1627,21 @@ local function add_callback_babel()
                 curr_fontid = nfss_hash and
                   curr_locale.hash_to_fontid[nfss_hash] or nil
                 if not curr_fontid then
+                  local name = curr_locale.hash_to_name[nfss_hash] or nil
+                  if name then
+                    curr_fontid = name2fontid[name]
+                    if curr_fontid then
+                      curr_locale.hash_to_fontid[nfss_hash] = curr_fontid
+                      -- No longer needed.
+                      curr_locale.hash_to_name[nfss_hash] = nil
+                    end
+                  end
+                end
+                if not curr_fontid then
+                  msg_assert(nfss_hash, {"Guessing fontid for nfss_id ",
+                    curr_nfss_id, "!"}, "warn")
+                  -- Is this needed?
+                  -- We are just guessing now ....
                   local spec = lfc_locales.curr_nfss or
                     {"rm", "mddefault", "m", "n"}
                   local fam = curr_locale[spec[1]] and
@@ -3429,6 +3445,7 @@ luafunction_to_cs("__lfc_babel_auto:nn",
           localeid = n,
           babel_locale_props = Babel.locale_props[n],
           hash_to_fontid = {},
+          hash_to_name = {},
           -- TeX side needs to make sure this is correct!
           font_set = font_sets.__curr,
         }
@@ -3518,6 +3535,9 @@ luafunction_to_cs("__lfc_track_fontid:", function()
           if id > 0 then 
             locale.hash_to_fontid[nfss_hash] = id
             locale.hash_to_fontid[nfss_hash_adj] = id
+          else
+            locale.hash_to_name[nfss_hash] = name
+            locale.hash_to_name[nfss_hash_adj] = name
           end
           msg(concat({"... nfss_hash: ", nfss_hash, "\n... fontid: ",
             type(locale.hash_to_fontid[nfss_hash]) == "number" and
@@ -3546,28 +3566,49 @@ luafunction_to_cs("__lfc_set_log_level:n", do_with_one_scanner(
 )
 -- }}}
 
--- tex \__lfc_log_nfss_families:n {{{
-luafunction_to_cs("__lfc_log_nfss_families:n", function()
-  return do_with_one_scanner(
-    function(fontset)
-      local inspect = lfc_log_inspect
-      font_sets.__curr = fontset
-      local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
-      write_nl(format("*** %s: nfss_doc_families ***\n", fontset, nfss_doc_families))
-      inspect(nfss_doc_families)
-      write_nl(format("*** %s: nfss_default_families ***\n", fontset, nfss_default_families))
-      inspect(nfss_default_families)
-      wrtie_nl("*** ends ***\n")
-    end)
-end, "protected")
--- }}}
--- tex \__lfc_log_font_sets: {{{
-luafunction_to_cs("__lfc_log_font_sets:", function()
+-- Specialist log Lua fns
+do -- {{{
   local inspect = lfc_log_inspect
-  write_nl("*** font sets ***\n")
-  inspect(font_sets)
-  write_nl("*** ends ***\n")
-end, "protected")
+  ---@function show(name, thing) {{{
+  local function show(name, thing) 
+    write_nl(format("*** lfc: %s ***\n", name))
+    inspect(thing)
+    write_nl("*** ends ***\n")
+  end
+  -- }}}
+  -- tex \__lfc_log_nfss_families:n {{{
+  luafunction_to_cs("__lfc_log_nfss_families:n", function()
+    return do_with_one_scanner(
+      function(fontset)
+        font_sets.__curr = fontset
+        local nfss_doc_families, nfss_default_families = get_curr_nfss_families()
+        show(format("%s: nfss_doc_families", fontset), nfss_doc_families)
+        -- write_nl(format("*** %s: nfss_doc_families ***\n", fontset))
+        -- inspect(nfss_doc_families)
+        show(format("%s: nfss_default_families", fontset), nfss_default_families)
+        -- write_nl(format("*** %s: nfss_default_families ***\n", fontset))
+        -- inspect(nfss_default_families)
+        -- wrtie_nl("*** ends ***\n")
+      end)
+  end, "protected")
+  -- }}}
+  -- tex \__lfc_log_font_sets: {{{
+  luafunction_to_cs("__lfc_log_font_sets:", function()
+    show("font sets", font_sets)
+    -- write_nl("*** font sets ***\n")
+    -- inspect(font_sets)
+    -- write_nl("*** ends ***\n")
+  end, "protected")
+  -- }}}
+  -- tex \__lfc_log_locales: {{{
+  luafunction_to_cs("__lfc_log_locales:", function()
+    show("locales", lfc_locales)
+    -- write_nl("*** lfc locales ***\n")
+    -- inspect(lfc_locales)
+    -- write_nl("*** ends ***\n")
+  end, "protected")
+  -- }}}
+end
 -- }}}
 
 -- An expl3 function to set the log level.
