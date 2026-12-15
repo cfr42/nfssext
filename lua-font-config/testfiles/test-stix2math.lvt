@@ -1,0 +1,105 @@
+%% $Id: test-stix2math.lvt 12270 2026-12-14 08:35:50Z cfrees $
+% Modified from a fontspec version I posted on TeX SE:
+%   Source - https://tex.stackexchange.com/a/770428
+%   Posted by cfr
+%   Retrieved 2026-12-08, License - CC BY-SA 4.0
+\input lfc-support.tex
+\documentclass{article}
+\usepackage{lua-font-config}
+\parindent=0pt
+\makeatletter
+\newcount\lfccnt
+\lfccnt=0
+\everydisplay{\advance\lfccnt by 1 \csname lfc@math@aux\endcsname {\the\lfccnt}}
+\makeatother
+
+% Note that this code warns for the -sf and -ssf definitions.
+% A more polite version would avoid complaining in these cases.
+
+% fonts-mkiv 204: also position key; manipulators & processors plugins
+% with some bits from Marcel's patch for clm
+\catcode`\%=12
+\directlua{
+  local stix2mathpatch = {
+    name = "stix2mathpatch",
+    description = "Corrections for Stix Two Math",
+    initializers = {
+      base = function(data,value,features)
+        local sortedpairs = table.sortedpairs
+        local write_nl = texio.write_nl
+        local format = string.format
+        local gsub = string.gsub
+        local chars = {
+          "u1D49C.ss01", "u1D49E.ss01", "u1D49F.ss01", "u1D4A2.ss01",
+          "u1D4A5.ss01", "u1D4A6.ss01", "u1D4A9.ss01", "u1D4AA.ss01",
+          "u1D4AB.ss01", "u1D4AC.ss01", "u1D4AE.ss01", "u1D4AF.ss01",
+          "u1D4B0.ss01", "u1D4B1.ss01", "u1D4B2.ss01", "u1D4B3.ss01",
+          "u1D4B4.ss01", "u1D4B5.ss01", "u1D4B6.ss01", "u1D4B7.ss01",
+          "u1D4B8.ss01", "u1D4B9.ss01", "u1D4BB.ss01", "u1D4BD.ss01",
+          "u1D4BE.ss01", "u1D4BF.ss01", "u1D4B6.ss01", "u1D4B7.ss01",
+          "u1D4B8.ss01", "u1D4B9.ss01", "u1D4BB.ss01", "u1D4BD.ss01",
+          "u1D4BE.ss01", "u1D4BF.ss01", "u1D4C0.ss01", "u1D4C1.ss01",
+          "u1D4C2.ss01", "u1D4C3.ss01", "u1D4C5.ss01", "u1D4C6.ss01",
+          "u1D4C7.ss01", "u1D4C8.ss01", "u1D4C9.ss01", "u1D4CA.ss01",
+          "u1D4CB.ss01", "u1D4CC.ss01", "u1D4CD.ss01", "u1D4CE.ss01",
+          "u1D4CF.ss01", "u1D4D0.ss01", "u1D4D1.ss01", "u1D4D2.ss01"
+        }
+        local unicodes = data.resources.unicodes
+        local variants = data.resources.variants
+        if variants[65025] then 
+          write_nl(
+            "Refusing to patch STIX Two Math as it already has both variants!")
+          return 0 
+        else
+          write_nl("Your patch is very important to us.")
+          write_nl("Please hold while we try to patch STIX Two Math ...")
+        end
+        variants[65025] = {}
+        variants = variants[65025]
+        for n,char in ipairs(chars) do 
+          local ind = unicodes[char]
+          if ind then 
+            variants[tonumber(format("%d",(gsub(char, "^u(.*)%.ss01",
+              "0x%1"))))] = ind
+          end
+        end
+      end,
+    },
+  }
+  fonts.constructors.features.otf.register(stix2mathpatch)
+}
+\catcode`\%=14
+
+
+% Apply the patch & add fake bold.
+\fontconfig{%
+  rm = Stix Two Text,
+  math = {%
+    name = Stix Two Math,
+    fea = +stix2mathpatch,
+    fakebold=1.5,
+  },
+}
+
+\newcommand\mathtest{%
+  \[\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}\]
+  \[\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}\]
+  \[P_{\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}\]
+  \[P_{\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}\]
+  \[P_{Q_{\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}}\]
+  \[P_{Q_{\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}}}\]
+}
+
+\begin{document}
+\START
+\TEST{Patched STIX Two Math}{%
+  \mathtest
+}
+
+\TEST{Patched STIX Two Math with fake bold}{%
+  \boldmath
+  \mathtest
+}
+\OMIT
+\end{document}
+

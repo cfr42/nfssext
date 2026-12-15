@@ -1,4 +1,4 @@
-<!-- $Id: README.md 12233 2026-11-27 08:06:33Z cfrees $ -->
+<!-- $Id: README.md 12269 2026-12-14 08:22:10Z cfrees $ -->
 
 -------------------------------------------------
 # lua-font-config
@@ -20,28 +20,37 @@ which may be enabled and disabled during typesetting. Non-default font sets are
 only configured when first used, so may be defined in the preamble with minimal
 overhead.
 
+Version 0.4 implements:
+- more extensive support for Unicode maths family configuration;
+- automated font switching on change of Babel locale in **simple** cases e.g.
+where no change of text direction is required (tested with English and Korean);
+- dedicated configuration for the default text families when used as maths
+alphabets e.g. use of the main roman family as \mathrm etc.
+
 The package is experimental and, while already usable in many cases, 
-lacks some features provided by fontspec.
+lacks some features provided by fontspec. Versions 0.3 and later do, however,
+offer some (novel?) features fontspec lacks (along, no doubt, with extra bugs.) 
 
 Currently implemented:
-- configuration of the main document font families (roman, sans, 
-    typewriter); 
+- configuration of the main document font families (roman, sans, typewriter);
 - use of these families in maths mode;
 - support for Unicode maths (via lua-unicode-math);
 - ‘font sets’ as described above;
 - creation of additional specialist families (text mode);
-- key-value or 'raw' features specifications for text fonts.
+- key-value or 'raw' features specifications for text and maths fonts;
+- automated support for **simple** multilingual typesetting with Babel.
 
 Missing features include:
-- automated support for multi-lingual typesetting;
 - UI support for variable fonts;
-- spot colours etc.;
-- a more complete key-value interface.
+- spot colours, fallback fonts, virtual fonts etc.;
+- automated font-switching for multilingual typesetting involving complex
+scripts e.g. font changes requiring changes of direction;
+- a better user interface (suggestions welcome).
 
 While I have tested the package, I can only do this on Arch Linux (locally)
 and Ubuntu (GitHub). Given how system-dependent Unicode font configuration
-is, I am very grateful to all those who provided feedback on version 0.1 and
-particularly welcome feedback on whether and how well it works elsewhere.
+is, I am very grateful to all those who provided feedback on earlier versions
+and particularly welcome feedback on whether and how well it works elsewhere.
 
 -------------------------------------------------
 ## Compatibility
@@ -51,6 +60,8 @@ The package requires LuaLaTeX.
 
 Font sets and Unicode maths support require lua-unicode-math, which is
 incompatible with unicode-math.
+
+Automatic font-switching on script change requires babel.
 
 -------------------------------------------------
 ## Licence
@@ -112,10 +123,10 @@ should be filed at
 
 
 Clea F. Rees 
-Version 0.3.1
-2026-11-27
+Version 0.4
+2026-12-14
 
 -------------------------------------------------
 <!--
-vim: et:tw=80:sw=2:
+vim: et:tw=80:sw=0:
 -->

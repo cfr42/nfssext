@@ -10,5 +10,5 @@ Inserting `lfc check for +smcp' in `luaotfload.patch_font'.
 Package lfc Info: Adding data callback.
 (lfc)             on input line ....
 Inserting `lfc cache font resources' in `luaotfload.patch_font'. (../.tex Fileignored)
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/impallari/lobster2/LobsterTwo-Regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;+salt=01;script=latn;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/impallari/lobster2/LobsterTwo-Regular.otf"]:language=dflt;mode=node;+salt=01;script=latn;+tlig;" 
 ============================================================

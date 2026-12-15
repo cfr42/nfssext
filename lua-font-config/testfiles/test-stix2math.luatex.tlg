@@ -1,0 +1,91 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: Patched STIX Two Math
+============================================================
+LaTeX Font Info:    Trying to load font information for TU+stixtwotext-base on input line ....
+(../.tex Fileignored)
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line ....
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line ....
+Your patch is very important to us.
+Please hold while we try to patch STIX Two Math ...
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmi10
+[lfc]: math font 2: select font cmsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmi10
+[lfc]: math font 2: select font cmsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmi10
+[lfc]: math font 2: select font cmsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmi10
+[lfc]: math font 2: select font cmsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmi10
+[lfc]: math font 2: select font cmsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Regular.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmi10
+[lfc]: math font 2: select font cmsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch; at 10.0pt
+[lfc]: math font 5: select font nullfont
+============================================================
+============================================================
+TEST 2: Patched STIX Two Math with fake bold
+============================================================
+Refusing to patch STIX Two Math as it already has both variants!
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Bold.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmib10
+[lfc]: math font 2: select font cmbsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch;embolden=1.5; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Bold.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmib10
+[lfc]: math font 2: select font cmbsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch;embolden=1.5; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Bold.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmib10
+[lfc]: math font 2: select font cmbsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch;embolden=1.5; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Bold.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmib10
+[lfc]: math font 2: select font cmbsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch;embolden=1.5; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Bold.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmib10
+[lfc]: math font 2: select font cmbsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch;embolden=1.5; at 10.0pt
+[lfc]: math font 5: select font nullfont
+[lfc]: math font 0: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoText-Bold.otf]:mode=base; at 10.0pt
+[lfc]: math font 1: select font cmmib10
+[lfc]: math font 2: select font cmbsy10
+[lfc]: math font 3: select font cmex10
+[lfc]: math font 4: select font [TEXMFDIST/fonts/opentype/public/stix2-otf/STIXTwoMath-Regular.otf]:language=dflt;mode=base;script=math;+stix2mathpatch;embolden=1.5; at 10.0pt
+[lfc]: math font 5: select font nullfont
+============================================================

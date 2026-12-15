@@ -3,20 +3,20 @@ Don't change this file in any respect.
 ============================================================
 TEST 1: texgyrepagella osf prop
 ============================================================
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;onum=true;pnum=true;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrepagella-regular.otf"]:language=dflt;mode=node;+onum;+pnum;script=dflt;+tlig;" 
 ============================================================
 ============================================================
 TEST 2: texgyreheros prop lining
 ============================================================
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreheros-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;pnum=true;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyreheros-regular.otf"]:language=dflt;+lnum;mode=node;+pnum;script=dflt;+tlig;" 
 ============================================================
 ============================================================
 TEST 3: texgyrecursor notex tab lining
 ============================================================
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrecursor-regular.otf"]:mode=node;language=dflt;script=dflt;+tlig;liga=false;tlig=false;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/public/tex-gyre/texgyrecursor-regular.otf"]:language=dflt;-liga;+lnum;mode=node;script=dflt;-tlig;+tnum;" 
 ============================================================
 Overfull \hbox (12.08298pt too wide) in paragraph at lines ...
-[]\TU/texgyrecursor-notlig-noliga/m/n/10 T[]X-Gyre Cur-sor 0123456789 -- --- out-fit-ted of-fi-cials af-flu-
+[]\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 T[]X-Gyre Cur-sor 0123456789 -- --- out-fit-ted of-fi-cials af-flu-
 \hbox(6.18+2.08499)x345.0, direction TLT
 .\localpar
 ..\localinterlinepenalty=0
@@ -24,162 +24,162 @@ Overfull \hbox (12.08298pt too wide) in paragraph at lines ...
 ..\localleftbox=null
 ..\localrightbox=null
 .\hbox(0.0+0.0)x0.0, direction TLT
-.\TU/texgyrecursor-notlig-noliga/m/n/10 T
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 T
 .\kern-1.66702
 .\hbox(5.63+0.0)x6.0, shifted 2.08499, direction TLT
-..\TU/texgyrecursor-notlig-noliga/m/n/10 E
+..\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 E
 .\kern-1.25
-.\TU/texgyrecursor-notlig-noliga/m/n/10 X
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 X
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-..= \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 G
-.\TU/texgyrecursor-notlig-noliga/m/n/10 y
-.\TU/texgyrecursor-notlig-noliga/m/n/10 r
-.\TU/texgyrecursor-notlig-noliga/m/n/10 e
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+..= \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 G
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 y
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 r
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 e
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 C
-.\TU/texgyrecursor-notlig-noliga/m/n/10 u
-.\TU/texgyrecursor-notlig-noliga/m/n/10 r
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 C
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 u
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 r
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 s
-.\TU/texgyrecursor-notlig-noliga/m/n/10 o
-.\TU/texgyrecursor-notlig-noliga/m/n/10 r
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 s
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 o
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 r
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 1
-.\TU/texgyrecursor-notlig-noliga/m/n/10 2
-.\TU/texgyrecursor-notlig-noliga/m/n/10 3
-.\TU/texgyrecursor-notlig-noliga/m/n/10 4
-.\TU/texgyrecursor-notlig-noliga/m/n/10 5
-.\TU/texgyrecursor-notlig-noliga/m/n/10 6
-.\TU/texgyrecursor-notlig-noliga/m/n/10 7
-.\TU/texgyrecursor-notlig-noliga/m/n/10 8
-.\TU/texgyrecursor-notlig-noliga/m/n/10 9
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 0
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 1
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 2
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 3
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 4
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 5
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 6
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 7
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 8
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 9
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 o
-.\TU/texgyrecursor-notlig-noliga/m/n/10 u
-.\TU/texgyrecursor-notlig-noliga/m/n/10 t
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 o
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 u
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 t
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 t
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 t
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 t
-.\TU/texgyrecursor-notlig-noliga/m/n/10 e
-.\TU/texgyrecursor-notlig-noliga/m/n/10 d
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 t
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 e
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 d
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 o
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 o
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 c
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga/m/n/10 l
-.\TU/texgyrecursor-notlig-noliga/m/n/10 s
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 c
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 l
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 s
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
-.\TU/texgyrecursor-notlig-noliga/m/n/10 l
-.\TU/texgyrecursor-notlig-noliga/m/n/10 u
-.\TU/texgyrecursor-notlig-noliga/m/n/10 -
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 l
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 u
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
 .\discretionary (penalty 50)
 .\glue(\rightskip) 0.0
 Overfull \hbox (15.0pt too wide) in paragraph at lines ...
-\TU/texgyrecursor-notlig-noliga/m/n/10 ently af-fil-i-ate fish finials fla-granty, first fi-nal-is-ing in-
+\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 ently af-fil-i-ate fish finials fla-granty, first fi-nal-is-ing in-
 \hbox(6.1+1.86)x345.0, direction TLT
-.\TU/texgyrecursor-notlig-noliga/m/n/10 e
-.\TU/texgyrecursor-notlig-noliga/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga/m/n/10 t
-.\TU/texgyrecursor-notlig-noliga/m/n/10 l
-.\TU/texgyrecursor-notlig-noliga/m/n/10 y
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 e
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 t
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 l
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 y
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 l
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 l
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga/m/n/10 t
-.\TU/texgyrecursor-notlig-noliga/m/n/10 e
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 t
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 e
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 s
-.\TU/texgyrecursor-notlig-noliga/m/n/10 h
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 s
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 h
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga/m/n/10 l
-.\TU/texgyrecursor-notlig-noliga/m/n/10 s
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 l
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 s
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
-.\TU/texgyrecursor-notlig-noliga/m/n/10 l
-.\TU/texgyrecursor-notlig-noliga/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 l
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 a
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 g
-.\TU/texgyrecursor-notlig-noliga/m/n/10 r
-.\TU/texgyrecursor-notlig-noliga/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga/m/n/10 t
-.\TU/texgyrecursor-notlig-noliga/m/n/10 y
-.\TU/texgyrecursor-notlig-noliga/m/n/10 ,
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 g
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 r
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 t
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 y
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 ,
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 r
-.\TU/texgyrecursor-notlig-noliga/m/n/10 s
-.\TU/texgyrecursor-notlig-noliga/m/n/10 t
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 r
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 s
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 t
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 f
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 f
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga/m/n/10 a
-.\TU/texgyrecursor-notlig-noliga/m/n/10 l
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 a
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 l
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 s
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 s
 .\discretionary (penalty 50)
-..< \TU/texgyrecursor-notlig-noliga/m/n/10 -
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga/m/n/10 g
+..< \TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 g
 .\glue(\spaceskip) 6.0
-.\TU/texgyrecursor-notlig-noliga/m/n/10 i
-.\TU/texgyrecursor-notlig-noliga/m/n/10 n
-.\TU/texgyrecursor-notlig-noliga/m/n/10 -
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 i
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 n
+.\TU/texgyrecursor-lf-noliga-tab-notlig/m/n/10 -
 .\discretionary (penalty 50)
 .\glue(\rightskip) 0.0
 ============================================================
@@ -187,14 +187,14 @@ TEST 4: family default macro
 ============================================================
 LaTeX Font Info:    Trying to load font information for TU+imfellenglish on input line ....
 (../.tex Fileignored)
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENrm28P.otf"]:mode=node;language=dflt;script=dflt;+tlig;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENit28P.otf"]:mode=node;language=dflt;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENrm28P.otf"]:language=dflt;mode=node;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENit28P.otf"]:language=dflt;mode=node;script=dflt;+tlig;" 
 ============================================================
 ============================================================
 TEST 5: family variant macro
 ============================================================
 LaTeX Font Info:    Trying to load font information for TU+imfellenglish-embolden:10 on input line ....
 (../.tex Fileignored)
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENrm28P.otf"]:mode=node;language=dflt;script=dflt;+tlig;embolden=10;" 
-[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENit28P.otf"]:mode=node;language=dflt;script=dflt;+tlig;embolden=10;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENrm28P.otf"]:embolden=10;language=dflt;mode=node;script=dflt;+tlig;" 
+[lfc font]: \<->"["TEXMFDIST/fonts/opentype/iginomarini/imfellenglish/IMFeENit28P.otf"]:embolden=10;language=dflt;mode=node;script=dflt;+tlig;" 
 ============================================================

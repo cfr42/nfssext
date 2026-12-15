@@ -1,0 +1,58 @@
+%% $Id: test-babel-auto2.lvt 12253 2026-12-07 02:07:31Z cfrees $
+% \input lfc-support.tex
+\input regression-test.tex
+\documentclass{article}
+\parindent=0pt
+% This test is adapted from glenncounty's question at
+%   https://tex.stackexchange.com/q/768069/
+\usepackage{lua-font-config}
+\usepackage[korean,british,provide*=*]{babel}
+\babelprovide[onchar=ids]{korean}
+\fontconfig{%
+  rm = {%
+    name = tex gyre termes,
+    features = {%
+      script = latn,
+      language = latn,
+    },
+  },
+}
+\autofontconfig{korean}{%
+  rm = {%
+    name = Un Batang,
+    features = {%
+      script = hang,
+      language = kor,
+    },
+  },
+}
+\begin{document}
+\START
+
+\TESTTITLE{Babel auto-switch font on locale change}
+
+\ASSERTSTR{\languagename}{british}
+
+\setbox0=\vbox{\hsize=\linewidth
+  한글 normal (TeX-Gyre Termes)
+
+  한글 normal \textit{italic} normal
+
+  한글 normal
+
+  한글 normal \textnormal{normal}
+
+  한글 normal \textsc{small-caps} normal
+
+  한글 normal%
+}
+
+\SHOWBOX{0}
+
+% \OMIT
+% \box0
+
+\END
+
+% \end{document}
+

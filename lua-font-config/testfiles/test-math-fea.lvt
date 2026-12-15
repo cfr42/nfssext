@@ -1,0 +1,31 @@
+%% $Id: test-math-fea.lvt 12264 2026-12-14 02:54:30Z cfrees $
+\input lfc-support.tex
+\documentclass{article}
+\parindent=0pt
+\usepackage{lua-font-config}
+\makeatletter
+\newcount\lfccnt
+\lfccnt=0
+\everymath{\advance\lfccnt by 1 \csname lfc@math@aux\endcsname {\the\lfccnt}}
+\makeatother
+\fontconfig{%
+  rm = {%
+    name = Alegreya,
+    features = {%
+      figures = {lining},
+    },
+    math-fea = +lnum,
+  },
+}
+
+\begin{document}
+\START
+\TESTTITLE{alegreya as \mathrm +lnum}
+\setbox0=\hbox{%
+  $\mathrm{0123456789}$%
+}
+\showbox0
+\OMIT
+% \box0
+\END
+\end{document}

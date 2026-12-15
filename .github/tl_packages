@@ -196,6 +196,11 @@ minted
 kpfonts-otf
 standalone
 imfellenglish
+# to test features for maths alphabets
+alegreya
+stix2-otf
+# for Korean in docs
+unfonts-core
 # for texgyrepagellax to synchronise logs
 newpx
 scholax
