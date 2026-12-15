@@ -1,9 +1,9 @@
--- $Id: lua-font-config.lua 12274 2026-12-15 04:21:40Z cfrees $
+-- $Id: lua-font-config.lua 12275 2026-12-15 05:12:07Z cfrees $
 -------------------------------------------------------------------------------
 -------------------------------------------------------------------------------
 do
   local name, rev, date = string.match(
-    "$Id: lua-font-config.lua 12274 2026-12-15 04:21:40Z cfrees $", 
+    "$Id: lua-font-config.lua 12275 2026-12-15 05:12:07Z cfrees $", 
     "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
   luatexbase.provides_module({
     name      = name,
@@ -1587,7 +1587,6 @@ local function add_callback_babel()
     --      (Which is almost the same thing, except it covers \hbox in the
     --      output routine and won't break with complex scripts)’
     "pre_shaping_filter",
-    -- "pre_linebreak_filter",
     function(head, groupcode, direction)
       local id_glyph = node.id("glyph")
       local id_hlist = node.id("hlist")
