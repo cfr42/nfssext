@@ -1147,16 +1147,17 @@ local function is_reloaded()
             local c_status = serialize({ })
             local f_status = serialize(data.datastate)
             if c_status == f_status then
+                names.loaded = false
+                report_names("regenerating font database ...")
+                reloaded = true
+                names.load(true)
                 return
             else
                 report_names("font database has mismatching configuration and file hashes")
             end
         else
-            report_names("font database is regenerated")
+            report_names("skipping font database regeneration")
         end
-        names.loaded = false
-        reloaded = true
-        names.load(true)
     end
 end
 
