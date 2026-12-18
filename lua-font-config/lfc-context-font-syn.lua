@@ -1,11 +1,28 @@
-if not modules then modules = { } end modules ['font-syn'] = {
-    version   = 1.001,
-    comment   = "companion to font-ini.mkiv",
-    author    = "Hans Hagen, PRAGMA-ADE, Hasselt NL",
-    copyright = "PRAGMA ADE / ConTeXt Development Team",
-    license   = "see context related readme files"
-}
+-- if not modules then modules = { } end modules ['font-syn'] = {
+--     version   = 1.001,
+--     comment   = "companion to font-ini.mkiv",
+--     author    = "Hans Hagen, PRAGMA-ADE, Hasselt NL",
+--     copyright = "PRAGMA ADE / ConTeXt Development Team",
+--     license   = "see context related readme files"
+-- }
 
+-------------------------------------------------------------------------------
+-------------------------------------------------------------------------------
+do
+  local name, rev, date = string.match(
+    "$Id: lfc-context-font-syn.lua 12278 2026-12-18 06:20:58Z cfrees $", 
+    "Id: ([a-z][a-z-]*)%.lua (%d%d*) (%d%d%d%d%-%d%d%-%d%d) ")
+  luatexbase.provides_module({
+    name      = name,
+    date      = date,
+    revision  = rev,
+    version   = "v0.4",
+    origversion = 1.001,
+    origauthor  = "Hans Hagen, PRAGMA-ADE, Hasselt NL",
+    copyright   = "PRAGMA ADE / ConTeXt Development Team",
+    license     = "see context related readme files"
+  })
+end
 -------------------------------------------------------------------------------
 -- Define a new private environment into which to load "font-syn.lua".
 
@@ -15,6 +32,12 @@ if not modules then modules = { } end modules ['font-syn'] = {
 -- But luaotfload.fontloader has a metatable with __index where __index is a 
 --    reference to _G.
 local _ENV = table.copy(luaotfload.fontloader)
+
+local debug = false
+
+if debug then
+  texio.reporter = texio.write_nl
+end
 
 -- Define some functions required by "font-syn.lua".
 local split = "^(.-)([^/]-)([^/]-)$"
@@ -1070,6 +1093,11 @@ function names.load(reload,force)
     if not names.loaded then
         if reload then
             if names.is_permitted(names.basename) then
+                -- This forces luaotfload to update 
+                --    TEXMFCACHE/generic/names/luaotfload-names.*
+                fonts.names.update(names.data or {},true)
+                -- This forces update of
+                --    TEXMFCACHE/generic/fonts/data/names.*
                 names.identify(force)
                 names.writedata(names.basename,names.data)
             else
@@ -1149,8 +1177,8 @@ local function is_reloaded()
             if c_status == f_status then
                 names.loaded = false
                 report_names("regenerating font database ...")
+                names.load(true, true)
                 reloaded = true
-                names.load(true)
                 return
             else
                 report_names("font database has mismatching configuration and file hashes")
